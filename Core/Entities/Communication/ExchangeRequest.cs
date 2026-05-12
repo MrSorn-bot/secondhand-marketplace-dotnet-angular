@@ -8,8 +8,6 @@ namespace Core.Entities.Communication
 {
     public class ExchangeRequest: BaseEntity
     {
-        
-
         public string RequesterId { get; set; }
 
         public int OwnerProductId { get; set; }
