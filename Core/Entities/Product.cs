@@ -14,7 +14,7 @@ public class Product : BaseEntity
     public decimal Price { get; set; }
 
     public string Condition { get; set; }
-
+    
     public bool ExchangeAvailable { get; set; }
 
     public string Status { get; set; }
