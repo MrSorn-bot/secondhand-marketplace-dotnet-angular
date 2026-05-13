@@ -31,7 +31,7 @@ namespace Core.Entities.OrderAggregate
 
         public Shop Shop { get; set; }
 
-        public UserAddress Address { get; set; }
+        public Address Address { get; set; }
 
         public ICollection<OrderItem>? OrderItems { get; set; }
     }

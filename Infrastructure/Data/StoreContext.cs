@@ -9,7 +9,7 @@ namespace Infrastructure;
 
 public class StoreContext(DbContextOptions options) : IdentityDbContext<AppUser>(options)
 {
-    public DbSet<UserAddress> UserAddresses { get; set; }
+    public DbSet<Address> UserAddresses { get; set; }
 
     public DbSet<Shop> Shops { get; set; }
 
