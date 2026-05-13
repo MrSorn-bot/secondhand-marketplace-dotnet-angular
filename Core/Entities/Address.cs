@@ -1,6 +1,6 @@
 namespace Core.Entities;
 
-public class UserAddress : BaseEntity
+public class Address : BaseEntity
 {
 
     public string UserId { get; set; }
