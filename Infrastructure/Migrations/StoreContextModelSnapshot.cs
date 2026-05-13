@@ -57,7 +57,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ReceiverName")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SubDistrict")
@@ -97,6 +96,10 @@ namespace Infrastructure.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -608,7 +611,17 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Logo")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ShopAddressId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ShopName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ShopPhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -617,6 +630,8 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ShopAddressId");
 
                     b.HasIndex("UserId");
 
@@ -1003,11 +1018,18 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.Shop", b =>
                 {
+                    b.HasOne("Core.Entities.Address", "ShopAddress")
+                        .WithMany()
+                        .HasForeignKey("ShopAddressId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Core.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("ShopAddress");
 
                     b.Navigation("User");
                 });

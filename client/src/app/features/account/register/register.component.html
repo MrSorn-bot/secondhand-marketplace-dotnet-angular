@@ -1,0 +1,64 @@
+<div class="max-w-md mx-auto mt-10 p-6 border border-gray-200 rounded-lg shadow-md bg-white">
+  <h2 class="text-2xl font-bold mb-4 text-center text-gray-800">สมัครสมาชิกใหม่</h2>
+  <hr class="mb-6 border-gray-200">
+
+  <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+    
+    <div class="mb-4">
+      <label class="block mb-2 font-semibold text-gray-700">ชื่อ-นามสกุล</label>
+      <input type="text" formControlName="fullName" placeholder="นายสมชาย ใจดี" 
+             class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+      
+      @if (registerForm.get('fullName')?.invalid && registerForm.get('fullName')?.touched) {
+        <span class="text-red-500 text-sm mt-1 block">กรุณาระบุชื่อผู้ใช้งาน</span>
+      }
+    </div>
+
+    <div class="mb-4">
+      <label class="block mb-2 font-semibold text-gray-700">อีเมล</label>
+      <input type="email" formControlName="email" placeholder="example@gmail.com"
+             class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+      
+      @if (registerForm.get('email')?.hasError('required') && registerForm.get('email')?.touched) {
+        <span class="text-red-500 text-sm mt-1 block">กรุณาระบุอีเมล</span>
+      }
+      @if (registerForm.get('email')?.hasError('email') && registerForm.get('email')?.touched) {
+        <span class="text-red-500 text-sm mt-1 block">รูปแบบอีเมลไม่ถูกต้อง</span>
+      }
+    </div>
+
+    <div class="mb-4">
+      <label class="block mb-2 font-semibold text-gray-700">รหัสผ่าน</label>
+      <input type="password" formControlName="password" placeholder="อย่างน้อย 6 ตัวอักษร"
+             class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+      
+      @if (registerForm.get('password')?.hasError('required') && registerForm.get('password')?.touched) {
+        <span class="text-red-500 text-sm mt-1 block">กรุณาระบุรหัสผ่าน</span>
+      }
+      @if (registerForm.get('password')?.hasError('minlength') && registerForm.get('password')?.touched) {
+        <span class="text-red-500 text-sm mt-1 block">รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร</span>
+      }
+    </div>
+
+    <div class="mb-4">
+      <label class="block mb-2 font-semibold text-gray-700">เบอร์โทรศัพท์</label>
+      <input type="tel" formControlName="phoneNumber" placeholder="0812345678"
+             class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500">
+      
+      @if (registerForm.get('phoneNumber')?.invalid && registerForm.get('phoneNumber')?.touched) {
+        <span class="text-red-500 text-sm mt-1 block">กรุณาระบุเบอร์โทรศัพท์</span>
+      }
+    </div>
+
+    <button type="submit" 
+            class="w-full py-2 mt-2 bg-blue-600 text-white font-semibold rounded hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+            [disabled]="registerForm.invalid">
+      สมัครสมาชิก
+    </button>
+    
+    <div class="mt-4 text-center text-sm text-gray-600">
+      มีบัญชีอยู่แล้ว? <a routerLink="/account/login" class="text-blue-600 hover:underline">เข้าสู่ระบบที่นี่</a>
+    </div>
+
+  </form>
+</div>

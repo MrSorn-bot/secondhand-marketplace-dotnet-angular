@@ -5,7 +5,7 @@ public class Address : BaseEntity
 
     public string UserId { get; set; }
 
-    public string ReceiverName { get; set; }
+    public string? ReceiverName { get; set; }
 
     public string PhoneNumber { get; set; }
 

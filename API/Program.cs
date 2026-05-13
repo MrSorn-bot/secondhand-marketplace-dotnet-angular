@@ -1,9 +1,10 @@
-global using Core.Entities;
+﻿global using Core.Entities;
 global using Infrastructure;
 global using Infrastructure.Data;
 global using Microsoft.EntityFrameworkCore;
 using Core.Interfaces;
 using Microsoft.AspNetCore.Identity;
+using API.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,7 +26,9 @@ builder.Services.AddIdentityApiEndpoints<AppUser>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<StoreContext>();
 
+
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 var app = builder.Build();
 
@@ -37,7 +40,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
+app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(x => x
     .AllowAnyHeader()
     .AllowAnyMethod()
@@ -55,9 +58,9 @@ try
     using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<StoreContext>();
-    var userManager = services.GetRequiredService<UserManager<AppUser>>();
-    await context.Database.MigrateAsync();
-    await StoreContextSeed.SeedAsync(context, userManager);
+    //var userManager = services.GetRequiredService<UserManager<AppUser>>();
+   // await context.Database.MigrateAsync();
+    //await StoreContextSeed.SeedAsync(context, userManager);
 }
 catch (Exception e)
 {

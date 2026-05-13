@@ -16,6 +16,11 @@ namespace Core.Entities
         public string? Description { get; set; }
 
         public string? Logo { get; set; }
+        public string Status { get; set; }
+        public string? ShopPhoneNumber { get; set; }
+
+        public int? ShopAddressId { get; set; } 
+        public Address? ShopAddress { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 

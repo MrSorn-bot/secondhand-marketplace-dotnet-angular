@@ -6,18 +6,19 @@ namespace API.DTOs
     {
      
             [Required(ErrorMessage = "กรุณาระบุชื่อผู้ใช้งาน")]
-            public string Username { get; set; }
+        public string FullName { get; set; } = string.Empty;
 
-            [Required(ErrorMessage = "กรุณาระบุอีเมล")]
+
+        [Required(ErrorMessage = "กรุณาระบุอีเมล")]
             [EmailAddress(ErrorMessage = "รูปแบบอีเมลไม่ถูกต้อง")]
-            public string Email { get; set; }
+            public string Email { get; set; } = string.Empty;
 
-            [Required(ErrorMessage = "กรุณาระบุรหัสผ่าน")]
-            public string Password { get; set; }
+        [Required(ErrorMessage = "กรุณาระบุรหัสผ่าน")]
+            public string Password { get; set; } = string.Empty;
 
-            [Required(ErrorMessage = "กรุณาระบุเบอร์โทรศัพท์")]
+        [Required(ErrorMessage = "กรุณาระบุเบอร์โทรศัพท์")]
             [Phone(ErrorMessage = "รูปแบบเบอร์โทรศัพท์ไม่ถูกต้อง")]
-            public string PhoneNumber { get; set; }
-        
+            public string PhoneNumber { get; set; } = string.Empty;
+
     }
 }

@@ -1,0 +1,54 @@
+<div class="min-h-[80vh] flex items-center justify-center bg-gray-50 px-4">
+  <div class="max-w-md w-full bg-white p-8 border border-gray-200 rounded-2xl shadow-xl">
+    
+    <div class="text-center mb-8">
+      <h2 class="text-3xl font-extrabold text-gray-900">ยินดีต้อนรับกลับมา</h2>
+      <p class="text-gray-500 mt-2">กรุณาเข้าสู่ระบบเพื่อใช้งานต่อ</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-6">
+      
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">อีเมล</label>
+        <input type="email" formControlName="email" 
+               class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none"
+               placeholder="name@company.com">
+        
+        @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+          <p class="text-red-500 text-xs mt-1 italic">กรุณาระบุอีเมลที่ถูกต้อง</p>
+        }
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-gray-700">รหัสผ่าน</label>
+        <input type="password" formControlName="password"
+               class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all outline-none"
+               placeholder="••••••••">
+        
+        @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+          <p class="text-red-500 text-xs mt-1 italic">กรุณาระบุรหัสผ่าน</p>
+        }
+      </div>
+
+      <div class="flex items-center justify-between text-sm">
+        <label class="flex items-center text-gray-600">
+          <input type="checkbox" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+          <span class="ml-2">จดจำฉันไว้</span>
+        </label>
+        <a href="#" class="font-medium text-blue-600 hover:text-blue-500">ลืมรหัสผ่าน?</a>
+      </div>
+
+      <button type="submit" 
+              [disabled]="loginForm.invalid"
+              class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all">
+        เข้าสู่ระบบ
+      </button>
+
+      <p class="text-center text-sm text-gray-600 mt-4">
+        ยังไม่มีบัญชี? 
+        <a routerLink="/account/register" class="font-bold text-blue-600 hover:underline">สมัครสมาชิกที่นี่</a>
+      </p>
+
+    </form>
+  </div>
+</div>
