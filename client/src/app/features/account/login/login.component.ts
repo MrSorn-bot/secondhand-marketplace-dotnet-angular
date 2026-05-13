@@ -1,0 +1,36 @@
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AccountService } from '../../../core/services/account.service';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [ReactiveFormsModule, RouterLink],  
+  templateUrl: './login.component.html'
+})
+export class LoginComponent {
+  private fb = inject(FormBuilder);
+  private accountService = inject(AccountService);
+  private router = inject(Router);
+
+  loginForm = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]]
+  });
+
+  onSubmit() {
+    if (this.loginForm.valid) {
+      this.accountService.login(this.loginForm.value).subscribe({
+        next: () => {
+          console.log('เข้าสู่ระบบสำเร็จ');
+          this.router.navigateByUrl('/');
+        },
+        error: (err) => {
+          console.error('Login พลาด:', err);
+          alert('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+        }
+      });
+    }
+  }
+}

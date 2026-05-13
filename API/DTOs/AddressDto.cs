@@ -4,8 +4,7 @@ namespace API.DTOs;
 
 public class AddressDto
 {
-    [Required(ErrorMessage = "กรุณาระบุชื่อผู้รับ")]
-    public string ReceiverName { get; set; }
+    public string? ReceiverName { get; set; }
 
     [Required(ErrorMessage = "กรุณาระบุเบอร์โทรศัพท์")]
     [Phone(ErrorMessage = "รูปแบบเบอร์โทรศัพท์ไม่ถูกต้อง")]

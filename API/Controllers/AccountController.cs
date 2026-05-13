@@ -15,7 +15,8 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
     {
         var user = new AppUser
         {
-            UserName = registerDto.Username,
+            FullName = registerDto.FullName, 
+            UserName = registerDto.Email,   
             Email = registerDto.Email,
             PhoneNumber = registerDto.PhoneNumber
         };
@@ -52,7 +53,7 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
 
         return Ok(new
         {
-            user.UserName,
+            user.FullName,
             user.Email,
             user.PhoneNumber,
             user.Status,
