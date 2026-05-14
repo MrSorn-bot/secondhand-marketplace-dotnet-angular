@@ -673,6 +673,12 @@ namespace Infrastructure.Migrations
                         },
                         new
                         {
+                            Id = "seller-id",
+                            Name = "Seller",
+                            NormalizedName = "SELLER"
+                        },
+                        new
+                        {
                             Id = "customer-id",
                             Name = "Customer",
                             NormalizedName = "CUSTOMER"

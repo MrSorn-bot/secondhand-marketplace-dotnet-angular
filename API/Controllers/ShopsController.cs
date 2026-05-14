@@ -5,13 +5,18 @@ using Core.Entities;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity; // ⭐️ 1. เพิ่ม using สำหรับ Identity
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 namespace API.Controllers;
 
-[Authorize] // บังคับว่าต้องล็อกอินถึงจะเข้าถึง Controller นี้ได้
-public class ShopsController(IUnitOfWork unit) : BaseApiController
+[Authorize]
+// ⭐️ 2. เพิ่ม UserManager และ SignInManager เข้ามาใน Constructor
+public class ShopsController(
+    IUnitOfWork unit,
+    UserManager<AppUser> userManager,
+    SignInManager<AppUser> signInManager) : BaseApiController
 {
     [HttpGet("my-shop")]
     public async Task<ActionResult<ShopDto>> GetMyShop()
@@ -55,7 +60,7 @@ public class ShopsController(IUnitOfWork unit) : BaseApiController
         {
             shop.ShopAddress = new Address
             {
-                UserId = userId, // สำคัญ! ต้องใส่ UserId ให้ตาราง Address ด้วย
+                UserId = userId,
                 ReceiverName = shopDto.ShopAddress.ReceiverName,
                 PhoneNumber = shopDto.ShopAddress.PhoneNumber,
                 AddressLine = shopDto.ShopAddress.AddressLine,
@@ -69,9 +74,21 @@ public class ShopsController(IUnitOfWork unit) : BaseApiController
 
         unit.Repository<Shop>().Add(shop);
 
-        // 4. บันทึกลงฐานข้อมูลและส่งค่ากลับ
+        // 4. บันทึกลงฐานข้อมูล
         if (await unit.Complete())
         {
+            // ⭐️ 5. เพิ่ม Logic การเลื่อนขั้นเป็น Seller ตรงนี้
+            var user = await userManager.FindByIdAsync(userId);
+            if (user != null && !await userManager.IsInRoleAsync(user, "Seller"))
+            {
+                var roleResult = await userManager.AddToRoleAsync(user, "Seller");
+                if (roleResult.Succeeded)
+                {
+                    // รีเฟรช Cookie ให้จำสิทธิ์ Seller ใหม่ทันที
+                    await signInManager.RefreshSignInAsync(user);
+                }
+            }
+
             return Ok(shop.ToDto());
         }
 
@@ -117,7 +134,7 @@ public class ShopsController(IUnitOfWork unit) : BaseApiController
 
         if (await unit.Complete())
         {
-            return Ok(shop.ToDto()); // ส่งข้อมูลล่าสุดกลับไปอัปเดตหน้าจอ
+            return Ok(shop.ToDto());
         }
 
         return BadRequest("เกิดข้อผิดพลาดในการอัปเดตข้อมูลร้านค้า");

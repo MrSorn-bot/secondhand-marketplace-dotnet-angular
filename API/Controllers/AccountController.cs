@@ -15,17 +15,31 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
     {
         var user = new AppUser
         {
-            FullName = registerDto.FullName, 
-            UserName = registerDto.Email,   
+            FullName = registerDto.FullName,
+            UserName = registerDto.Email,
             Email = registerDto.Email,
             PhoneNumber = registerDto.PhoneNumber
         };
 
+        // 1. สร้างบัญชีผู้ใช้
         var result = await signInManager.UserManager.CreateAsync(user, registerDto.Password);
 
         if (!result.Succeeded)
         {
             foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(error.Code, error.Description);
+            }
+
+            return ValidationProblem();
+        }
+
+        // ⭐️ 2. เพิ่มโค้ดส่วนนี้: มอบหมาย Role "Customer" ให้กับผู้ใช้ที่เพิ่งสร้างสำเร็จ
+        var roleResult = await signInManager.UserManager.AddToRoleAsync(user, "Customer");
+
+        if (!roleResult.Succeeded)
+        {
+            foreach (var error in roleResult.Errors)
             {
                 ModelState.AddModelError(error.Code, error.Description);
             }
@@ -51,14 +65,19 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
 
         var user = await signInManager.UserManager.GetUserByEmailWithAddress(User);
 
+        if (user == null) return Unauthorized();
+
+        // ⭐️ 1. เพิ่มบรรทัดนี้: ดึง Role "ทั้งหมด" ของ User จากฐานข้อมูล (จะได้เป็น Array)
+        var roles = await signInManager.UserManager.GetRolesAsync(user);
+
         return Ok(new
         {
             user.FullName,
             user.Email,
             user.PhoneNumber,
             user.Status,
-            Address = user.Address?.ToDto(), // เปลี่ยนเป็น user.Address
-            Roles = User.FindFirstValue(ClaimTypes.Role)
+            Address = user.Address?.ToDto(),
+            Roles = roles // ⭐️ 2. เปลี่ยนมาส่งตัวแปร roles ที่เป็น Array กลับไปแทน
         });
     }
 

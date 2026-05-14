@@ -1,0 +1,41 @@
+<header class="bg-white shadow-sm border-b border-gray-200 h-16 flex items-center justify-between px-6 sticky top-0 z-50">
+  
+  <div class="flex items-center gap-2">
+    <span class="text-2xl">♻️</span> 
+    <a routerLink="/" class="text-xl font-bold text-blue-600 tracking-wide">
+      SecondHand Shop
+    </a>
+  </div>
+
+  <div class="flex items-center gap-4">
+    
+    @if (accountService.isSeller()) {
+      <a routerLink="/seller-dashboard" class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2 flex items-center gap-1 transition-colors">
+        <span>🏪</span> ร้านค้าของฉัน
+      </a>
+    } @else {
+      <a routerLink="/create-shop" class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2 flex items-center gap-1 transition-colors">
+        <span>🏪</span> เปิดร้านค้าฟรี
+      </a>
+    }
+
+    <div class="h-5 w-px bg-gray-300 hidden sm:block"></div> 
+
+    @if (accountService.currentUser()) {
+      <div class="flex items-center gap-4">
+        <span class="text-gray-600 text-sm">
+          สวัสดี, <strong class="text-gray-900">{{ accountService.currentUser()?.fullName }}</strong>
+        </span>
+        <button (click)="logout()" class="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
+          ออกจากระบบ
+        </button>
+      </div>
+    } 
+    @else {
+      <a routerLink="/account/login" class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2">เข้าสู่ระบบ</a>
+      <a routerLink="/account/register" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm">
+        สมัครสมาชิก
+      </a>
+    }
+  </div>
+</header>

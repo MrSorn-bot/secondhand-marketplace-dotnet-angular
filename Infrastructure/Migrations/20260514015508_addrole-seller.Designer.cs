@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(StoreContext))]
-    [Migration("20260513030658_UpdateShopAndAddressSchema")]
-    partial class UpdateShopAndAddressSchema
+    [Migration("20260514015508_addrole-seller")]
+    partial class addroleseller
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -99,6 +99,10 @@ namespace Infrastructure.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -669,6 +673,12 @@ namespace Infrastructure.Migrations
                             Id = "admin-id",
                             Name = "Admin",
                             NormalizedName = "ADMIN"
+                        },
+                        new
+                        {
+                            Id = "seller-id",
+                            Name = "Seller",
+                            NormalizedName = "SELLER"
                         },
                         new
                         {
