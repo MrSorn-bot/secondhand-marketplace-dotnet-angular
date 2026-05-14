@@ -9,8 +9,9 @@ public class RoleConfiguration : IEntityTypeConfiguration<IdentityRole>
     public void Configure(EntityTypeBuilder<IdentityRole> builder)
     {
         builder.HasData(
-            new IdentityRole{Id = "admin-id", Name = "Admin", NormalizedName= "ADMIN"},
-            new IdentityRole{Id = "customer-id", Name = "Customer", NormalizedName= "CUSTOMER"}
+            new IdentityRole { Id = "admin-id", Name = "Admin", NormalizedName = "ADMIN" },
+            new IdentityRole { Id = "seller-id", Name = "Seller", NormalizedName = "SELLER" },
+            new IdentityRole { Id = "customer-id", Name = "Customer", NormalizedName = "CUSTOMER" }
         );
     }
 }
