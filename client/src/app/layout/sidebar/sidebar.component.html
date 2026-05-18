@@ -6,9 +6,13 @@
     </a>
 
     <a routerLink="/seller-dashboard" routerLinkActive="bg-gray-100 text-gray-900" [routerLinkActiveOptions]="{exact:true}" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 font-medium text-gray-700">
-       สินค้า
+       🏠 หน้าแรกผู้ขาย
     </a>
-    </nav>
+
+    <a routerLink="/seller-dashboard/products" routerLinkActive="bg-gray-100 text-gray-900" class="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 font-medium text-gray-700">
+       📦 จัดการสินค้า
+    </a>
+  </nav>
 
   <div class="p-4 border-t">
     <button (click)="onLogout()" class="w-full flex items-center gap-3 p-3 text-red-600 hover:bg-red-50 rounded-lg transition font-medium">

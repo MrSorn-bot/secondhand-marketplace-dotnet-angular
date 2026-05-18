@@ -20,6 +20,7 @@ namespace API.DTOs.CreateDtos
         public string Condition { get; set; }
 
         public bool ExchangeAvailable { get; set; }
+        public string Status { get; set; } = "Active";
 
         [Required]
         [Range(1, int.MaxValue, ErrorMessage = "จำนวนสินค้าต้องมากกว่า 0")]
