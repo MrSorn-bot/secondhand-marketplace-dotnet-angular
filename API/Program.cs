@@ -2,9 +2,11 @@
 global using Infrastructure;
 global using Infrastructure.Data;
 global using Microsoft.EntityFrameworkCore;
+using API.Helpers;
+using API.Middleware;
 using Core.Interfaces;
 using Microsoft.AspNetCore.Identity;
-using API.Middleware;
+using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +28,11 @@ builder.Services.AddIdentityApiEndpoints<AppUser>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<StoreContext>();
 
+
+builder.Services.AddAutoMapper(config =>
+{
+    config.AddProfile<MappingProfiles>();
+});
 
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

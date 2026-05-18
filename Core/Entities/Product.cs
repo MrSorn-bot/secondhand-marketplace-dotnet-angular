@@ -17,7 +17,7 @@ public class Product : BaseEntity
     
     public bool ExchangeAvailable { get; set; }
 
-    public string Status { get; set; }
+    public string Status { get; set; } = "Active";
 
     public int Quantity { get; set; }
 

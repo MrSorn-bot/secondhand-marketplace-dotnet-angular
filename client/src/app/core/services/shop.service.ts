@@ -3,6 +3,9 @@ import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Shop, ShopCreateData } from '../../shared/models/shop';
 import { tap } from 'rxjs';
+import { Pagination } from '../../shared/models/pagination';
+import { Category } from '../../shared/models/Category';
+import { Product } from '../../shared/models/Product';
 
 @Injectable({
   providedIn: 'root'
@@ -30,5 +33,20 @@ export class ShopService {
     return this.http.put<Shop>(this.baseUrl + 'shops', data, { withCredentials: true }).pipe(
       tap(shop => this.currentShop.set(shop))
     );
+  }
+  // =========================================
+  // ส่วนที่เพิ่มใหม่: สำหรับดึงข้อมูลสินค้าและหมวดหมู่
+  // =========================================
+
+  getProducts() {
+    // ดึงสินค้าทั้งหมด (เดี๋ยวเราค่อยมาเพิ่มระบบ HttpParams สำหรับแบ่งหน้า/ค้นหา ทีหลังได้ครับ)
+    return this.http.get<Pagination<Product>>(this.baseUrl + 'products');
+  }
+// เพิ่มต่อท้ายใน class ShopService
+  createProduct(productData: any) {
+    return this.http.post<Product>(this.baseUrl + 'products', productData, { withCredentials: true });
+  }
+  getCategories() {
+    return this.http.get<Category[]>(this.baseUrl + 'categories');
   }
 }
