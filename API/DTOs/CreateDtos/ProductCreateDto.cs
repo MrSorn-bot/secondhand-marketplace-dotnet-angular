@@ -27,6 +27,7 @@ namespace API.DTOs.CreateDtos
         public int Quantity { get; set; }
 
         // รูปภาพอาจรับเป็น string URL หรือปรับเป็น IFormFile กรณีทำระบบอัปโหลด
-        public string? ImageUrl { get; set; }
+        [Required(ErrorMessage = "กรุณาแนบรูปภาพสินค้า")]
+        public List<IFormFile>? Files { get; set; }
     }
 }

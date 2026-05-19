@@ -10,6 +10,7 @@ namespace API.DTOs.CreateDtos
         public string? Description { get; set; }
         public string? ShopPhoneNumber { get; set; }
 
+
         // รับข้อมูลที่อยู่มาพร้อมกับการสร้าง/อัปเดตร้านค้า
         public AddressDto? ShopAddress { get; set; }
     }
