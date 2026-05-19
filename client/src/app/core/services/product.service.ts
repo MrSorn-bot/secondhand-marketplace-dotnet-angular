@@ -13,10 +13,15 @@ export class ProductService {
   private http = inject(HttpClient);
 
   // ดึงสินค้าทั้งหมด
-  getProducts() {
-    return this.http.get<Pagination<Product>>(this.baseUrl + 'products');
+// สำหรับหน้าหลังบ้านผู้ขาย (ดึงเฉพาะของตัวเอง)
+  getSellerProducts() {
+    return this.http.get<Pagination<Product>>(this.baseUrl + 'products/my-products', { withCredentials: true });
   }
 
+  // สำหรับหน้าแรกของเว็บลูกค้า (ดึงของทุกร้านมาโชว์)
+  getProducts() {
+    return this.http.get<Pagination<Product>>(this.baseUrl + 'products'); // ไม่ต้องใส่ withCredentials
+  }
   // ดึงหมวดหมู่ทั้งหมด
   getCategories() {
     return this.http.get<Category[]>(this.baseUrl + 'categories');
@@ -25,5 +30,15 @@ export class ProductService {
   // สร้างสินค้าใหม่ (ผู้ขาย)
   createProduct(productData: any) {
     return this.http.post<Product>(this.baseUrl + 'products', productData, { withCredentials: true });
+  }
+
+  // แก้ไขสินค้า (ใช้ PUT)
+  updateProduct(id: number, productData: any) {
+    return this.http.put<Product>(this.baseUrl + 'products/' + id, productData, { withCredentials: true });
+  }
+
+  // ลบสินค้า (ใช้ DELETE)
+  deleteProduct(id: number) {
+    return this.http.delete(this.baseUrl + 'products/' + id, { withCredentials: true });
   }
 }

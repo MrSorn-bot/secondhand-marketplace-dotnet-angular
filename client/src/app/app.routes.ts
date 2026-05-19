@@ -1,19 +1,40 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './features/account/login/login.component';
-import { RegisterComponent } from './features/account/register/register.component';
-import { HomeComponent } from './features/home/home.component'; // ⭐️ import home
-import { CreateShopComponent } from './features/shop/create-shop/create-shop.component';
-import { SellerDashboardComponent } from './features/shop/seller-dashboard/seller-dashboard.component';
-import { ManageProductComponent } from './features/shop/seller-dashboard/manage-product/manage-product.component';
+import { authGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
-  // เปลี่ยนหน้าแรกให้มาที่ HomeComponent
-  { path: '', component: HomeComponent },
+  // 🏠 หน้าแรก (ลูกค้าทั่วไปดูได้ ไม่ต้องติด Guard)
+  { 
+    path: '', 
+    loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent) 
+  },
   
-  { path: 'account/login', component: LoginComponent },
-  { path: 'account/register', component: RegisterComponent },
-  { path: 'create-shop', component: CreateShopComponent },
-  { path: 'seller-dashboard', component: SellerDashboardComponent },
-  { path: 'seller-dashboard/products', component: ManageProductComponent },
+  // 🔐 ระบบสมาชิก (ไม่ต้องติด Guard เพราะต้องให้คนยังไม่ Login เข้ามาใช้)
+  { 
+    path: 'account/login', 
+    loadComponent: () => import('./features/account/login/login.component').then(m => m.LoginComponent) 
+  },
+  { 
+    path: 'account/register', 
+    loadComponent: () => import('./features/account/register/register.component').then(m => m.RegisterComponent) 
+  },
+  
+  // 🏪 โซนหลังบ้านผู้ขาย (⭐️ ใส่ canActivate: [authGuard] เพื่อล็อกความปลอดภัย)
+  { 
+    path: 'create-shop', 
+    loadComponent: () => import('./features/shop/create-shop/create-shop.component').then(m => m.CreateShopComponent),
+    canActivate: [authGuard] 
+  },
+  { 
+    path: 'seller-dashboard', 
+    loadComponent: () => import('./features/shop/seller-dashboard/seller-dashboard.component').then(m => m.SellerDashboardComponent),
+    canActivate: [authGuard] 
+  },
+  { 
+    path: 'seller-dashboard/products', 
+    loadComponent: () => import('./features/shop/seller-dashboard/manage-product/manage-product.component').then(m => m.ManageProductComponent),
+    canActivate: [authGuard] 
+  },
+  
+  // 🔄 ถ้าไม่ตรงกับอะไรเลย ให้กลับหน้าแรก
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ];

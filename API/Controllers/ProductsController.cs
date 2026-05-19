@@ -5,16 +5,18 @@ using API.Helpers;
 using API.RequestHelpers;
 using AutoMapper;
 using Core.Entities;
+using Core.Interface;
 using Core.Interface.Specifications.ProductSpec;
 using Core.Interfaces;
 using Core.Specifications;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
 namespace API.Controllers;
 
-public class ProductsController(IUnitOfWork unit, IMapper mapper) : BaseApiController
+public class ProductsController(IUnitOfWork unit, IMapper mapper, IFileUpload fileUpload) : BaseApiController
 {
     // ==========================================
     // ส่วนของผู้ใช้บริการ (ค้นหา/ดูสินค้า) - เข้าถึงได้ทุกคน
@@ -23,6 +25,32 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper) : BaseApiContr
     [HttpGet]
     public async Task<ActionResult<Pagination<ProductToReturnDto>>> GetProducts([FromQuery] ProductSpecParams productParams)
     {
+        var spec = new ProductWithCategoryAndShopSpecification(productParams);
+        var countSpec = new ProductWithFiltersForCountSpecification(productParams);
+
+        var totalItems = await unit.Repository<Product>().CountAsync(countSpec);
+        var products = await unit.Repository<Product>().ListAsync(spec);
+
+        var data = mapper.Map<IReadOnlyList<Product>, IReadOnlyList<ProductToReturnDto>>(products);
+
+        return Ok(new Pagination<ProductToReturnDto>(productParams.PageIndex, productParams.PageSize, totalItems, data));
+    }
+
+    [HttpGet("my-products")]
+    [Authorize(Roles = "Seller")] // ดักสิทธิ์คนขาย
+    public async Task<ActionResult<Pagination<ProductToReturnDto>>> GetSellerProducts([FromQuery] ProductSpecParams productParams)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId == null) return Unauthorized();
+
+        // 1. ค้นหาร้านค้าของ Seller คนนี้ก่อน
+        var shopSpec = new ShopByUserIdSpecification(userId);
+        var shop = await unit.Repository<Shop>().GetEntityWithSpec(shopSpec);
+        if (shop == null) return BadRequest(new ApiErrorResponse(400, "ไม่พบข้อมูลร้านค้าของคุณ", null));
+
+        // 2. ส่ง ShopId เข้าไปกรองใน Params 
+        productParams.ShopId = shop.Id;
+
         var spec = new ProductWithCategoryAndShopSpecification(productParams);
         var countSpec = new ProductWithFiltersForCountSpecification(productParams);
 
@@ -46,33 +74,57 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper) : BaseApiContr
     }
 
     // ==========================================
-    // ส่วนของผู้จำหน่าย (Seller) - ต้อง Login และมีสิทธิ์ Seller
+    // ส่วนของผู้ขาย (จัดการสินค้า)
     // ==========================================
 
     [HttpPost]
-    [Authorize(Roles = "Seller")] // บังคับว่าต้องเป็นผู้ขายเท่านั้น
-    public async Task<ActionResult<ProductToReturnDto>> CreateProduct(ProductCreateDto productDto)
+    [Authorize(Roles = "Seller")]
+    public async Task<ActionResult<ProductToReturnDto>> CreateProduct([FromForm] ProductCreateDto productDto)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId == null) return Unauthorized();
 
-        // 1. ค้นหาร้านค้าของ Seller คนนี้ก่อน
         var shopSpec = new ShopByUserIdSpecification(userId);
         var shop = await unit.Repository<Shop>().GetEntityWithSpec(shopSpec);
 
         if (shop == null) return BadRequest(new ApiErrorResponse(400, "คุณต้องเปิดร้านค้าก่อนจึงจะเพิ่มสินค้าได้", null));
 
-        // 2. แมป DTO มาเป็น Entity และผูกกับร้านค้า
-        var product = mapper.Map<ProductCreateDto, Product>(productDto);
-        product.ShopId = shop.Id; // ผูกสินค้าเข้ากับร้านค้า
+        // ⭐️ จุดที่ 1: วนลูปอัปโหลดหลายไฟล์
+        var uploadedImageUrls = new List<string>();
 
-        // 3. สั่งเพิ่มลง Repository
+        if (productDto.Files != null && productDto.Files.Count > 0)
+        {
+            foreach (var file in productDto.Files)
+            {
+                if (file.Length > 0)
+                {
+                    var url = await fileUpload.UploadFile(file);
+                    uploadedImageUrls.Add(url);
+                }
+            }
+        }
+        else
+        {
+            return BadRequest(new ApiErrorResponse(400, "กรุณาแนบรูปภาพสินค้าอย่างน้อย 1 รูป", null));
+        }
+
+        var product = mapper.Map<ProductCreateDto, Product>(productDto);
+
+        product.ShopId = shop.Id;
+        // ⭐️ จุดที่ 2: เอา URL ทั้งหมดมาต่อกันด้วยคอมม่า
+        product.ImageUrl = string.Join(",", uploadedImageUrls);
+
         unit.Repository<Product>().Add(product);
 
-        // 4. บันทึกข้อมูลด้วย UnitOfWork
         if (await unit.Complete())
         {
             return Ok(mapper.Map<Product, ProductToReturnDto>(product));
+        }
+
+        // กรณีบันทึก DB ไม่ผ่าน ให้ลบไฟล์รูปทั้งหมดทิ้ง
+        foreach (var url in uploadedImageUrls)
+        {
+            fileUpload.DeleteFile(url);
         }
 
         return BadRequest(new ApiErrorResponse(400, "เกิดข้อผิดพลาดในการเพิ่มสินค้า", null));
@@ -80,29 +132,68 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper) : BaseApiContr
 
     [HttpPut("{id}")]
     [Authorize(Roles = "Seller")]
-    public async Task<ActionResult<ProductToReturnDto>> UpdateProduct(int id, ProductCreateDto productDto)
+    public async Task<ActionResult<ProductToReturnDto>> UpdateProduct(int id, [FromForm] ProductCreateDto productDto)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        // 1. ดึงข้อมูลสินค้าที่ต้องการแก้ไข
         var product = await unit.Repository<Product>().GetByIdAsync(id);
 
         if (product == null) return NotFound(new ApiErrorResponse(404, "ไม่พบข้อมูลสินค้า", null));
 
-        // 2. เช็คสิทธิ์ว่าสินค้านี้เป็นของร้านค้านี้จริงๆ หรือไม่ (ป้องกันร้านอื่นมาแอบแก้)
         var shopSpec = new ShopByUserIdSpecification(userId);
         var shop = await unit.Repository<Shop>().GetEntityWithSpec(shopSpec);
 
         if (shop == null || product.ShopId != shop.Id)
             return Unauthorized(new ApiErrorResponse(401, "คุณไม่มีสิทธิ์แก้ไขสินค้านี้", null));
 
-        // 3. อัปเดตข้อมูล
-        mapper.Map(productDto, product); // เอาข้อมูลจาก DTO ไปทับ Entity เดิม
+        string oldPictureUrl = product.ImageUrl ?? ""; // เก็บ URL รูปเก่า (คอมม่าคั่น)
+        var uploadedImageUrls = new List<string>();
+        bool hasNewFiles = productDto.Files != null && productDto.Files.Count > 0;
+
+        // ⭐️ จุดที่ 3: ถ้ามีการแนบรูปใหม่มา ให้วนลูปอัปโหลด
+        if (hasNewFiles)
+        {
+            foreach (var file in productDto.Files)
+            {
+                if (file.Length > 0)
+                {
+                    var url = await fileUpload.UploadFile(file);
+                    uploadedImageUrls.Add(url);
+                }
+            }
+        }
+
+        mapper.Map(productDto, product);
+
+        // จัดการ URL หลังถูก AutoMapper ทับ
+        if (hasNewFiles)
+        {
+            product.ImageUrl = string.Join(",", uploadedImageUrls); // ใช้รูปใหม่
+        }
+        else
+        {
+            product.ImageUrl = oldPictureUrl; // ถ้ารูปไม่เปลี่ยน ให้ใช้ URL เดิม
+        }
+
         unit.Repository<Product>().Update(product);
 
         if (await unit.Complete())
         {
+            // ถ้าเซฟสำเร็จ และมีรูปใหม่ ให้หั่นคอมม่าลบรูปเก่าทิ้งให้หมด
+            if (hasNewFiles && !string.IsNullOrEmpty(oldPictureUrl))
+            {
+                var oldUrls = oldPictureUrl.Split(',');
+                foreach (var url in oldUrls)
+                {
+                    fileUpload.DeleteFile(url);
+                }
+            }
             return Ok(mapper.Map<Product, ProductToReturnDto>(product));
+        }
+
+        // ถ้าระบบ Error ให้ลบรูปใหม่ทิ้ง
+        if (hasNewFiles)
+        {
+            foreach (var url in uploadedImageUrls) fileUpload.DeleteFile(url);
         }
 
         return BadRequest(new ApiErrorResponse(400, "เกิดข้อผิดพลาดในการอัปเดตสินค้า", null));
@@ -127,6 +218,16 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper) : BaseApiContr
 
         if (await unit.Complete())
         {
+            // ⭐️ จุดที่ 4: สั่งหั่น (Split) ข้อความด้วยคอมม่า แล้ววนลูปลบไฟล์รูปทั้งหมด
+            if (!string.IsNullOrEmpty(product.ImageUrl))
+            {
+                var urls = product.ImageUrl.Split(',');
+                foreach (var url in urls)
+                {
+                    fileUpload.DeleteFile(url);
+                }
+            }
+
             return Ok(new { message = "ลบสินค้าสำเร็จ" });
         }
 

@@ -4,7 +4,9 @@ global using Infrastructure.Data;
 global using Microsoft.EntityFrameworkCore;
 using API.Helpers;
 using API.Middleware;
+using Core.Interface;
 using Core.Interfaces;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -36,6 +38,8 @@ builder.Services.AddAutoMapper(config =>
 
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+// ในไฟล์ Program.cs
+builder.Services.AddScoped<IFileUpload, FileUpload>();
 
 var app = builder.Build();
 
