@@ -34,7 +34,9 @@ export const routes: Routes = [
     loadComponent: () => import('./features/shop/seller-dashboard/manage-product/manage-product.component').then(m => m.ManageProductComponent),
     canActivate: [authGuard] 
   },
-  
+  { path: 'product/:id', loadComponent: () => import('./features/product-detail/product-detail.component').then(m => m.ProductDetailComponent) },
+ // ... import CartComponent
+{ path: 'cart', loadComponent: () => import('./features/cart/cart.component').then(m => m.CartComponent) },
   // 🔄 ถ้าไม่ตรงกับอะไรเลย ให้กลับหน้าแรก
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ];

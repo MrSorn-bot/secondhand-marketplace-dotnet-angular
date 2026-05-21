@@ -1,0 +1,89 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    @if (isLoading) {
+    <div class="flex justify-center items-center py-20">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+    </div>
+    }
+
+    @else if (product) {
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 p-8">
+
+            <div class="flex flex-col gap-4">
+                <div
+                    class="w-full h-[450px] bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 flex items-center justify-center">
+                    <img [src]="mainImage" alt="รูปหลัก" class="max-w-full max-h-full object-contain">
+                </div>
+
+                @if (images.length > 1) {
+                <div class="flex gap-3 overflow-x-auto pb-2">
+                    @for (img of images; track $index) {
+                    <img [src]="img" (click)="changeMainImage(img)"
+                        class="w-24 h-24 rounded-xl object-cover cursor-pointer border-2 transition-all hover:opacity-100"
+                        [class.border-blue-600]="img === mainImage" [class.border-transparent]="img !== mainImage"
+                        [class.opacity-60]="img !== mainImage">
+                    }
+                </div>
+                }
+            </div>
+
+            <div class="flex flex-col">
+                <div class="mb-4">
+                    <span
+                        class="text-sm font-bold text-blue-600 uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-full">
+                        {{ product.categoryName || 'ทั่วไป' }}
+                    </span>
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-4 line-clamp-2">
+                    {{ product.name }}
+                </h1>
+
+                <div class="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100">
+                    <span class="text-4xl font-black text-red-500">฿{{ product.price | number }}</span>
+                    <span class="px-4 py-1.5 text-sm font-semibold rounded-full shadow-sm"
+                        [ngClass]="product.condition === 'มือหนึ่ง' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'">
+                        {{ product.condition }}
+                    </span>
+                </div>
+
+                <div class="prose text-gray-600 mb-8 flex-grow">
+                    <h3 class="text-lg font-bold text-gray-900 mb-2">รายละเอียดสินค้า</h3>
+                    <p class="whitespace-pre-wrap">{{ product.description || 'ไม่มีคำอธิบายสินค้า' }}</p>
+                </div>
+
+                <div class="bg-gray-50 p-5 rounded-2xl border border-gray-100 mb-8">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-gray-500">ร้านค้า:</span>
+                        <span class="font-bold text-gray-900">{{ product.shopName || 'ไม่ระบุ' }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-gray-500">สินค้าคงเหลือ:</span>
+                        <span class="font-bold text-gray-900">{{ product.quantity }} ชิ้น</span>
+                    </div>
+
+                    @if (product.exchangeAvailable) {
+                    <div
+                        class="mt-3 pt-3 border-t border-gray-200 text-green-600 text-sm font-bold flex items-center gap-2">
+                        🔄 สินค้านี้เปิดรับข้อเสนอแลกเปลี่ยน!
+                    </div>
+                    }
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mt-auto">
+                    <button
+                        class="w-full py-4 px-4 border-2 border-blue-600 text-blue-600 font-bold text-lg rounded-xl hover:bg-blue-50 transition-colors">
+                        ทักแชท
+                    </button>
+                    <button (click)="addToCart()"
+                        class="w-full py-4 px-4 bg-blue-600 text-white font-bold text-lg rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all transform hover:-translate-y-1">
+                        เพิ่มลงตะกร้า
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    }
+</div>

@@ -9,6 +9,7 @@ using Core.Interface;
 using Core.Interface.Specifications.ProductSpec;
 using Core.Interfaces;
 using Core.Specifications;
+using Core.Utility;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -98,7 +99,7 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper, IFileUpload fi
             {
                 if (file.Length > 0)
                 {
-                    var url = await fileUpload.UploadFile(file);
+                    var url = await fileUpload.UploadFile(file, SD.ProductImgPath);
                     uploadedImageUrls.Add(url);
                 }
             }
@@ -156,7 +157,8 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper, IFileUpload fi
             {
                 if (file.Length > 0)
                 {
-                    var url = await fileUpload.UploadFile(file);
+                    // ส่ง SD.ProductImgPath เข้าไปเป็นพารามิเตอร์ตัวที่ 2
+                    var url = await fileUpload.UploadFile(file, SD.ProductImgPath);
                     uploadedImageUrls.Add(url);
                 }
             }

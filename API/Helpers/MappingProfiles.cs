@@ -22,5 +22,18 @@ public class MappingProfiles : Profile
         // เพิ่มเข้าไปต่อท้ายของเดิมเลยครับ
         CreateMap<Category, CategoryDto>();
         CreateMap<CategoryCreateDto, Category>();
+
+
+        // ⭐️ 3. ตั้งค่าการแปลงสำหรับระบบตะกร้าสินค้า
+        CreateMap<Cart, CartDto>();
+
+        CreateMap<CartItem, CartItemDto>()
+            // ดึงข้อมูลต่างๆ จากตาราง Product มาใส่ใน CartItemDto
+            .ForMember(d => d.ProductName, o => o.MapFrom(s => s.Product.Name))
+            .ForMember(d => d.Price, o => o.MapFrom(s => s.Product.Price))
+            .ForMember(d => d.Condition, o => o.MapFrom(s => s.Product.Condition))
+            // จัดการหั่นคอมม่าของรูปภาพ เอาเฉพาะรูปแรกมาโชว์
+            .ForMember(d => d.ImageUrl, o => o.MapFrom(s =>
+                string.IsNullOrEmpty(s.Product.ImageUrl) ? "" : s.Product.ImageUrl.Split(',', StringSplitOptions.None)[0]));
     }
 }

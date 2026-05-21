@@ -1,10 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Hosting; // ⭐️ 1. เพิ่มตัวนี้ เพื่อแก้บัค IWebHostEnvironment
+using Microsoft.AspNetCore.Hosting;
 using Core.Interface;
-using Core.Utility; // ⭐️ 2. เพิ่มตัวนี้ เพื่อดึงคลาส SD มาใช้งาน (ปรับ path ให้ตรงกับที่คุณสร้างนะ)
-using System;
-using System.IO; // ⭐️ เพิ่มตัวนี้สำหรับ Path และ File
-using System.Threading.Tasks;
 
 namespace Infrastructure.Services
 {
@@ -17,28 +13,28 @@ namespace Infrastructure.Services
             _webHostEnvironment = webHostEnvironment;
         }
 
-        public async Task<string> UploadFile(IFormFile file)
+        // ⭐️ 1. รับ folderPath เข้ามาเป็นพารามิเตอร์
+        public async Task<string> UploadFile(IFormFile file, string folderPath)
         {
-            //สร้างชื่อไฟล์
+            // สร้างชื่อไฟล์
             var fileExtension = Path.GetExtension(file.FileName);
             var fileName = Guid.NewGuid().ToString() + fileExtension;
 
-            //โฟลเดอร์จัดเก็บ
-            var folderDirectory = $"{_webHostEnvironment.WebRootPath}{SD.ImgPath}";
+            // ⭐️ 2. ใช้ folderPath ที่ส่งเข้ามาแทน SD.ImgPath
+            var folderDirectory = $"{_webHostEnvironment.WebRootPath}{folderPath}";
 
             if (!Directory.Exists(folderDirectory))
             {
                 Directory.CreateDirectory(folderDirectory);
             }
 
-            //บันทึกไฟล์ลงดิสก์
+            // บันทึกไฟล์ลงดิสก์
             var filePath = Path.Combine(folderDirectory, fileName);
             await using FileStream fs = new FileStream(filePath, FileMode.Create);
             await file.OpenReadStream().CopyToAsync(fs);
 
-            //ชื่อไฟล์สำหรับบันทึกลง Database (ใช้ / เพื่อให้เป็น URL ที่ถูกต้องบนเว็บ)
-            // 💡 ทริค: แปลง \ เป็น / เผื่อเซิร์ฟเวอร์บางตัวมีปัญหากับ Path ของ Windows
-            var webPath = SD.ImgPath.Replace(@"\", "/");
+            // ⭐️ 3. แปลง \ เป็น / สำหรับบันทึกลง Database
+            var webPath = folderPath.Replace(@"\", "/");
             var fullPath = $"{webPath}/{fileName}";
 
             return fullPath;

@@ -9,7 +9,7 @@ namespace Core.Interface
 {
     public interface IFileUpload
     {
-        Task<string> UploadFile(IFormFile file);
+        Task<string> UploadFile(IFormFile file, string folderPath);
         bool DeleteFile(string filePath);
     }
 }

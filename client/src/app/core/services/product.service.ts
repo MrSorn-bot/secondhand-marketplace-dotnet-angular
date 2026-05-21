@@ -12,8 +12,11 @@ export class ProductService {
   baseUrl = environment.baseUrl; 
   private http = inject(HttpClient);
 
-  // ดึงสินค้าทั้งหมด
-// สำหรับหน้าหลังบ้านผู้ขาย (ดึงเฉพาะของตัวเอง)
+ 
+getProduct(id: number) {
+    return this.http.get<any>(this.baseUrl + 'products/' + id);
+  }
+  
   getSellerProducts() {
     return this.http.get<Pagination<Product>>(this.baseUrl + 'products/my-products', { withCredentials: true });
   }

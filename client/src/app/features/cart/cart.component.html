@@ -1,0 +1,67 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <h1 class="text-3xl font-extrabold text-gray-900 mb-8">ตะกร้าสินค้าของคุณ</h1>
+
+  @if (!cartService.cart()?.cartItems?.length) {
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-12 text-center">
+      <div class="text-6xl mb-4">🛒</div>
+      <h2 class="text-2xl font-bold text-gray-700 mb-2">ตะกร้าของคุณยังว่างเปล่า</h2>
+      <p class="text-gray-500 mb-6">ลองหาไอเทมโดนใจแล้วเพิ่มลงตะกร้าเลย!</p>
+      <button routerLink="/" class="px-8 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition">
+        ไปช้อปปิ้งกันเลย
+      </button>
+    </div>
+  } 
+  
+  @else {
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      
+      <div class="lg:col-span-2 space-y-4">
+        @for (item of cartService.cart()?.cartItems; track item.id) {
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-6">
+            
+            <div class="w-24 h-24 flex-shrink-0 bg-gray-50 rounded-xl overflow-hidden border border-gray-100">
+              <img [src]="getImageUrl(item.imageUrl)" [alt]="item.productName" class="w-full h-full object-cover">
+            </div>
+
+            <div class="flex-grow">
+              <h3 class="text-lg font-bold text-gray-900 line-clamp-1">{{ item.productName }}</h3>
+              <span class="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded-md">{{ item.condition }}</span>
+              <div class="mt-2 text-blue-600 font-bold text-xl">฿{{ item.price | number }}</div>
+            </div>
+
+            <div class="flex flex-col items-end gap-3 min-w-[80px]">
+              <div class="text-gray-600 font-medium">จำนวน: {{ item.quantity }}</div>
+              <button (click)="removeItem(item.productId)" class="text-red-500 text-sm font-semibold hover:text-red-700 underline">
+                ลบออก
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-fit sticky top-6">
+        <h2 class="text-xl font-bold text-gray-900 mb-6 pb-4 border-b border-gray-100">สรุปคำสั่งซื้อ</h2>
+        
+        <div class="flex justify-between items-center mb-4 text-gray-600">
+          <span>ยอดรวมสินค้า ({{ cartService.cart()?.cartItems?.length }} ชิ้น)</span>
+          <span>฿{{ getTotalPrice() | number }}</span>
+        </div>
+        
+        <div class="flex justify-between items-center mb-6 text-gray-600">
+          <span>ค่าจัดส่ง</span>
+          <span>คำนวณในขั้นตอนถัดไป</span>
+        </div>
+
+        <div class="flex justify-between items-center mb-8 pt-4 border-t border-gray-100">
+          <span class="text-lg font-bold text-gray-900">ยอดสุทธิ</span>
+          <span class="text-2xl font-black text-blue-600">฿{{ getTotalPrice() | number }}</span>
+        </div>
+
+        <button class="w-full py-4 bg-green-500 text-white font-bold text-lg rounded-xl hover:bg-green-600 shadow-lg shadow-green-200 transition-transform transform hover:-translate-y-1">
+          ดำเนินการชำระเงิน
+        </button>
+      </div>
+
+    </div>
+  }
+</div>
