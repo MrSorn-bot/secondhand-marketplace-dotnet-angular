@@ -35,9 +35,22 @@ export class CartService {
       next: cart => this.cart.set(cart)
     });
   }
-
-  clearCartLocally() {
-    this.cart.set(null);
-   
+// ⭐️ เพิ่มฟังก์ชันนี้เข้าไปใหม่ครับ
+  clearCart() {
+    // 1. ยิง API ไปสั่งลบตะกร้าใน Database (หลังบ้าน)
+    this.http.delete(this.baseUrl + 'cart/clear-cart').subscribe({
+      next: () => {
+        // 2. พอลบหลังบ้านสำเร็จ ค่อยมาลบ Signal ในหน้าบ้าน
+        this.cart.set(null);
+        localStorage.removeItem('cart_id');
+        console.log('✅ ล้างตะกร้าสำเร็จ (ทั้งหน้าบ้านและหลังบ้าน)');
+      },
+      error: err => {
+        console.error('❌ ล้างตะกร้าไม่สำเร็จ', err);
+        // ถ้าอยากให้ชัวร์ ถึง API จะพัง เราก็ควรเคลียร์หน้าบ้านทิ้งไปก่อน
+        this.cart.set(null); 
+        localStorage.removeItem('cart_id');
+      }
+    });
   }
 }

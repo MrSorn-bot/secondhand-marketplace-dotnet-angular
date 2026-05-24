@@ -1,6 +1,6 @@
-﻿using Core.Entities; // 1. ต้องเพิ่มบรรทัดนี้
+﻿using Core.Entities;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore; // 1. ต้องเพิ่มบรรทัดนี้ เพื่อให้ใช้ .Include ได้
+using Microsoft.EntityFrameworkCore;
 using System.Security.Authentication;
 using System.Security.Claims;
 
@@ -18,11 +18,10 @@ public static class ClaimsPrincipleExtensions
         return userToReturn;
     }
 
-    // 2. เติมคำว่า Async ต่อท้ายชื่อตรงนี้
     public static async Task<AppUser> GetUserByEmailWithAddress(this UserManager<AppUser> userManager, ClaimsPrincipal user)
     {
         var userToReturn = await userManager.Users
-            .Include(x => x.Address) // 3. เปลี่ยนตรงนี้เป็น x.Address
+            .Include(x => x.Addresses) // ⭐️ เปลี่ยนเป็น x.Addresses (เติม s) ตามฐานข้อมูลใหม่
             .FirstOrDefaultAsync(x => x.Email == user.GetEmail());
 
         if (userToReturn == null) throw new AuthenticationException("User not found");

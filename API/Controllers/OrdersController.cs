@@ -21,14 +21,32 @@ namespace API.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            // ดึงตะกร้าสินค้าพร้อมรายการข้างในมาคำนวณ
+            // 1. ดึงตะกร้าสินค้า
             var cartSpec = new CartWithItemsSpecification(userId!);
             var cart = await unit.Repository<Cart>().GetEntityWithSpec(cartSpec);
 
             if (cart == null || cart.CartItems == null || !cart.CartItems.Any())
                 return BadRequest("ไม่พบตะกร้าสินค้า หรือตะกร้าของคุณว่างเปล่า");
 
-            // แปลงจาก CartItem -> OrderItem
+            // ⭐️ 2. สร้างที่อยู่จำลอง (Dummy Address) เพื่อใช้ทดสอบระบบตัดเงิน
+            // (เดี๋ยวพอเราทำหน้ากรอกที่อยู่ฝั่ง Angular เสร็จ ค่อยมาลบโค้ดส่วนนี้ทิ้งครับ)
+            var dummyAddress = new Address
+            {
+                UserId = userId!,
+                ReceiverName = "คุณศรราม (ทดสอบระบบ)",
+                PhoneNumber = "0801234567",
+                AddressLine = "123 ถนนแสงชูโต",
+                SubDistrict = "ท่ามะขาม",
+                District = "เมือง",
+                Province = "กาญจนบุรี", // ขออนุญาตอิงตามพิกัดปัจจุบันนะครับ 😄
+                PostalCode = "71000",
+                IsDefault = true
+            };
+
+            unit.Repository<Address>().Add(dummyAddress);
+            await unit.Complete(); // บันทึกที่อยู่จำลองลง Database ก่อน เพื่อให้ได้ ID จริงๆ มาใช้
+
+            // 3. แปลงจาก CartItem -> OrderItem
             var orderItems = cart.CartItems.Select(item => new OrderItem
             {
                 ProductId = item.ProductId,
@@ -38,15 +56,15 @@ namespace API.Controllers
 
             var totalAmount = orderItems.Sum(item => item.Price * item.Quantity);
 
-            // สร้างก้อนออเดอร์หลัก
+            // 4. สร้างก้อนออเดอร์หลัก
             var order = new Order
             {
                 BuyerId = userId!,
-                ShopId = cart.CartItems.First().Product.ShopId, // สมมติว่าใน 1 บิลซื้อจาก 1 ร้านค้า
-                AddressId = addressId,
+                ShopId = cart.CartItems.First().Product.ShopId,
+                AddressId = dummyAddress.Id, // ⭐️ ใช้ ID ของที่อยู่ที่เพิ่งสร้างเมื่อกี้แทนตัวเลขที่รับมาจากหน้าบ้าน!
                 TotalAmount = totalAmount,
-                Status = OrderStatus.Pending, // รอชำระเงิน
-                PaymentIntentId = cart.PaymentIntentId, // ผูก ID บิลของ Stripe ไว้ให้ Webhook ค้นหา
+                Status = OrderStatus.Pending,
+                PaymentIntentId = cart.PaymentIntentId,
                 OrderItems = orderItems
             };
 
@@ -54,7 +72,6 @@ namespace API.Controllers
 
             if (await unit.Complete())
             {
-                // ดึงข้อมูลออเดอร์ตัวที่เพิ่งเซฟพร้อมโหลดตาราง Shop/Product กลับขึ้นมาแปลงเป็น DTO
                 var spec = new OrdersSpecification(order.Id);
                 var savedOrder = await unit.Repository<Order>().GetEntityWithSpec(spec);
                 return Ok(mapper.Map<OrderDto>(savedOrder));

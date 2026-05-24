@@ -77,4 +77,9 @@ public class GenericRepository<T>(StoreContext context) : IGenericRepository<T> 
         return await query.CountAsync();
     }
 
+    public void RemoveRange(IEnumerable<T> entities)
+    {
+        context.Set<T>().RemoveRange(entities);
+    }
+
 }

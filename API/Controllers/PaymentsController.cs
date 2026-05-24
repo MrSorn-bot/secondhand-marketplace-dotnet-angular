@@ -2,6 +2,7 @@
 using AutoMapper;
 using Core.Entities.Enum;
 using Core.Entities.OrderAggregate;
+using Core.Interface.Specifications;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
@@ -48,19 +49,27 @@ namespace API.Controllers
                     return BadRequest("Invalid event data.");
                 }
 
+                // ใน PaymentsController.cs -> StripeWebhook()
                 if (intent.Status == "succeeded")
                 {
-                    // ⭐️ หา Order ในระบบคุณด้วย PaymentIntentId ที่ Stripe ส่งมาบอกว่าจ่ายสำเร็จแล้ว
                     var spec = new OrderByPaymentIntentIdSpecification(intent.Id);
                     var order = await unit.Repository<Order>().GetEntityWithSpec(spec);
 
                     if (order != null)
                     {
-                        order.Status = OrderStatus.PaymentReceived; // อัปเดตสถานะเป็น "จ่ายเงินแล้ว"
+                        order.Status = OrderStatus.PaymentReceived;
                         unit.Repository<Order>().Update(order);
-                        await unit.Complete();
 
-                        // (อนาคตค่อยเอา SignalR มาส่งแจ้งเตือนตรงนี้ได้ครับ)
+                        // ⭐️ เพิ่มจุดลบตะกร้าตรงนี้:
+                        var cartSpec = new CartWithItemsSpecification(order.BuyerId);
+                        var cart = await unit.Repository<Cart>().GetEntityWithSpec(cartSpec);
+
+                        if (cart != null)
+                        {
+                            unit.Repository<Cart>().Remove(cart);
+                        }
+
+                        await unit.Complete(); // บันทึกการอัปเดตสถานะและการลบตะกร้า
                     }
                 }
 
