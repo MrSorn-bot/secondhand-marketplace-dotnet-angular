@@ -1,10 +1,11 @@
 ﻿using API.DTOs;
-using API.Extensions; // <--- ต้องเพิ่มบรรทัดนี้เพื่อให้หายแดง
+using API.Extensions;
 using Core.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using System.Linq; // ⭐️ เพิ่ม Linq สำหรับจัดการ List
 
 namespace API.Controllers;
 
@@ -21,7 +22,6 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
             PhoneNumber = registerDto.PhoneNumber
         };
 
-        // 1. สร้างบัญชีผู้ใช้
         var result = await signInManager.UserManager.CreateAsync(user, registerDto.Password);
 
         if (!result.Succeeded)
@@ -34,7 +34,6 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
             return ValidationProblem();
         }
 
-        // ⭐️ 2. เพิ่มโค้ดส่วนนี้: มอบหมาย Role "Customer" ให้กับผู้ใช้ที่เพิ่งสร้างสำเร็จ
         var roleResult = await signInManager.UserManager.AddToRoleAsync(user, "Customer");
 
         if (!roleResult.Succeeded)
@@ -67,7 +66,6 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
 
         if (user == null) return Unauthorized();
 
-        // ⭐️ 1. เพิ่มบรรทัดนี้: ดึง Role "ทั้งหมด" ของ User จากฐานข้อมูล (จะได้เป็น Array)
         var roles = await signInManager.UserManager.GetRolesAsync(user);
 
         return Ok(new
@@ -76,8 +74,9 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
             user.Email,
             user.PhoneNumber,
             user.Status,
-            Address = user.Address?.ToDto(),
-            Roles = roles // ⭐️ 2. เปลี่ยนมาส่งตัวแปร roles ที่เป็น Array กลับไปแทน
+            // ⭐️ วนลูปแปลง Address แต่ละตัวใน List ให้เป็น Dto
+            Addresses = user.Addresses?.Select(a => a.ToDto()).ToList(),
+            Roles = roles
         });
     }
 
@@ -95,20 +94,34 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
     public async Task<ActionResult<AddressDto>> CreateOrUpdateAddress(AddressDto addressDto)
     {
         var user = await signInManager.UserManager.GetUserByEmailWithAddress(User);
+        if (user == null) return Unauthorized();
 
-        if (user.Address == null) // เปลี่ยนเป็น user.Address
+        // 1. ถ้า User ยังไม่เคยมีที่อยู่เลย (List เป็น null) ให้สร้าง List เปล่ารอไว้ก่อน
+        user.Addresses ??= new List<Address>();
+
+        // 2. ค้นหาว่ามีที่อยู่นี้ในระบบหรือยัง (หาจาก Id ที่ส่งมา)
+        var existingAddress = user.Addresses.FirstOrDefault(a => a.Id == addressDto.Id && addressDto.Id != 0);
+
+        if (existingAddress == null)
         {
-            user.Address = addressDto.ToEntity(); // เปลี่ยนเป็น user.Address
+            // 3. กรณีไม่เจอ (หรือ Id เป็น 0) แปลว่า "สร้างที่อยู่ใหม่"
+            var newAddress = addressDto.ToEntity();
+            user.Addresses.Add(newAddress); // จับยัดลง List
+
+            // ชี้ตัวแปรให้ตรงกัน เพื่อเตรียม Return ค่ากลับไป
+            existingAddress = newAddress;
         }
         else
         {
-            user.Address.UpdateFromDto(addressDto); // เปลี่ยนเป็น user.Address
+            // 4. กรณีเจอ แปลว่า "อัปเดตที่อยู่เดิม"
+            existingAddress.UpdateFromDto(addressDto);
         }
 
         var result = await signInManager.UserManager.UpdateAsync(user);
 
-        if (!result.Succeeded) return BadRequest("เกิดข้อผิดพลาดในการอัปเดตที่อยู่");
+        if (!result.Succeeded) return BadRequest("เกิดข้อผิดพลาดในการบันทึกที่อยู่");
 
-        return Ok(user.Address.ToDto()); // เปลี่ยนเป็น user.Address
+        // 5. ส่งเฉพาะที่อยู่ที่เพิ่งทำรายการเสร็จกลับไปให้หน้าบ้าน
+        return Ok(existingAddress.ToDto());
     }
 }

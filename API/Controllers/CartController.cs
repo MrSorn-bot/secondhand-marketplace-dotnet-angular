@@ -1,92 +1,96 @@
-﻿using API.DTOs; // อย่าลืม using DTO ถ้ายังไม่มี
+﻿using API.DTOs;
 using AutoMapper;
-using Core.Entities;
 using Core.Interface.Specifications;
 using Core.Interfaces;
-using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
-namespace API.Controllers
+[Authorize]
+[Route("api/[controller]")]
+[ApiController]
+public class CartController(IUnitOfWork unit, IMapper mapper) : ControllerBase
 {
-    [Authorize]
-    [Route("api/[controller]")]
-    [ApiController]
-    // ⭐️ เพิ่ม IMapper mapper เข้ามาใน Primary Constructor
-    public class CartController(IUnitOfWork unit, IMapper mapper) : ControllerBase
+    // เมธอดส่วนตัวสำหรับล้างตะกร้าที่เก่าเกิน 1 เดือน (ใช้เรียกซ้ำได้)
+    private async Task CleanOldCartsAsync()
     {
-        [HttpGet]
-        public async Task<ActionResult<CartDto>> GetCart()
+        var oneMonthAgo = DateTime.Now.AddMonths(-1);
+
+        // ⭐️ ใช้เมธอดที่คุณมีอยู่แล้วคือ ListAllAsync() 
+        // แล้วใช้ LINQ กรองเอาในหน่วยความจำ (ถ้าตะกร้าไม่ได้เยอะมาก)
+        var allCarts = await unit.Repository<Cart>().ListAllAsync();
+        var oldCarts = allCarts.Where(c => c.UpdatedAt < oneMonthAgo).ToList();
+
+        if (oldCarts.Any())
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var spec = new CartWithItemsSpecification(userId);
-            var cart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
+            unit.Repository<Cart>().RemoveRange(oldCarts);
+            await unit.Complete();
+        }
+    }
 
-            if (cart == null) return Ok(new CartDto { UserId = userId });
+    [HttpGet]
+    public async Task<ActionResult<CartDto>> GetCart()
+    {
+        // ⭐️ ล้างขยะก่อนทุกครั้งที่มีการดึงตะกร้า
+        await CleanOldCartsAsync();
 
-            // ⭐️ ใช้ AutoMapper แปลงร่าง
-            return Ok(mapper.Map<CartDto>(cart));
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var spec = new CartWithItemsSpecification(userId!);
+        var cart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
+
+        if (cart == null) return Ok(new CartDto { UserId = userId! });
+
+        return Ok(mapper.Map<CartDto>(cart));
+    }
+
+    [HttpPost("add")]
+    public async Task<ActionResult<CartDto>> AddToCart(int productId, int quantity = 1)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var spec = new CartWithItemsSpecification(userId!);
+        var cart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
+
+        if (cart == null)
+        {
+            cart = new Cart { UserId = userId!, CartItems = new List<CartItem>() };
+            unit.Repository<Cart>().Add(cart);
         }
 
-        [HttpPost("add")]
-        public async Task<ActionResult<CartDto>> AddToCart(int productId, int quantity = 1)
+        // ⭐️ อัปเดตเวลาทุกครั้งที่มีการแก้ไข
+        cart.UpdatedAt = DateTime.Now;
+
+        var existingItem = cart.CartItems?.FirstOrDefault(ci => ci.ProductId == productId);
+
+        if (existingItem != null)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var spec = new CartWithItemsSpecification(userId);
-            var cart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
-
-            if (cart == null)
-            {
-                cart = new Cart { UserId = userId, CartItems = new List<CartItem>() };
-                unit.Repository<Cart>().Add(cart);
-            }
-
-            var existingItem = cart.CartItems?.FirstOrDefault(ci => ci.ProductId == productId);
-
-            if (existingItem != null)
-            {
-                existingItem.Quantity += quantity;
-            }
-            else
-            {
-                cart.CartItems ??= new List<CartItem>();
-                cart.CartItems.Add(new CartItem { ProductId = productId, Quantity = quantity });
-            }
-
-            if (cart.Id != 0) unit.Repository<Cart>().Update(cart);
-
-            var result = await unit.Complete();
-            if (!result) return BadRequest("เกิดข้อผิดพลาด ไม่สามารถเพิ่มสินค้าลงตะกร้าได้");
-
-            var updatedCart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
-
-            // ⭐️ ใช้ AutoMapper แปลงร่าง
-            return Ok(mapper.Map<CartDto>(updatedCart!));
+            existingItem.Quantity += quantity;
+        }
+        else
+        {
+            cart.CartItems ??= new List<CartItem>();
+            cart.CartItems.Add(new CartItem { ProductId = productId, Quantity = quantity });
         }
 
-        [HttpDelete("remove/{productId}")]
-        public async Task<ActionResult<CartDto>> RemoveFromCart(int productId)
+        if (cart.Id != 0) unit.Repository<Cart>().Update(cart);
+
+        if (!await unit.Complete()) return BadRequest("ไม่สามารถเพิ่มสินค้าลงตะกร้าได้");
+
+        var updatedCart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
+        return Ok(mapper.Map<CartDto>(updatedCart!));
+    }
+
+    [HttpDelete("clear-cart")]
+    public async Task<ActionResult> ClearCart()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var spec = new CartWithItemsSpecification(userId!);
+        var cart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
+
+        if (cart != null)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var spec = new CartWithItemsSpecification(userId);
-            var cart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
-
-            if (cart == null) return NotFound("ไม่พบตะกร้าสินค้า");
-
-            var itemToRemove = cart.CartItems?.FirstOrDefault(ci => ci.ProductId == productId);
-
-            if (itemToRemove != null)
-            {
-                cart.CartItems!.Remove(itemToRemove);
-                unit.Repository<CartItem>().Remove(itemToRemove);
-                await unit.Complete();
-            }
-
-            var updatedCart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
-
-            return Ok(mapper.Map<CartDto>(updatedCart!));
+            unit.Repository<Cart>().Remove(cart);
+            await unit.Complete();
         }
-
+        return Ok(new { Message = "ตะกร้าถูกล้างเรียบร้อย" });
     }
 }

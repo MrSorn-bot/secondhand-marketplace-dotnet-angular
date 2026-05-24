@@ -17,7 +17,7 @@ export class CheckoutSuccessComponent implements OnInit {
 
   ngOnInit() {
     // ล้างตะกร้าสินค้าทันทีที่โหลดหน้านี้
-    this.cartService.clearCartLocally();
+    this.cartService.clearCart();
 
     // ดึงรหัสอ้างอิงจาก URL (เช่น pi_3Ta6Sv...) มาโชว์ให้ลูกค้าดู
     this.route.queryParams.subscribe(params => {

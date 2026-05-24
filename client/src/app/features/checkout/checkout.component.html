@@ -3,10 +3,68 @@
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
     
-    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-      <h2 class="text-xl font-bold mb-6 text-gray-800">ที่อยู่จัดส่ง</h2>
-      <div #addressElement></div>
+<div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-full">
+  <div class="flex justify-between items-center mb-6">
+    <h2 class="text-xl font-bold text-gray-800">ที่อยู่จัดส่ง</h2>
+    
+    @if (addresses.length > 0) {
+      <button (click)="openAddressModal()" class="text-blue-600 hover:text-blue-800 text-sm font-bold transition flex items-center gap-1">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+        เปลี่ยน / แก้ไข
+      </button>
+    }
+  </div>
+
+  @if (addresses.length === 0) {
+    <div class="text-center py-8 px-4 border-2 border-dashed border-gray-200 rounded-xl bg-gray-50">
+      <svg class="mx-auto h-12 w-12 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+      </svg>
+      <p class="text-gray-500 mb-4 font-medium">คุณยังไม่มีที่อยู่สำหรับจัดส่งสินค้าเลยครับ</p>
+      <button (click)="openAddressModal()" class="px-5 py-2.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800 transition shadow-sm inline-flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        เพิ่มที่อยู่จัดส่ง
+      </button>
     </div>
+  } 
+  
+  @else if (selectedAddress) {
+    <div class="p-4 border border-blue-100 bg-blue-50/50 rounded-xl relative transition-all hover:border-blue-300">
+      <div class="flex items-start gap-3">
+        <div class="mt-1 flex-shrink-0">
+          <svg class="h-6 w-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
+          </svg>
+        </div>
+        <div class="flex-grow">
+          <p class="font-bold text-gray-900 text-lg">
+            {{ selectedAddress.receiverName }} 
+            <span class="text-sm font-normal text-gray-600 ml-2">({{ selectedAddress.phoneNumber }})</span>
+          </p>
+          <p class="text-gray-700 mt-1 leading-relaxed">
+            {{ selectedAddress.addressLine }} <br>
+            ต.{{ selectedAddress.subDistrict }} อ.{{ selectedAddress.district }} <br>
+            จ.{{ selectedAddress.province }} {{ selectedAddress.postalCode }}
+          </p>
+          
+          @if (selectedAddress.isDefault) {
+            <span class="inline-block mt-3 px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-md border border-blue-200">
+              ที่อยู่หลัก
+            </span>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>
+
+<app-address-modal 
+  [isOpen]="isAddressModalOpen"
+  [addressData]="addressToEdit"
+  (close)="isAddressModalOpen = false"
+  (save)="saveAddressFromModal($event)">
+</app-address-modal>
 
     <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
       <h2 class="text-xl font-bold mb-6 text-gray-800">ช่องทางการชำระเงิน</h2>
