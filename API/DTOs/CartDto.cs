@@ -5,6 +5,8 @@
         public int Id { get; set; }
         public string UserId { get; set; }
         public List<CartItemDto> CartItems { get; set; } = new List<CartItemDto>();
+        public string? PaymentIntentId { get; set; }
+        public string? ClientSecret { get; set; }
     }
 
     public class CartItemDto

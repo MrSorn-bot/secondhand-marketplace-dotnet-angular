@@ -14,38 +14,34 @@ export class ShopService {
   baseUrl = environment.baseUrl;
   private http = inject(HttpClient);
   
-  // ใช้ Signal เก็บข้อมูลร้านค้าของตัวเอง
   currentShop = signal<Shop | null>(null);
 
   getMyShop() {
-    return this.http.get<Shop>(this.baseUrl + 'shops/my-shop', { withCredentials: true }).pipe(
+    return this.http.get<Shop>(this.baseUrl + 'shops/my-shop').pipe(
       tap(shop => this.currentShop.set(shop))
     );
   }
 
   createShop(data: ShopCreateData) {
-    return this.http.post<Shop>(this.baseUrl + 'shops', data, { withCredentials: true }).pipe(
+    return this.http.post<Shop>(this.baseUrl + 'shops', data).pipe(
       tap(shop => this.currentShop.set(shop))  
     );
   }
 
   updateShop(data: ShopCreateData) {
-    return this.http.put<Shop>(this.baseUrl + 'shops', data, { withCredentials: true }).pipe(
+    return this.http.put<Shop>(this.baseUrl + 'shops', data).pipe(
       tap(shop => this.currentShop.set(shop))
     );
   }
-  // =========================================
-  // ส่วนที่เพิ่มใหม่: สำหรับดึงข้อมูลสินค้าและหมวดหมู่
-  // =========================================
 
   getProducts() {
-    // ดึงสินค้าทั้งหมด (เดี๋ยวเราค่อยมาเพิ่มระบบ HttpParams สำหรับแบ่งหน้า/ค้นหา ทีหลังได้ครับ)
     return this.http.get<Pagination<Product>>(this.baseUrl + 'products');
   }
-// เพิ่มต่อท้ายใน class ShopService
+
   createProduct(productData: any) {
-    return this.http.post<Product>(this.baseUrl + 'products', productData, { withCredentials: true });
+    return this.http.post<Product>(this.baseUrl + 'products', productData);
   }
+
   getCategories() {
     return this.http.get<Category[]>(this.baseUrl + 'categories');
   }

@@ -35,8 +35,11 @@ export const routes: Routes = [
     canActivate: [authGuard] 
   },
   { path: 'product/:id', loadComponent: () => import('./features/product-detail/product-detail.component').then(m => m.ProductDetailComponent) },
- // ... import CartComponent
+
 { path: 'cart', loadComponent: () => import('./features/cart/cart.component').then(m => m.CartComponent) },
+{ path: 'checkout', loadComponent: () => import('./features/checkout/checkout.component').then(m => m.CheckoutComponent) },
+{ path: 'checkout/success', loadComponent: () => import('./features/checkout/checkout-success/checkout-success.component').then(m => m.CheckoutSuccessComponent) },
+
   // 🔄 ถ้าไม่ตรงกับอะไรเลย ให้กลับหน้าแรก
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ];

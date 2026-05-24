@@ -1,48 +1,36 @@
-//using Core.Entities.OrderAggregate;
+﻿using Core.Entities.OrderAggregate;
 
-//namespace Core.Specifications;
+namespace Core.Specifications
+{
+    public class OrdersSpecification : BaseSpecification<Order>
+    {
+        // ใช้สำหรับดึงประวัติคำสั่งซื้อของผู้ซื้อ (Buyer)
+        public OrdersSpecification(string buyerId)
+            : base(o => o.BuyerId == buyerId)
+        {
+            AddInclude(o => o.Shop);
+            AddInclude(o => o.OrderItems);
+            AddInclude("OrderItems.Product");
+            AddOrderByDescending(o => o.CreatedAt); // ออเดอร์ล่าสุดอยู่บนสุด
+        }
 
-//public class OrderSpecification : BaseSpecification<Order>
-//{
-//    public OrderSpecification(string email) : base(x => x.BuyerEmail == email)
-//    {
-//        AddInclude(x => x.DeliveryMethod);
-//        AddInclude(x => x.OrderItems);
-//        AddOrderByDescending(x => x.OrderDate);
-//    }
+        // ใช้สำหรับดึงรายละเอียดรายออเดอร์ตาม ID
+        public OrdersSpecification(int id)
+            : base(o => o.Id == id)
+        {
+            AddInclude(o => o.Shop);
+            AddInclude(o => o.OrderItems);
+            AddInclude("OrderItems.Product");
+        }
 
-//    public OrderSpecification(string email, int id) : base(x => x.BuyerEmail == email && x.Id == id)
-//    {
-//        AddInclude("OrderItems");
-//        AddInclude("DeliveryMethod");
-//    }
-
-//    public OrderSpecification(string paymentIntentId, bool isPaymentIntent) : base(x => x.PaymentIntentId == paymentIntentId)
-//    {
-//        AddInclude("OrderItems");
-//        AddInclude("DeliveryMethod");
-//    }
-
-//    public OrderSpecification(OrderSpecParams specParams) : base(x =>
-//       string.IsNullOrEmpty(specParams.Status) ||
-//           x.Status == ParseStatus(specParams.Status)
-//   )
-//    {
-//        AddInclude(x => x.OrderItems);
-//        AddInclude(x => x.DeliveryMethod);
-//        ApplyPaging(specParams.PageSize * (specParams.PageIndex - 1), specParams.PageSize);
-//        AddOrderByDescending(x => x.OrderDate);
-//    }
-
-//    public OrderSpecification(int id) : base(x => x.Id == id)
-//    {
-//        AddInclude("OrderItems");
-//        AddInclude("DeliveryMethod");
-//    }
-
-//    private static OrderStatus? ParseStatus(string status)
-//    {
-//        if (Enum.TryParse<OrderStatus>(status, true, out var result)) return result;
-//        return null;
-//    }
-//}
+        // ใช้สำหรับดึงรายการคำสั่งซื้อที่เข้ามาในร้านค้า (Shop)
+        public OrdersSpecification(int shopId, bool isShop)
+            : base(o => o.ShopId == shopId)
+        {
+            AddInclude(o => o.Shop);
+            AddInclude(o => o.OrderItems);
+            AddInclude("OrderItems.Product");
+            AddOrderByDescending(o => o.CreatedAt);
+        }
+    }
+}

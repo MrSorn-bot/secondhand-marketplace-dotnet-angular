@@ -2,6 +2,7 @@
 using API.DTOs.CreateDtos;
 using AutoMapper;
 using Core.Entities;
+using Core.Entities.OrderAggregate;
 
 namespace API.Helpers;
 
@@ -34,6 +35,18 @@ public class MappingProfiles : Profile
             .ForMember(d => d.Condition, o => o.MapFrom(s => s.Product.Condition))
             // จัดการหั่นคอมม่าของรูปภาพ เอาเฉพาะรูปแรกมาโชว์
             .ForMember(d => d.ImageUrl, o => o.MapFrom(s =>
+                string.IsNullOrEmpty(s.Product.ImageUrl) ? "" : s.Product.ImageUrl.Split(',', StringSplitOptions.None)[0]));
+
+        // 1. แปลง Order -> OrderDto
+        CreateMap<Order, OrderDto>()
+            .ForMember(d => d.ShopName, o => o.MapFrom(s => s.Shop.ShopName))
+            .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()));
+
+        // 2. แปลง OrderItem -> OrderItemDto
+        CreateMap<OrderItem, OrderItemDto>()
+            .ForMember(d => d.ProductName, o => o.MapFrom(s => s.Product.Name))
+            // ป้องกัน Error กรณีไม่มีรูปภาพ และดึงเฉพาะรูปแรกมาโชว์
+            .ForMember(d => d.ProductImageUrl, o => o.MapFrom(s =>
                 string.IsNullOrEmpty(s.Product.ImageUrl) ? "" : s.Product.ImageUrl.Split(',', StringSplitOptions.None)[0]));
     }
 }

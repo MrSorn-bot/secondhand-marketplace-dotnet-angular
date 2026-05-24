@@ -5,6 +5,7 @@ import { ProductService } from '../../core/services/product.service';
 import { Product } from '../../shared/models/Product';
 import { ImageHelper } from '../../shared/helper/image.helper';
 import { CartService } from '../../core/services/cart.service';
+import { ToastrService } from 'ngx-toastr';
 @Component({
   selector: 'app-product-detail',
   standalone: true,
@@ -16,7 +17,7 @@ export class ProductDetailComponent implements OnInit {
   private productService = inject(ProductService);
   private cdr = inject(ChangeDetectorRef);
   private cartService = inject(CartService);
-
+private toastr = inject(ToastrService);
   product?: Product;
   isLoading = true;
   
@@ -28,7 +29,7 @@ export class ProductDetailComponent implements OnInit {
   addToCart() {
     if (this.product) {
       this.cartService.addItemToCart(this.product.id, 1);
-      alert('เพิ่มสินค้าลงตะกร้าแล้ว!'); // (เดี๋ยวเราค่อยเปลี่ยนเป็น Toast สวยๆ ทีหลังได้ครับ)
+     this.toastr.success(`เพิ่ม ${this.product.name} ลงตะกร้าแล้ว`, 'สำเร็จ!');
     }
   }
   
@@ -50,12 +51,9 @@ export class ProductDetailComponent implements OnInit {
 
     this.productService.getProduct(id).subscribe({
       next: (res) => {
-        console.log('✅ 3. ได้ข้อมูลจาก API แล้ว:', res);
         
-        // ⭐️ ใช้ try-catch ครอบเอาไว้ ถ้า setupGallery พัง มันจะได้แจ้งเตือนและไม่ค้าง!
         try {
           this.product = res;
-          // ลองเช็คด้วยว่า หลังบ้านส่งตัวแปรชื่อ imageUrl หรือ pictureUrl มาให้?
           this.setupGallery(this.product?.imageUrl); 
         } catch (e) {
           console.error('❌ บัคซ่อนตัวอยู่ตรงนี้! เกิดข้อผิดพลาดตอนจัดการรูปภาพ:', e);

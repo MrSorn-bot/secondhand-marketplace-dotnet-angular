@@ -18,5 +18,9 @@ namespace Core.Entities
         public AppUser User { get; set; }
 
         public ICollection<CartItem>? CartItems { get; set; }
+
+        public string? PaymentIntentId { get; set; }
+        public string? ClientSecret { get; set; }
+
     }
 }
