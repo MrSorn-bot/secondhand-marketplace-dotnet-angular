@@ -1,15 +1,5 @@
 ﻿namespace API.DTOs
 {
-    public class OrderItemDto
-    {
-        public int ProductId { get; set; }
-        public string ProductName { get; set; }
-        public string ProductImageUrl { get; set; }
-        public decimal Price { get; set; }
-        public int Quantity { get; set; }
-    }
-
-    // ตัวแม่ (ใบสั่งซื้อ)
     public class OrderDto
     {
         public int Id { get; set; }
@@ -23,4 +13,15 @@
         // แนบรายการสินค้าไปกับบิลด้วย
         public List<OrderItemDto> OrderItems { get; set; }
     }
+    public class OrderItemDto
+    {
+        public int ProductId { get; set; }
+        public string ProductName { get; set; }
+        public string ProductImageUrl { get; set; }
+        public decimal Price { get; set; }
+        public int Quantity { get; set; }
+    }
+
+    // ตัวแม่ (ใบสั่งซื้อ)
+   
 }

@@ -1,4 +1,4 @@
-﻿import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpInterceptorFn } from '@angular/common/http';
 import { delay, finalize, identity } from 'rxjs';
 import { BusyService } from '../services/busy.service';
 import { inject } from '@angular/core';
@@ -10,7 +10,6 @@ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   busyService.busy();
 
   return next(req).pipe(
-    delay(1000),
     environment.production ? identity : delay(500),
     finalize(() => busyService.idle())
   );

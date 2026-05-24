@@ -2,6 +2,8 @@ export interface Cart {
   id: number;
   userId: string;
   cartItems: CartItem[];
+  paymentIntentId?: string; 
+  clientSecret?: string;
 }
 
 export interface CartItem {

@@ -34,5 +34,8 @@ namespace Core.Entities.OrderAggregate
         public Address Address { get; set; }
 
         public ICollection<OrderItem>? OrderItems { get; set; }
+
+        public string? PaymentIntentId { get; set; }
     }
+
 }
