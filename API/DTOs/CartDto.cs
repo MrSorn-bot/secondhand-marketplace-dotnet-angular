@@ -18,5 +18,6 @@
         public string ImageUrl { get; set; }
         public string Condition { get; set; }
         public int Quantity { get; set; }
+        public int QuantityInStock { get; set; }
     }
 }

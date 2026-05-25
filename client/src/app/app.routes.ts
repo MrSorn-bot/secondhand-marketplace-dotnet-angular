@@ -1,14 +1,14 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
+// 🗑️ ลบ import { OrderListComponent } บรรทัดบนทิ้งไปได้เลยครับ เราจะใช้ Lazy Loading แทน
 
 export const routes: Routes = [
-  // 🏠 หน้าแรก (ลูกค้าทั่วไปดูได้ ไม่ต้องติด Guard)
   { 
     path: '', 
     loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent) 
   },
   
-  // 🔐 ระบบสมาชิก (ไม่ต้องติด Guard เพราะต้องให้คนยังไม่ Login เข้ามาใช้)
+  // 🔐 ระบบสมาชิก
   { 
     path: 'account/login', 
     loadComponent: () => import('./features/account/login/login.component').then(m => m.LoginComponent) 
@@ -18,7 +18,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/account/register/register.component').then(m => m.RegisterComponent) 
   },
   
-  // 🏪 โซนหลังบ้านผู้ขาย (⭐️ ใส่ canActivate: [authGuard] เพื่อล็อกความปลอดภัย)
+  // 🛒 โซนผู้ซื้อ (Buyer)
+  { 
+    path: 'orders', 
+    // ⭐️ ปรับมาใช้ Lazy loading แบบเดียวกับเพื่อนๆ
+    loadComponent: () => import('./features/orders/customer/order-list/order-list.component').then(m => m.OrderListComponent),
+    title: 'ประวัติการสั่งซื้อ - SecondHand Shop',
+    canActivate: [authGuard] // ⭐️ เพิ่ม Guard ป้องกันคนไม่ได้ล็อกอิน
+  },
+
+  // 🏪 โซนหลังบ้านผู้ขาย (Seller)
   { 
     path: 'create-shop', 
     loadComponent: () => import('./features/shop/create-shop/create-shop.component').then(m => m.CreateShopComponent),
@@ -34,12 +43,39 @@ export const routes: Routes = [
     loadComponent: () => import('./features/shop/seller-dashboard/manage-product/manage-product.component').then(m => m.ManageProductComponent),
     canActivate: [authGuard] 
   },
-  { path: 'product/:id', loadComponent: () => import('./features/product-detail/product-detail.component').then(m => m.ProductDetailComponent) },
+  { 
+    path: 'seller-dashboard/orders', 
+    loadComponent: () => import('./features/orders/seller/order-list/order-list.component').then(m => m.OrderListComponent),
+    canActivate: [authGuard] 
+  },
+  { 
+    path: 'seller-dashboard/scan', 
+    loadComponent: () => import('./features/orders/seller/scan-shipment/scan-shipment.component').then(m => m.ScanShipmentComponent),
+    canActivate: [authGuard] 
+  },
 
-{ path: 'cart', loadComponent: () => import('./features/cart/cart.component').then(m => m.CartComponent) },
-{ path: 'checkout', loadComponent: () => import('./features/checkout/checkout.component').then(m => m.CheckoutComponent) },
-{ path: 'checkout/success', loadComponent: () => import('./features/checkout/checkout-success/checkout-success.component').then(m => m.CheckoutSuccessComponent) },
+  { 
+    path: 'product/:id', 
+    loadComponent: () => import('./features/product-detail/product-detail.component').then(m => m.ProductDetailComponent) 
+  },
 
-  // 🔄 ถ้าไม่ตรงกับอะไรเลย ให้กลับหน้าแรก
+  // 💳 โซนการสั่งซื้อ
+  { 
+    path: 'cart', 
+    loadComponent: () => import('./features/cart/cart.component').then(m => m.CartComponent),
+    canActivate: [authGuard] 
+  },
+  { 
+    path: 'checkout', 
+    loadComponent: () => import('./features/checkout/checkout.component').then(m => m.CheckoutComponent),
+    canActivate: [authGuard] 
+  },
+  { 
+    path: 'checkout/success', 
+    loadComponent: () => import('./features/checkout/checkout-success/checkout-success.component').then(m => m.CheckoutSuccessComponent),
+    canActivate: [authGuard] 
+  },
+  
+  // หน้า Error หรือหาไม่เจอ
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ];

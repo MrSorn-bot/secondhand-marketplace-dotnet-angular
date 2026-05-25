@@ -8,7 +8,7 @@
         public decimal Price { get; set; }
         public string Condition { get; set; }
         public bool ExchangeAvailable { get; set; }
-        public string Status { get; set; }
+        public int Status { get; set; }
         public int Quantity { get; set; }
         public string? ImageUrl { get; set; }
 

@@ -13,18 +13,17 @@ public class PaymentService(IConfiguration config, IUnitOfWork unit) : IPaymentS
     {
         StripeConfiguration.ApiKey = config["StripeSettings:SecretKey"];
 
-        // 1. ดึงตะกร้าจากฐานข้อมูล พร้อมสินค้าข้างใน (ใช้ Specification ที่คุณเคยสร้างไว้)
+        
         var spec = new CartWithItemsSpecification(userId);
         var cart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
 
+
         if (cart == null || cart.CartItems == null || !cart.CartItems.Any()) return null;
 
-        // 2. คำนวณยอดรวม (เอา ราคา * จำนวน)
-        // ข้อควรระวัง: Stripe เก็บเงินเป็นหน่วยย่อยที่สุด (เช่น สตางค์ หรือ Cents) ต้องคูณ 100 เสมอ
+        
         long totalAmount = (long)cart.CartItems.Sum(i => i.Quantity * (i.Product.Price * 100));
 
-        // (ถ้าคุณมีค่าจัดส่ง ก็บวกเข้าไปตรงนี้ได้ครับ)
-        // totalAmount += (long)(shippingPrice * 100);
+      
 
         var service = new PaymentIntentService();
         PaymentIntent? intent = null;
@@ -95,6 +94,7 @@ public class PaymentService(IConfiguration config, IUnitOfWork unit) : IPaymentS
 
     public async Task<string> RefundPayment(string paymentIntentId)
     {
+        StripeConfiguration.ApiKey = config["StripeSettings:SecretKey"];
         var refundOptions = new RefundCreateOptions
         {
             PaymentIntent = paymentIntentId

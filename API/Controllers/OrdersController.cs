@@ -6,6 +6,7 @@ using Core.Entities.OrderAggregate;
 using Core.Interface.Specifications;
 using Core.Interfaces;
 using Core.Specifications;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
@@ -13,98 +14,122 @@ using System.Security.Claims;
 namespace API.Controllers
 {
     [Authorize]
-    public class OrdersController(IUnitOfWork unit, IMapper mapper) : BaseApiController
+    public class OrdersController(IUnitOfWork unit, IMapper mapper, IPaymentService paymentService) : BaseApiController
     {
-        // 1. สร้างคำสั่งซื้อใหม่จากตะกร้า (เรียกใช้ก่อนส่งคำสั่งไป Stripe Confirm เพื่อผูกบิลเตรียมไว้)
+        // =======================================================
+        // 🛍️ 1. โซนสำหรับผู้ซื้อ (Buyer)
+        // =======================================================
+
         [HttpPost]
         public async Task<ActionResult<OrderDto>> CreateOrder([FromBody] int addressId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var cart = await unit.Repository<Cart>().GetEntityWithSpec(new CartWithItemsSpecification(userId!));
 
-            // 1. ดึงตะกร้าสินค้า
-            var cartSpec = new CartWithItemsSpecification(userId!);
-            var cart = await unit.Repository<Cart>().GetEntityWithSpec(cartSpec);
+            if (cart == null || !cart.CartItems.Any())
+                return BadRequest("ตะกร้าสินค้าว่างเปล่า");
 
-            if (cart == null || cart.CartItems == null || !cart.CartItems.Any())
-                return BadRequest("ไม่พบตะกร้าสินค้า หรือตะกร้าของคุณว่างเปล่า");
+            var userAddress = await unit.Repository<Address>().GetByIdAsync(addressId);
+            if (userAddress == null) return BadRequest("ไม่พบที่อยู่ที่เลือก");
 
-            // ⭐️ 2. สร้างที่อยู่จำลอง (Dummy Address) เพื่อใช้ทดสอบระบบตัดเงิน
-            // (เดี๋ยวพอเราทำหน้ากรอกที่อยู่ฝั่ง Angular เสร็จ ค่อยมาลบโค้ดส่วนนี้ทิ้งครับ)
-            var dummyAddress = new Address
+            // ⚡️ 1.1 ระบบเช็คสต๊อกและหักลดจำนวนสินค้าก่อนสั่งซื้อ
+            foreach (var item in cart.CartItems)
             {
-                UserId = userId!,
-                ReceiverName = "คุณศรราม (ทดสอบระบบ)",
-                PhoneNumber = "0801234567",
-                AddressLine = "123 ถนนแสงชูโต",
-                SubDistrict = "ท่ามะขาม",
-                District = "เมือง",
-                Province = "กาญจนบุรี", // ขออนุญาตอิงตามพิกัดปัจจุบันนะครับ 😄
-                PostalCode = "71000",
-                IsDefault = true
-            };
+                var product = await unit.Repository<Product>().GetByIdAsync(item.ProductId);
+                if (product == null) return BadRequest($"ไม่พบสินค้า {item.Product.Name} ในระบบ");
 
-            unit.Repository<Address>().Add(dummyAddress);
-            await unit.Complete(); // บันทึกที่อยู่จำลองลง Database ก่อน เพื่อให้ได้ ID จริงๆ มาใช้
+                // ตรวจสอบว่าสินค้ามีพอให้สั่งซื้อหรือไม่ (เช็คจากฟิลด์ Quantity)
+                if (product.Quantity < item.Quantity)
+                {
+                    return BadRequest($"ขออภัย สินค้า '{product.Name}' มีจำนวนไม่พอ (เหลือเพียง {product.Quantity} ชิ้น)");
+                }
 
-            // 3. แปลงจาก CartItem -> OrderItem
-            var orderItems = cart.CartItems.Select(item => new OrderItem
-            {
-                ProductId = item.ProductId,
-                Price = item.Product.Price,
-                Quantity = item.Quantity
-            }).ToList();
+                // หักสต๊อกสินค้า
+                product.Quantity -= item.Quantity;
 
-            var totalAmount = orderItems.Sum(item => item.Price * item.Quantity);
+                if (product.Quantity <= 0)
+                {
+                    product.Status = ProductStatus.Sold;
+                }
 
-            // 4. สร้างก้อนออเดอร์หลัก
+                unit.Repository<Product>().Update(product);
+            }
+
+            // 1.2 สร้างคำสั่งซื้อใหม่
             var order = new Order
             {
                 BuyerId = userId!,
                 ShopId = cart.CartItems.First().Product.ShopId,
-                AddressId = dummyAddress.Id, // ⭐️ ใช้ ID ของที่อยู่ที่เพิ่งสร้างเมื่อกี้แทนตัวเลขที่รับมาจากหน้าบ้าน!
-                TotalAmount = totalAmount,
-                Status = OrderStatus.Pending,
+                TotalAmount = cart.CartItems.Sum(i => i.Product.Price * i.Quantity),
+                Status = OrderStatus.PaymentReceived,
                 PaymentIntentId = cart.PaymentIntentId,
-                OrderItems = orderItems
+
+                ShippingAddress = new OrderShippingAddress
+                {
+                    ReceiverName = userAddress.ReceiverName,
+                    PhoneNumber = userAddress.PhoneNumber,
+                    AddressLine = userAddress.AddressLine,
+                    SubDistrict = userAddress.SubDistrict,
+                    District = userAddress.District,
+                    Province = userAddress.Province,
+                    PostalCode = userAddress.PostalCode
+                },
+                OrderItems = cart.CartItems.Select(item => new OrderItem
+                {
+                    ProductId = item.ProductId,
+                    ProductName = item.Product.Name,
+                    ProductImageUrl = item.Product.ImageUrl.Split(',')[0],
+                    Price = item.Product.Price,
+                    Quantity = item.Quantity
+                }).ToList()
             };
 
             unit.Repository<Order>().Add(order);
 
-            if (await unit.Complete())
-            {
-                var spec = new OrdersSpecification(order.Id);
-                var savedOrder = await unit.Repository<Order>().GetEntityWithSpec(spec);
-                return Ok(mapper.Map<OrderDto>(savedOrder));
-            }
+            // 🗑️ 1.3 ลบตะกร้าสินค้าหลังจากสั่งซื้อสำเร็จ
+            unit.Repository<Cart>().Remove(cart);
 
-            return BadRequest("เกิดข้อผิดพลาดในการสร้างคำสั่งซื้อ");
+            // บันทึกทุกอย่างลง Database พร้อมกัน (หักสต๊อก + สร้างบิล + ลบตะกร้า)
+            if (await unit.Complete()) return Ok(mapper.Map<OrderDto>(order));
+
+            return BadRequest("เกิดข้อผิดพลาดในการบันทึกคำสั่งซื้อ");
         }
 
-        // 2. ดึงคำสั่งซื้อทั้งหมดของผู้ซื้อคนปัจจุบัน (ประวัติการสั่งซื้อของฉัน)
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<OrderDto>>> GetOrdersForUser()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
             var spec = new OrdersSpecification(userId!);
             var orders = await unit.Repository<Order>().ListAsync(spec);
 
             return Ok(mapper.Map<IReadOnlyList<OrderDto>>(orders));
         }
 
-        // 3. ดึงคำสั่งซื้อแยกตาม ID (ดูรายละเอียดรายออเดอร์)
-        [HttpGet("{id}")]
-        public async Task<ActionResult<OrderDto>> GetOrderById(int id)
+        [HttpPut("{id}/shipping-address")]
+        public async Task<ActionResult<OrderDto>> UpdateOrderShippingAddress(int id, [FromBody] OrderShippingAddressDto addressDto)
         {
-            var spec = new OrdersSpecification(id);
-            var order = await unit.Repository<Order>().GetEntityWithSpec(spec);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var order = await unit.Repository<Order>().GetEntityWithSpec(new OrdersSpecification(id));
 
-            if (order == null) return NotFound("ไม่พบคำสั่งซื้อที่ระบุ");
+            if (order == null) return NotFound("ไม่พบคำสั่งซื้อ");
+            if (order.BuyerId != userId) return Forbid();
 
-            return Ok(mapper.Map<OrderDto>(order));
+            if (order.Status != OrderStatus.Pending && order.Status != OrderStatus.PaymentReceived)
+                return BadRequest("ไม่สามารถแก้ไขที่อยู่ได้ เนื่องจากร้านค้าเริ่มเตรียมพัสดุแล้ว");
+
+            order.ShippingAddress = mapper.Map<OrderShippingAddress>(addressDto);
+            unit.Repository<Order>().Update(order);
+
+            if (await unit.Complete()) return Ok(mapper.Map<OrderDto>(order));
+
+            return BadRequest("เกิดข้อผิดพลาดในการบันทึกที่อยู่");
         }
 
-        // 4. ดึงคำสั่งซื้อทั้งหมดของร้านค้า (สำหรับฝั่งผู้จำหน่ายจัดการออเดอร์ลูกค้า)
+
+        // =======================================================
+        // 🏪 2. โซนสำหรับผู้ขาย (Seller) / แอดมินจัดการระบบ
+        // =======================================================
+
         [HttpGet("shop/{shopId}")]
         public async Task<ActionResult<IReadOnlyList<OrderDto>>> GetOrdersForShop(int shopId)
         {
@@ -114,25 +139,183 @@ namespace API.Controllers
             return Ok(mapper.Map<IReadOnlyList<OrderDto>>(orders));
         }
 
-        // 5. สแกน QR Code อัปเดตสถานะขนส่งพัสดุ
+        [HttpGet("{id}")]
+        public async Task<ActionResult<OrderDto>> GetOrderById(int id)
+        {
+            var order = await unit.Repository<Order>().GetEntityWithSpec(new OrdersSpecification(id));
+            if (order == null) return NotFound("ไม่พบคำสั่งซื้อที่ระบุ");
+
+            return Ok(mapper.Map<OrderDto>(order));
+        }
+
+        [HttpPut("{id}/confirm")]
+        public async Task<ActionResult<OrderDto>> ConfirmOrderAndGenerateTracking(int id)
+        {
+            var order = await unit.Repository<Order>().GetEntityWithSpec(new OrdersSpecification(id));
+            if (order == null) return NotFound("ไม่พบคำสั่งซื้อ");
+
+            if (order.Status != OrderStatus.PaymentReceived)
+                return BadRequest("ไม่สามารถยืนยันได้ คำสั่งซื้อนี้ถูกยืนยันไปแล้ว หรือยังไม่ได้รับการชำระเงิน");
+
+            var randomCode = new Random().Next(1000, 9999);
+            order.TrackingNumber = $"TH-{DateTime.Now:yyyyMMdd}-{randomCode}";
+            order.Status = OrderStatus.Processing;
+
+            unit.Repository<Order>().Update(order);
+
+            if (await unit.Complete()) return Ok(mapper.Map<OrderDto>(order));
+
+            return BadRequest("เกิดข้อผิดพลาดในการยืนยันคำสั่งซื้อ");
+        }
+
+        // ⭐️ [เพิ่มใหม่] ระบบ Refund / คืนเงินยกเลิกออเดอร์ และคืนสินค้ากลับเข้าสต๊อกคลังสินค้า
+        // ⭐️ ระบบ Refund: คืนเงินผ่าน Stripe + คืนสต๊อกสินค้า + ยกเลิกบิล
+        [HttpPut("{id}/refund")]
+        public async Task<ActionResult<OrderDto>> RefundOrder(int id)
+        {
+            var spec = new OrdersSpecification(id);
+            var order = await unit.Repository<Order>().GetEntityWithSpec(spec);
+
+            if (order == null) return NotFound("ไม่พบคำสั่งซื้อที่ระบุ");
+
+            // ==========================================
+            // 1. ดักสถานะที่ห้าม Refund
+            // ==========================================
+            if (order.Status == OrderStatus.Pending)
+                return BadRequest("คำสั่งซื้อนี้ยังไม่มีการชำระเงินเข้ามา ไม่สามารถทำรายการคืนเงินได้");
+
+            if (order.Status == OrderStatus.Cancelled)
+                return BadRequest("คำสั่งซื้อนี้ถูกยกเลิกหรือคืนเงินไปแล้วก่อนหน้านี้");
+
+            // ==========================================
+            // 2. สั่ง Stripe ให้คืนเงินลูกค้า
+            // ==========================================
+            try
+            {
+                if (!string.IsNullOrEmpty(order.PaymentIntentId))
+                {
+                    // เรียกใช้งาน Service ของคุณศรราม
+                    var refundStatus = await paymentService.RefundPayment(order.PaymentIntentId);
+
+                    // (สเตตัสที่ได้กลับมามักจะเป็น "succeeded" หรือ "pending")
+                }
+            }
+            catch (Exception ex)
+            {
+                // ถ้า Stripe คืนเงินไม่ผ่าน (เช่น เงินในบัญชีร้านไม่พอ หรือ Payment ID ผิด) ให้หยุดทำงานเลย
+                return BadRequest($"เกิดข้อผิดพลาดจากระบบ Stripe: {ex.Message}");
+            }
+
+            // ==========================================
+            // 3. คืนสินค้ากลับเข้าสต๊อกคลังสินค้า
+            // ==========================================
+            foreach (var item in order.OrderItems)
+            {
+                var product = await unit.Repository<Product>().GetByIdAsync(item.ProductId);
+                if (product != null)
+                {
+                    product.Quantity += item.Quantity; // บวกกลับคืน
+                    product.Status = ProductStatus.Active;
+                    unit.Repository<Product>().Update(product);
+                }
+            }
+
+            // ==========================================
+            // 4. อัปเดตสถานะบิลเป็น Cancelled
+            // ==========================================
+            order.Status = OrderStatus.Refunded;
+            unit.Repository<Order>().Update(order);
+
+            if (await unit.Complete()) return Ok(mapper.Map<OrderDto>(order));
+
+            return BadRequest("เกิดข้อผิดพลาดในขั้นตอนกระบวนการคืนเงินและสต๊อกสินค้า");
+        }
+        [HttpGet("{id}/shipping-label")]
+        public async Task<IActionResult> GetShippingLabel(int id)
+        {
+            var order = await unit.Repository<Order>().GetEntityWithSpec(new OrdersSpecification(id));
+            if (order == null) return NotFound();
+
+            var pdfService = new PdfService();
+            var pdfBytes = pdfService.GenerateShippingLabel(order);
+
+            return File(pdfBytes, "application/pdf", $"ShippingLabel_{id}.pdf");
+        }
+
+
+        // =======================================================
+        // 🚚 3. โซนสำหรับพนักงานขนส่ง (Courier / System)
+        // =======================================================
+
         [HttpPut("scan-shipment/{trackingNumber}")]
-        public async Task<ActionResult<OrderDto>> ScanQRAndUpdateShipment(string trackingNumber)
+        public async Task<ActionResult<OrderDto>> ScanAndUpdateShipment(string trackingNumber)
         {
             var spec = new OrderByTrackingNumberSpecification(trackingNumber);
             var order = await unit.Repository<Order>().GetEntityWithSpec(spec);
 
             if (order == null)
-                return NotFound("ไม่พบคำสั่งซื้อจาก QR Code นี้ หรือรหัสไม่ถูกต้อง");
+                return NotFound(new { message = "ไม่พบคำสั่งซื้อ หรือรหัสพัสดุไม่ถูกต้อง" });
+
+            if (order.Status == OrderStatus.Shipped)
+                return BadRequest(new { message = "พัสดุชิ้นนี้ถูกสแกนจัดส่งไปแล้ว" });
 
             if (order.Status != OrderStatus.Processing)
-                return BadRequest($"คำสั่งซื้อนี้ไม่ได้อยู่ในสถานะรอจัดส่ง (สถานะปัจจุบัน: {order.Status})");
+                return BadRequest(new { message = "คำสั่งซื้อนี้ยังไม่ได้แพ็ค หรือสถานะไม่ถูกต้อง" });
 
             order.Status = OrderStatus.Shipped;
             unit.Repository<Order>().Update(order);
 
+            if (await unit.Complete()) return Ok(mapper.Map<OrderDto>(order));
+
+            return BadRequest(new { message = "เกิดข้อผิดพลาดในการบันทึกข้อมูล" });
+        }
+
+        [AllowAnonymous]
+        [HttpGet("qr-scan/{trackingNumber}")]
+        public async Task<ActionResult> MobileQRScan(string trackingNumber)
+        {
+            var spec = new OrderByTrackingNumberSpecification(trackingNumber);
+            var order = await unit.Repository<Order>().GetEntityWithSpec(spec);
+
+            if (order == null)
+                return NotFound("❌ ไม่พบคำสั่งซื้อจาก QR Code นี้ หรือรหัสไม่ถูกต้อง");
+
+            if (order.Status == OrderStatus.Completed)
+            {
+                var alreadyCompletedHtml = $@"
+                    <html><head><meta charset='utf-8'></head><body style='font-family: Arial; text-align: center; padding: 50px; background-color: #f0fdf4;'>
+                        <h1 style='color: #16a34a; font-size: 50px;'>✅</h1>
+                        <h2 style='color: #166534;'>ลูกค้ารับพัสดุชิ้นนี้ไปแล้ว!</h2>
+                    </body></html>";
+                return Content(alreadyCompletedHtml, "text/html; charset=utf-8");
+            }
+
+            if (order.Status != OrderStatus.Shipped)
+            {
+                var errorHtml = $@"
+                    <html><head><meta charset='utf-8'></head><body style='font-family: Arial; text-align: center; padding: 50px; background-color: #fef2f2;'>
+                        <h1 style='color: #dc2626; font-size: 50px;'>❌</h1>
+                        <h2 style='color: #991b1b;'>ยังไม่สามารถส่งมอบได้!</h2>
+                        <p style='color: #b91c1c;'>สถานะปัจจุบันคือ: {order.Status}</p>
+                    </body></html>";
+                return Content(errorHtml, "text/html; charset=utf-8");
+            }
+
+            order.Status = OrderStatus.Completed;
+            unit.Repository<Order>().Update(order);
+
             if (await unit.Complete())
             {
-                return Ok(mapper.Map<OrderDto>(order));
+                var htmlResponse = $@"
+                    <html>
+                    <head><meta charset='utf-8'></head>
+                    <body style='font-family: Arial; text-align: center; padding: 50px; background-color: #f0fdf4;'>
+                        <h1 style='color: #16a34a; font-size: 60px;'>🎉</h1>
+                        <h2 style='color: #166534;'>จัดส่งสำเร็จ!</h2>
+                        <p style='color: #15803d; font-size: 18px;'>พัสดุรหัส <b>{trackingNumber}</b><br>ได้ถูกส่งมอบถึงมือลูกค้าเรียบร้อยแล้ว</p>
+                    </body>
+                    </html>";
+                return Content(htmlResponse, "text/html; charset=utf-8");
             }
 
             return BadRequest("เกิดข้อผิดพลาดในการบันทึกข้อมูลลงฐานข้อมูล");

@@ -1,3 +1,5 @@
+using Core.Entities.Enum;
+
 namespace Core.Entities;
 
 public class Product : BaseEntity
@@ -17,7 +19,8 @@ public class Product : BaseEntity
     
     public bool ExchangeAvailable { get; set; }
 
-    public string Status { get; set; } = "Active";
+   // public string Status { get; set; } = "Active";
+    public ProductStatus Status { get; set; } = ProductStatus.Active;
 
     public int Quantity { get; set; }
 

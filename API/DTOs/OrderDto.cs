@@ -9,7 +9,7 @@
         public string? TrackingNumber { get; set; }
         public string? ShippingProvider { get; set; }
         public DateTime CreatedAt { get; set; }
-
+        public OrderShippingAddressDto ShippingAddress { get; set; }
         // แนบรายการสินค้าไปกับบิลด้วย
         public List<OrderItemDto> OrderItems { get; set; }
     }

@@ -16,8 +16,6 @@ public class CartController(IUnitOfWork unit, IMapper mapper) : ControllerBase
     {
         var oneMonthAgo = DateTime.Now.AddMonths(-1);
 
-        // ⭐️ ใช้เมธอดที่คุณมีอยู่แล้วคือ ListAllAsync() 
-        // แล้วใช้ LINQ กรองเอาในหน่วยความจำ (ถ้าตะกร้าไม่ได้เยอะมาก)
         var allCarts = await unit.Repository<Cart>().ListAllAsync();
         var oldCarts = allCarts.Where(c => c.UpdatedAt < oneMonthAgo).ToList();
 
@@ -78,7 +76,40 @@ public class CartController(IUnitOfWork unit, IMapper mapper) : ControllerBase
         var updatedCart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
         return Ok(mapper.Map<CartDto>(updatedCart!));
     }
+    [HttpDelete("remove/{productId}")]
+    public async Task<ActionResult<CartDto>> RemoveItemFromCart(int productId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+        var spec = new CartWithItemsSpecification(userId!);
+        var cart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
+
+        if (cart == null) return NotFound("ไม่พบตะกร้า");
+
+        var item = cart.CartItems?.FirstOrDefault(ci => ci.ProductId == productId);
+
+        if (item == null) return NotFound("ไม่พบสินค้านี้ในตะกร้า");
+
+        cart.CartItems!.Remove(item);
+        cart.UpdatedAt = DateTime.Now;
+
+        if (cart.CartItems.Count == 0)
+        {
+            unit.Repository<Cart>().Remove(cart);
+        }
+        else
+        {
+            unit.Repository<Cart>().Update(cart);
+        }
+
+        if (await unit.Complete())
+        {
+            var updatedCart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
+            return Ok(mapper.Map<CartDto>(updatedCart));
+        }
+
+        return BadRequest("ไม่สามารถลบสินค้าได้");
+    }
     [HttpDelete("clear-cart")]
     public async Task<ActionResult> ClearCart()
     {

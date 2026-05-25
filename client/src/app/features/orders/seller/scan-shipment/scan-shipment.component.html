@@ -1,0 +1,62 @@
+<div class="min-h-[80vh] flex flex-col items-center py-10 px-4">
+  
+  <div class="w-full max-w-2xl text-center mb-8">
+    <div class="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-4 shadow-sm">
+      <span class="text-4xl">🔫</span>
+    </div>
+    <h2 class="text-3xl font-bold text-gray-800">ระบบสแกนบาร์โค้ดพัสดุ</h2>
+    <p class="text-gray-500 mt-2">ใช้ปืนยิงบาร์โค้ดบนใบปะหน้า หรือพิมพ์เลข Tracking แล้วกด Enter</p>
+  </div>
+
+  <div class="w-full max-w-2xl bg-white p-8 rounded-3xl shadow-md border border-gray-100">
+    <div class="relative">
+      <input 
+        #scannerInput
+        type="text" 
+        [(ngModel)]="trackingNumber" 
+        (keyup.enter)="onScan()"
+        (blur)="keepFocus()" 
+        placeholder="|||| |||| |||| ||||" 
+        class="w-full text-center text-4xl font-bold tracking-widest text-gray-800 placeholder-gray-300 py-6 px-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl focus:outline-none focus:border-blue-500 focus:bg-white transition-colors"
+        [disabled]="isLoading"
+      >
+      @if (isLoading) {
+        <div class="absolute right-6 top-1/2 -translate-y-1/2">
+          <div class="animate-spin rounded-full h-8 w-8 border-4 border-gray-200 border-t-blue-600"></div>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (scanResult) {
+    <div class="w-full max-w-2xl mt-8 animate-fade-in">
+      <div class="p-6 rounded-2xl border shadow-sm"
+           [ngClass]="scanResult.success ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'">
+        
+        <div class="flex items-start gap-4">
+          <div class="shrink-0 pt-1">
+            <span class="text-3xl">{{ scanResult.success ? '✅' : '❌' }}</span>
+          </div>
+          <div>
+            <h3 class="text-xl font-bold" [ngClass]="scanResult.success ? 'text-green-800' : 'text-red-800'">
+              {{ scanResult.success ? 'สำเร็จ' : 'ไม่สำเร็จ' }}
+            </h3>
+            <p class="text-lg font-medium mt-1" [ngClass]="scanResult.success ? 'text-green-700' : 'text-red-700'">
+              {{ scanResult.message }}
+            </p>
+            
+            @if (scanResult.success && scanResult.orderData) {
+              <div class="mt-4 pt-4 border-t border-green-200/60 text-green-800 text-sm">
+                <p><strong>ผู้รับ:</strong> {{ scanResult.orderData.shippingAddress?.receiverName }}</p>
+                <p><strong>จังหวัด:</strong> {{ scanResult.orderData.shippingAddress?.province }}</p>
+                <p><strong>เวลาสแกน:</strong> {{ scanResult.orderData.updatedAt | date:'HH:mm:ss' }}</p>
+              </div>
+            }
+          </div>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>
