@@ -1,11 +1,12 @@
 import { Component, OnInit, inject,ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
 import { Product } from '../../shared/models/Product';
 import { ImageHelper } from '../../shared/helper/image.helper';
 import { CartService } from '../../core/services/cart.service';
 import { ToastrService } from 'ngx-toastr';
+import { AccountService } from '../../core/services/account.service';
 @Component({
   selector: 'app-product-detail',
   standalone: true,
@@ -18,6 +19,8 @@ export class ProductDetailComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private cartService = inject(CartService);
 private toastr = inject(ToastrService);
+private router = inject(Router);
+private accountService = inject(AccountService);
   product?: Product;
   isLoading = true;
   
@@ -25,11 +28,34 @@ private toastr = inject(ToastrService);
   images: string[] = [];
   mainImage: string = ''; 
 
+addToCart() {
+    if (!this.accountService.currentUser()) {
+      this.router.navigate(['/account/login'], { 
+        queryParams: { returnUrl: this.router.url } 
+      });
+      return;  
+    }
 
-  addToCart() {
     if (this.product) {
+      const currentCart = this.cartService.cart();
+      const existingItem = currentCart?.cartItems?.find((x: any) => x.productId === this.product?.id);
+      
+      // หาจำนวนที่อยู่ในตะกร้า (ถ้าไม่มีก็คือ 0)
+      const currentQuantityInCart = existingItem ? existingItem.quantity : 0;
+
+      // ⭐️ 2. เช็คสต๊อก! (จำนวนในตะกร้า + 1 ที่กำลังจะกด) เกินสต๊อกจริงไหม?
+      if (currentQuantityInCart >= this.product.quantity) {
+        if (currentQuantityInCart > 0) {
+           this.toastr.error(`คุณมีสินค้านี้ในตะกร้าครบตามจำนวนสต๊อกแล้ว (${this.product.quantity} ชิ้น)`, 'เพิ่มไม่ได้');
+        } else {
+           this.toastr.error('ขออภัย สินค้านี้หมดชั่วคราว', 'สินค้าหมด');
+        }
+        return; // ตัดจบ ไม่เรียก API
+      }
+
+      // ⭐️ 3. ถ้าไม่เกิน ก็เพิ่มลงตะกร้าตามปกติ
       this.cartService.addItemToCart(this.product.id, 1);
-     this.toastr.success(`เพิ่ม ${this.product.name} ลงตะกร้าแล้ว`, 'สำเร็จ!');
+      this.toastr.success(`เพิ่ม ${this.product.name} ลงตะกร้าแล้ว`, 'สำเร็จ!');
     }
   }
   

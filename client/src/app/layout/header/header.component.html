@@ -27,7 +27,12 @@
 
     </a>
     }
-
+      @if (accountService.currentUser()) {
+    <a routerLink="/orders"
+      class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2 flex items-center gap-1 transition-colors">
+      <span></span> คำสั่งซื้อ
+    </a>}
+@if (accountService.currentUser()) {
     @if (accountService.isSeller()) {
     <a routerLink="/seller-dashboard"
       class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2 flex items-center gap-1 transition-colors">
@@ -39,7 +44,7 @@
       <span></span> เปิดร้านค้าฟรี
     </a>
     }
-
+  }
     <div class="h-5 w-px bg-gray-300 hidden sm:block"></div>
 
     @if (accountService.currentUser()) {

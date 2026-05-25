@@ -1,4 +1,5 @@
 ﻿using Core.Entities;
+using Core.Entities.Enum;
 using Core.Interface.Specifications.ProductSpec;
 
 namespace Core.Specifications;
@@ -6,11 +7,12 @@ namespace Core.Specifications;
 public class ProductWithCategoryAndShopSpecification : BaseSpecification<Product>
 {
     // คอนสตรักเตอร์ 1: สำหรับหน้าแสดงรายการสินค้า (ดึงหลายชิ้น + ค้นหา + แบ่งหน้า)
-    public ProductWithCategoryAndShopSpecification(ProductSpecParams productParams)
+   public ProductWithCategoryAndShopSpecification(ProductSpecParams productParams)
         : base(x =>
             (string.IsNullOrEmpty(productParams.Search) || x.Name.ToLower().Contains(productParams.Search)) &&
             (!productParams.CategoryId.HasValue || x.CategoryId == productParams.CategoryId) &&
-            (!productParams.ShopId.HasValue || x.ShopId == productParams.ShopId)
+            (!productParams.ShopId.HasValue || x.ShopId == productParams.ShopId) &&
+            x.Status == ProductStatus.Active // 👈 เพิ่มบรรทัดนี้ครับ
         )
     {
         // สั่งให้จอยตาราง (Include) Category และ Shop มาด้วย
@@ -42,7 +44,8 @@ public class ProductWithCategoryAndShopSpecification : BaseSpecification<Product
     }
 
     // คอนสตรักเตอร์ 2: สำหรับหน้าดูรายละเอียดสินค้า (ดึงชิ้นเดียวจาก Id)
-    public ProductWithCategoryAndShopSpecification(int id) : base(x => x.Id == id)
+    public ProductWithCategoryAndShopSpecification(int id)
+          : base(x => x.Id == id && x.Status == ProductStatus.Active) // 👈 เพิ่มเงื่อนไขสถานะ
     {
         AddInclude(x => x.Category);
         AddInclude(x => x.Shop);

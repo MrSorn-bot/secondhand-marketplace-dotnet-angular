@@ -5,7 +5,7 @@ export interface Product {
   price: number;
   condition: string;
   exchangeAvailable: boolean;
-  status: string;
+  status: ProductStatus;
   quantity: number;
   imageUrl?: string;
   createdAt: Date;
@@ -13,4 +13,9 @@ export interface Product {
   shopName: string;
   categoryId: number;
   categoryName: string;
+}
+
+export enum ProductStatus {
+  Active = 0,
+  Sold = 1
 }

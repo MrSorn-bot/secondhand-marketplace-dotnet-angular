@@ -42,6 +42,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 // ในไฟล์ Program.cs
 builder.Services.AddScoped<IFileUpload, FileUpload>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped< PdfService>();
 
 var app = builder.Build();
 
