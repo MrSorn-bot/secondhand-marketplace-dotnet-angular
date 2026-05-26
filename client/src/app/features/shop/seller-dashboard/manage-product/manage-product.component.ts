@@ -28,19 +28,25 @@ export class ManageProductComponent implements OnInit {
   selectedFiles: File[] = [];
   imagePreviews: string[] = [];
 
+  // ⭐️ แก้ไขให้ status รับได้ทั้ง Enum(ตัวเลข) และ String
   productForm = {
     name: '',
     description: '',
     price: null as number | null,
-    condition: 'มือสอง',
+    originalPrice: null as number | null, 
+    conditionGrade: '', 
+    defectDescription: '', 
+    usageDuration: '', 
+    isAccessoriesComplete: false, 
+    hasWarranty: false, 
     exchangeAvailable: false,
-    status: ProductStatus.Active,
-    quantity: 1,
+    exchangePreference: '', 
+    status: ProductStatus.Active as number | string, // <--- จุดที่แก้
+    quantity: 1, 
     categoryId: null as number | null,
     imageUrl: '',
   };
 
-  // ตัวแปรสำหรับจัดการหมวดหมู่ใหม่
   isAddingNewCategory = false;
   newCategoryName = '';
 
@@ -65,26 +71,22 @@ export class ManageProductComponent implements OnInit {
         this.categories = res;
         this.cdr.detectChanges();
       },
-      error: (err) => console.error('โหลดหมวดหมู่ไม่สำเร็จ (ตรวจสอบการ Mapping หลังบ้าน)', err),
+      error: (err) => console.error('โหลดหมวดหมู่ไม่สำเร็จ', err),
     });
   }
 
-  // ฟังก์ชันสลับโหมดหมวดหมู่
   toggleNewCategoryMode() {
     this.isAddingNewCategory = !this.isAddingNewCategory;
-    this.newCategoryName = ''; // ล้างค่าเสมอเมื่อเปิด/ปิด
+    this.newCategoryName = '';
   }
 
-  // ฟังก์ชันบันทึกหมวดหมู่ใหม่
   saveNewCategory() {
     if (!this.newCategoryName || this.newCategoryName.trim() === '') {
       alert('กรุณากรอกชื่อหมวดหมู่ที่ต้องการเพิ่มครับ');
       return;
     }
 
-    const newCategoryData = {
-      categoryName: this.newCategoryName.trim(),
-    };
+    const newCategoryData = { categoryName: this.newCategoryName.trim() };
 
     this.categoryService.createCategory(newCategoryData).subscribe({
       next: (res) => {
@@ -105,37 +107,37 @@ export class ManageProductComponent implements OnInit {
       this.resetForm();
     }
   }
-onConditionChange(newCondition: string) {
-  if (newCondition === 'มือสอง') {
-    this.productForm.quantity = 1;
+
+  editProduct(product: Product) {
+    this.editingProductId = product.id;
+
+    // ⭐️ ค้นหา Category ID เพื่อให้ Dropdown แสดงค่าเดิมได้ถูกต้อง
+    const matchedCategory = this.categories.find(c => c.categoryName === product.categoryName);
+
+    // ⭐️ นำค่าจากสินค้าเดิม (product) มาใส่ในฟอร์ม
+    this.productForm = {
+      name: product.name,
+      description: product.description || '',
+      price: product.price,
+      originalPrice: product.originalPrice || null,
+      conditionGrade: product.conditionGrade || '',
+      defectDescription: product.defectDescription || '',
+      usageDuration: product.usageDuration || '',
+      isAccessoriesComplete: product.isAccessoriesComplete || false,
+      hasWarranty: product.hasWarranty || false,
+      exchangeAvailable: product.exchangeAvailable,
+      exchangePreference: product.exchangePreference || '',
+      status: product.status, // <--- ใช้ status ของเดิมได้เลย
+      quantity: product.quantity, 
+      categoryId: product.categoryId || matchedCategory?.id || null, // <--- ดึง ID ที่หาเจอมาใส่
+      imageUrl: product.imageUrl || '',
+    };
+
+    this.selectedFiles = [];
+    this.imagePreviews = [];
+    this.isShowingForm = true;
+    this.cdr.detectChanges();
   }
-  this.cdr.detectChanges();
-}
- editProduct(product: Product) {
-  this.editingProductId = product.id;
-
-  this.productForm = {
-    name: product.name,
-    description: product.description || '',
-    price: product.price,
-    condition: product.condition,
-    exchangeAvailable: product.exchangeAvailable,
-    status: product.status,
-    quantity: product.quantity, // <--- ข้อมูลจาก DB
-    categoryId: product.categoryId,
-    imageUrl: product.imageUrl || '',
-  };
-
-  // ⭐️ เพิ่มตรงนี้: ตรวจสอบและบังคับค่าทันทีที่โหลดข้อมูลมา
-  if (this.productForm.condition === 'มือสอง') {
-    this.productForm.quantity = 1;
-  }
-
-  this.selectedFiles = [];
-  this.imagePreviews = [];
-  this.isShowingForm = true;
-  this.cdr.detectChanges(); // บังคับ UI อัปเดต
-}
 
   deleteProduct(id: number) {
     if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบสินค้านี้? ข้อมูลจะไม่สามารถกู้คืนได้')) {
@@ -162,7 +164,6 @@ onConditionChange(newCondition: string) {
         reader.onload = (e: any) => {
           this.imagePreviews.push(e.target.result);
           loadedCount++;
-
           if (loadedCount === this.selectedFiles.length) {
             this.cdr.detectChanges();
           }
@@ -179,10 +180,8 @@ onConditionChange(newCondition: string) {
   getFullImageUrl(path: string): string {
     if (!path || path.trim() === '') return '';
     if (path.startsWith('http')) return path;
-
     const domain = environment.baseUrl.replace(/\/api\/?$/, '/');
     const cleanPath = path.startsWith('/') ? path.substring(1) : path;
-
     return domain + cleanPath;
   }
 
@@ -196,16 +195,31 @@ onConditionChange(newCondition: string) {
       alert('กรุณาเลือกหมวดหมู่สินค้าครับ');
       return;
     }
+    if (!this.productForm.conditionGrade || this.productForm.conditionGrade.trim() === '') {
+      alert('กรุณาระบุสภาพสินค้าครับ (เช่น 95%, มีรอยขีดข่วน)');
+      return;
+    }
 
     const formData = new FormData();
     formData.append('name', this.productForm.name);
-    formData.append('description', this.productForm.description);
-    formData.append('price', this.productForm.price?.toString() || '0');
-    formData.append('condition', this.productForm.condition);
-    formData.append('exchangeAvailable', this.productForm.exchangeAvailable.toString());
-    formData.append('status', this.productForm.status.toString());
-    formData.append('quantity', this.productForm.quantity.toString());
     formData.append('categoryId', this.productForm.categoryId?.toString() || '');
+    formData.append('price', this.productForm.price?.toString() || '0');
+    formData.append('quantity', this.productForm.quantity.toString());
+    formData.append('conditionGrade', this.productForm.conditionGrade);
+    
+    // พวก Boolean ต้องแปลงเป็น string ก่อน
+    formData.append('isAccessoriesComplete', this.productForm.isAccessoriesComplete.toString());
+    formData.append('hasWarranty', this.productForm.hasWarranty.toString());
+    formData.append('exchangeAvailable', this.productForm.exchangeAvailable.toString());
+    
+    // ⭐️ พวกค่า Optional ให้เช็คก่อนว่ามีค่อย append
+    if (this.productForm.originalPrice) formData.append('originalPrice', this.productForm.originalPrice.toString());
+    if (this.productForm.description) formData.append('description', this.productForm.description);
+    if (this.productForm.defectDescription) formData.append('defectDescription', this.productForm.defectDescription);
+    if (this.productForm.usageDuration) formData.append('usageDuration', this.productForm.usageDuration);
+    if (this.productForm.exchangeAvailable && this.productForm.exchangePreference) {
+      formData.append('exchangePreference', this.productForm.exchangePreference);
+    }
 
     for (let file of this.selectedFiles) {
       formData.append('Files', file);
@@ -226,7 +240,6 @@ onConditionChange(newCondition: string) {
         alert('กรุณาแนบรูปภาพสินค้าอย่างน้อย 1 รูปครับ');
         return;
       }
-
       this.productService.createProduct(formData).subscribe({
         next: () => {
           this.isShowingForm = false;
@@ -243,8 +256,6 @@ onConditionChange(newCondition: string) {
     this.editingProductId = null;
     this.selectedFiles = [];
     this.imagePreviews = [];
-
-    // รีเซ็ตโหมดเพิ่มหมวดหมู่ด้วย
     this.isAddingNewCategory = false;
     this.newCategoryName = '';
 
@@ -252,9 +263,15 @@ onConditionChange(newCondition: string) {
       name: '',
       description: '',
       price: null,
-      condition: 'มือสอง',
+      originalPrice: null,
+      conditionGrade: '',
+      defectDescription: '',
+      usageDuration: '',
+      isAccessoriesComplete: false,
+      hasWarranty: false,
       exchangeAvailable: false,
-      status: ProductStatus.Active,
+      exchangePreference: '',
+      status: ProductStatus.Active as number | string, // <--- จุดที่แก้
       quantity: 1,
       categoryId: null,
       imageUrl: '',

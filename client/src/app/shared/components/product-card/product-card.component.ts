@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Product } from '../../../shared/models/Product';
 import { ImageHelper } from '../../helper/image.helper';
 import { RouterModule } from '@angular/router';
-// ⭐️ 1. Import ตัว Helper เข้ามา
+
 @Component({
   selector: 'app-product-card',
   standalone: true,
@@ -14,8 +14,15 @@ import { RouterModule } from '@angular/router';
 export class ProductCardComponent {
   @Input({ required: true }) product!: Product;
 
-  // ⭐️ 2. โค้ดเหลือสั้นนิดเดียว! แค่เรียกใช้ฟังก์ชันจาก ImageHelper
   getPrimaryImageUrl(imageUrl: string | null | undefined): string {
     return ImageHelper.getPrimaryImageUrl(imageUrl);
+  }
+
+  // ⭐️ ฟังก์ชันคำนวณเปอร์เซ็นต์ส่วนลด (เทียบกับราคามือหนึ่ง)
+  getDiscountPercentage(): number {
+    if (!this.product.originalPrice || this.product.originalPrice <= this.product.price) return 0;
+    
+    const discount = this.product.originalPrice - this.product.price;
+    return Math.round((discount / this.product.originalPrice) * 100);
   }
 }

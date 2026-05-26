@@ -12,6 +12,13 @@ export interface CartItem {
   productName: string;
   price: number;
   imageUrl: string;
-  condition: string;
+  
+  // ⭐️ สิ่งที่แก้ไข: ลบ condition เดิมทิ้ง แล้วใช้ 2 ตัวนี้แทน
+  conditionGrade: string;
+  defectDescription?: string;
+  
   quantity: number;
+  
+  // ⭐️ เพิ่มสต๊อกจริงที่ดึงมาจาก Backend เพื่อเอาไว้ดักลูกค้าบนหน้าเว็บ
+  quantityInStock: number; 
 }
