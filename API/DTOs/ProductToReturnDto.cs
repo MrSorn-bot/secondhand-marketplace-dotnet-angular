@@ -1,18 +1,31 @@
-﻿namespace API.DTOs;
-
-public class ProductToReturnDto
+﻿namespace API.DTOs
 {
-    public int Id { get; set; }
-    public string Name { get; set; }
-    public string? Description { get; set; }
-    public decimal Price { get; set; }
-    public string Condition { get; set; }
-    public bool ExchangeAvailable { get; set; }
-    public int Status { get; set; }
-    public int Quantity { get; set; }
-    public string? ImageUrl { get; set; }
+    public class ProductToReturnDto
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string? Description { get; set; }
 
-    // ดึงมาแค่ชื่อ ไม่เอามาทั้ง Object Entity
-    public string ShopName { get; set; }
-    public string CategoryName { get; set; }
+        public decimal Price { get; set; }
+        public decimal? OriginalPrice { get; set; }
+
+        public string ConditionGrade { get; set; }
+        public string? DefectDescription { get; set; }
+        public string? UsageDuration { get; set; }
+
+        public bool IsAccessoriesComplete { get; set; }
+        public bool HasWarranty { get; set; }
+        public DateTime? WarrantyExpiryDate { get; set; }
+
+        public bool ExchangeAvailable { get; set; }
+        public string? ExchangePreference { get; set; }
+
+        public int Status { get; set; }
+        public int Quantity { get; set; }
+        public string? ImageUrl { get; set; }
+
+        // ดึงมาแค่ชื่อ ไม่เอามาทั้ง Object Entity
+        public string ShopName { get; set; }
+        public string CategoryName { get; set; }
+    }
 }

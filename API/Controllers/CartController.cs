@@ -1,5 +1,6 @@
 ﻿using API.DTOs;
 using AutoMapper;
+using Core.Entities.Enum;
 using Core.Interface.Specifications;
 using Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -44,6 +45,12 @@ public class CartController(IUnitOfWork unit, IMapper mapper) : ControllerBase
     [HttpPost("add")]
     public async Task<ActionResult<CartDto>> AddToCart(int productId, int quantity = 1)
     {
+        var product = await unit.Repository<Product>().GetByIdAsync(productId);
+        if (product == null || product.Status != ProductStatus.Active || product.Quantity < quantity)
+        {
+            return BadRequest("ขออภัย สินค้านี้หมดสต๊อกหรือถูกขายไปแล้วครับ");
+        }
+
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var spec = new CartWithItemsSpecification(userId!);
         var cart = await unit.Repository<Cart>().GetEntityWithSpec(spec);

@@ -3,121 +3,111 @@
   
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
     <div class="flex items-center gap-4">
-      <button (click)="backToList.emit()" class="p-2 hover:bg-gray-100 rounded-full text-gray-500 transition-colors" title="กลับหน้ารายการ">
+      <button (click)="backToList.emit()" class="p-2 hover:bg-gray-100 rounded-full text-gray-500 transition-colors" title="ย้อนกลับ">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
       </button>
       <div>
         <h2 class="text-xl font-bold text-gray-800">รายละเอียดคำสั่งซื้อ #{{ order.id }}</h2>
-        <p class="text-sm text-gray-500 mt-0.5">สั่งซื้อเมื่อ: {{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        <p class="text-sm text-gray-500 mt-0.5">วันที่สั่งซื้อ: {{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</p>
       </div>
     </div>
     
-    <div class="w-full sm:w-auto flex flex-wrap gap-2">
-      
-      @if (order.status === 'PaymentReceived' || order.status === 'Pending') {
-        <button (click)="confirmOrder()" class="flex items-center gap-2 px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-medium rounded-xl shadow-sm transition-colors w-full sm:w-auto justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-          </svg>
-          📦 ยืนยันคำสั่งซื้อ & ออกเลขพัสดุ
-        </button>
-      } 
-      
-      @if (order.status === 'Processing' || order.status === 'Shipped') {
-        <button (click)="downloadLabel()" class="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-sm transition-colors w-full sm:w-auto justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd" />
-          </svg>
-          🖨️ พิมพ์ใบปะหน้าพัสดุ
+    <div class="w-full sm:w-auto">
+      @if (order.status !== 'Cancelled' && order.status !== 'Refunded' && order.status !== 'Pending') {
+        <button 
+          (click)="requestRefund()" 
+          [disabled]="isRefunding"
+          class="flex items-center gap-2 px-5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 font-medium rounded-xl border border-red-200 transition-colors w-full justify-center disabled:opacity-50">
+          
+          @if (isRefunding) {
+            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            กำลังดำเนินการ...
+          } @else {
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+            ยกเลิกและขอคืนเงิน
+          }
         </button>
       }
-
-    
-
     </div>
-  </div> <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     
     <div class="space-y-6 lg:col-span-1">
-      
       <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-          📍 ข้อมูลการจัดส่ง
-        </h3>
-        <div class="text-sm text-gray-600 space-y-2.5">
-          <p><span class="font-semibold text-gray-800">ผู้รับ:</span> {{ order.shippingAddress?.receiverName }}</p>
-          <p><span class="font-semibold text-gray-800">เบอร์โทร:</span> {{ order.shippingAddress?.phoneNumber }}</p>
-          <div class="pt-3 border-t border-gray-100 mt-3 space-y-1 text-gray-500">
-            <p>{{ order.shippingAddress?.addressLine }}</p>
-            <p>ต.{{ order.shippingAddress?.subDistrict }} อ.{{ order.shippingAddress?.district }}</p>
-            <p>จ.{{ order.shippingAddress?.province }} {{ order.shippingAddress?.postalCode }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-          🏷️ ข้อมูลออเดอร์
-        </h3>
-        <div class="text-sm text-gray-600 space-y-4">
+        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">🚚 สถานะการจัดส่ง</h3>
+        <div class="space-y-4">
           <div class="flex justify-between items-center">
-            <span class="font-semibold text-gray-800">สถานะปัจจุบัน:</span>
+            <span class="text-sm font-semibold text-gray-600">สถานะ:</span>
             <span class="px-3 py-1 rounded-full text-xs font-medium"
                   [ngClass]="{
-                    'bg-yellow-100 text-yellow-700': order.status === 'Processing' || order.status === 'Pending',
-                    'bg-green-100 text-green-700': order.status === 'Shipped' || order.status === 'Completed',
-                    'bg-gray-100 text-gray-700': order.status === 'Cancelled'
+                    'bg-yellow-100 text-yellow-700': order.status === 'Processing' || order.status === 'Pending' || order.status === 'PaymentReceived',
+                    'bg-blue-100 text-blue-700': order.status === 'Shipped',
+                    'bg-green-100 text-green-700': order.status === 'Completed',
+                    'bg-red-100 text-red-700': order.status === 'Cancelled' || order.status === 'Refunded'
                   }">
               {{ order.status }}
             </span>
           </div>
           <div class="flex justify-between items-center">
-            <span class="font-semibold text-gray-800">เลขพัสดุ (Tracking):</span>
-            <span class="text-blue-600 font-medium bg-blue-50 px-2 py-1 rounded">
-              {{ order.trackingNumber || 'รอร้านค้ากดยืนยันออเดอร์' }}
+            <span class="text-sm font-semibold text-gray-600">เลขพัสดุ:</span>
+            <span class="text-sm font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded">
+              {{ order.trackingNumber || 'รอร้านค้าจัดเตรียมพัสดุ' }}
             </span>
           </div>
-          <div class="pt-4 border-t border-gray-100 flex justify-between items-center">
-            <span class="font-bold text-gray-800 text-base">ยอดรวมทั้งสิ้น:</span>
-            <span class="font-bold text-blue-600 text-xl">฿{{ order.totalAmount | number:'1.2-2' }}</span>
-          </div>
+        </div>
+        
+        <hr class="my-4 border-gray-100">
+
+        <h3 class="text-sm font-bold text-gray-800 mb-2">ที่อยู่สำหรับจัดส่ง</h3>
+        <div class="text-sm text-gray-600 space-y-1">
+          <p class="font-medium text-gray-800">{{ order.shippingAddress?.receiverName }}</p>
+          <p>📞 {{ order.shippingAddress?.phoneNumber }}</p>
+          <p class="mt-2">{{ order.shippingAddress?.addressLine }}</p>
+          <p>ต.{{ order.shippingAddress?.subDistrict }} อ.{{ order.shippingAddress?.district }}</p>
+          <p>จ.{{ order.shippingAddress?.province }} {{ order.shippingAddress?.postalCode }}</p>
         </div>
       </div>
     </div>
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 lg:col-span-2 overflow-hidden flex flex-col">
-      <div class="p-6 border-b border-gray-100 bg-gray-50/50">
-        <h3 class="text-lg font-bold text-gray-800">🛍️ รายการสินค้าที่ต้องจัดเตรียม</h3>
+      <div class="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+        <h3 class="text-lg font-bold text-gray-800">🛍️ รายการสินค้าที่สั่งซื้อ</h3>
+        <span class="font-bold text-blue-600 text-lg">ยอดรวม: ฿{{ order.totalAmount | number:'1.2-2' }}</span>
       </div>
-      <div class="overflow-x-auto flex-1">
-        <table class="w-full text-left text-sm text-gray-600">
-          <thead class="bg-white text-gray-500 font-medium border-b border-gray-100">
-            <tr>
-              <th class="px-6 py-4">สินค้า</th>
-              <th class="px-6 py-4 text-center">ราคา/ชิ้น</th>
-              <th class="px-6 py-4 text-center">จำนวน</th>
-              <th class="px-6 py-4 text-right">รวม</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-50">
-            @for (item of order.orderItems; track item.productId) {
-              <tr class="hover:bg-gray-50/50 transition-colors">
-                <td class="px-6 py-4 flex items-center gap-4">
-                  <div class="w-14 h-14 shrink-0 rounded-lg overflow-hidden border border-gray-200 bg-white shadow-sm">
-                    <img [src]="item.productImageUrl || 'assets/placeholder.jpg'" alt="product" class="w-full h-full object-cover">
-                  </div>
-                  <span class="font-medium text-gray-800 line-clamp-2">{{ item.productName }}</span>
-                </td>
-                <td class="px-6 py-4 text-center font-medium text-gray-600">฿{{ item.price | number:'1.2-2' }}</td>
-                <td class="px-6 py-4 text-center">
-                  <span class="bg-gray-100 px-3 py-1 rounded-full text-gray-700 font-medium">{{ item.quantity }}</span>
-                </td>
-                <td class="px-6 py-4 text-right font-bold text-gray-900 text-base">฿{{ (item.price * item.quantity) | number:'1.2-2' }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
+      <div class="overflow-x-auto flex-1 p-4">
+        <div class="space-y-4">
+          @for (item of order.orderItems; track item.productId) {
+            <div class="flex items-start gap-4 p-3 hover:bg-gray-50 rounded-xl transition-colors border border-transparent hover:border-gray-100">
+              <div class="w-16 h-16 shrink-0 rounded-lg overflow-hidden border border-gray-200 bg-white mt-1">
+                <img [src]="item.productImageUrl || 'assets/placeholder.jpg'" alt="product" class="w-full h-full object-cover">
+              </div>
+              <div class="flex-1">
+                <h4 class="font-bold text-gray-800 line-clamp-1">{{ item.productName }}</h4>
+                <p class="text-sm text-gray-500 mt-0.5">฿{{ item.price | number:'1.2-2' }} × {{ item.quantity }} ชิ้น</p>
+                
+                <div class="mt-2 text-xs">
+                  <span class="font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
+                    สภาพ: {{ item.conditionGrade || 'ไม่ระบุ' }}
+                  </span>
+                </div>
+                @if (item.defectDescription) {
+                  <p class="text-[11px] text-red-600 mt-1.5 bg-red-50 p-1.5 rounded border border-red-100">
+                    <span class="font-bold">ตำหนิ:</span> {{ item.defectDescription }}
+                  </p>
+                }
+              </div>
+              <div class="text-right">
+                <p class="font-bold text-gray-900 text-lg">฿{{ (item.price * item.quantity) | number:'1.2-2' }}</p>
+              </div>
+            </div>
+            <hr class="border-gray-50 last:hidden my-2">
+          }
+        </div>
       </div>
     </div>
     
@@ -126,6 +116,6 @@
 } @else {
   <div class="flex flex-col justify-center items-center h-64 gap-4">
     <div class="animate-spin rounded-full h-10 w-10 border-4 border-gray-200 border-t-blue-600"></div>
-    <span class="text-gray-500 font-medium">กำลังดึงรายละเอียดคำสั่งซื้อ...</span>
+    <span class="text-gray-500 font-medium">กำลังโหลดข้อมูลคำสั่งซื้อ...</span>
   </div>
 }

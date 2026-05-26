@@ -1,17 +1,25 @@
 export interface Product {
   id: number;
   name: string;
-  description: string;
+  description?: string;
   price: number;
-  condition: string;
+  
+  // ⭐️ เพิ่มฟิลด์ใหม่สำหรับมือสอง
+  originalPrice?: number;
+  conditionGrade: string; 
+  defectDescription?: string;
+  usageDuration?: string;
+  isAccessoriesComplete: boolean;
+  hasWarranty: boolean;
+  warrantyExpiryDate?: Date;
   exchangeAvailable: boolean;
-  status: ProductStatus;
-  quantity: number;
+  exchangePreference?: string;
+
+ status: number | string; 
+  categoryId?: number;
+  quantity: number  ;
   imageUrl?: string;
-  createdAt: Date;
-  shopId: number;
   shopName: string;
-  categoryId: number;
   categoryName: string;
 }
 

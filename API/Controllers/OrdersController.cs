@@ -80,7 +80,12 @@ namespace API.Controllers
                     ProductName = item.Product.Name,
                     ProductImageUrl = item.Product.ImageUrl.Split(',')[0],
                     Price = item.Product.Price,
-                    Quantity = item.Quantity
+                    Quantity = item.Quantity,
+
+                    // ⭐️ สิ่งที่ต้องเพิ่ม! (ดึงสภาพและตำหนิจาก Product มายัดใส่ Snapshot ใบเสร็จ)
+                    ConditionGrade = item.Product.ConditionGrade,
+                    DefectDescription = item.Product.DefectDescription
+
                 }).ToList()
             };
 
@@ -211,12 +216,17 @@ namespace API.Controllers
             // ==========================================
             foreach (var item in order.OrderItems)
             {
-                var product = await unit.Repository<Product>().GetByIdAsync(item.ProductId);
-                if (product != null)
+                if (item.ProductId.HasValue)
                 {
-                    product.Quantity += item.Quantity; // บวกกลับคืน
-                    product.Status = ProductStatus.Active;
-                    unit.Repository<Product>().Update(product);
+                    // ⭐️ 2. เติม .Value เข้าไปด้านหลัง เพื่อดึงค่า int ออกมาจาก int?
+                    var product = await unit.Repository<Product>().GetByIdAsync(item.ProductId.Value);
+
+                    if (product != null)
+                    {
+                        product.Quantity += item.Quantity; // บวกกลับคืน
+                        product.Status = ProductStatus.Active;
+                        unit.Repository<Product>().Update(product);
+                    }
                 }
             }
 

@@ -1,12 +1,17 @@
 ﻿using Core.Entities;
 
-namespace Core.Specifications;
-
-public class ConditionListSpecification : BaseSpecification<Product, string>
+namespace Core.Specifications
 {
-    public ConditionListSpecification()
+    // แนะนำให้เปลี่ยนชื่อ Class ให้ตรงกับความหมายใหม่ครับ
+    public class ConditionGradeListSpecification : BaseSpecification<Product, string>
     {
-        AddSelect(x => x.Condition); // ดึงเฉพาะคอลัมน์ Condition
-        ApplyDistinct(); // คัดให้เหลือแค่มือ 1 กับ มือ 2 (ไม่เอาซ้ำ)
+        public ConditionGradeListSpecification()
+        {
+            // ⭐️ เปลี่ยนจาก Condition เป็น ConditionGrade
+            AddSelect(x => x.ConditionGrade);
+
+            // คัดให้เหลือแค่เกรดที่ไม่ซ้ำกันเอาไปทำตัวกรอง (เช่น "99%", "90%", "มีรอยขีดข่วน")
+            ApplyDistinct();
+        }
     }
 }

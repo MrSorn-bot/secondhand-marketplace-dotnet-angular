@@ -1,17 +1,17 @@
 import { Component, Input, Output, EventEmitter, OnInit, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { DatePipe, DecimalPipe, NgClass, CommonModule } from '@angular/common';
 import { OrderService } from '../../../../core/services/order.service';
 
 @Component({
-  selector: 'app-order-detail',
+  selector: 'app-order-detail', // เปลี่ยนชื่อ selector ตามที่คุณศรรามตั้งไว้ได้เลยครับ
   standalone: true,
-  imports: [CommonModule],
+  imports: [DatePipe, DecimalPipe, NgClass, CommonModule],
   templateUrl: './order-detail.component.html',
   styleUrl: './order-detail.component.scss',
 })
 export class OrderDetailComponent implements OnInit {
-  @Input({ required: true }) orderId!: number; // รับค่า ID มาจากหน้า List
-  @Output() backToList = new EventEmitter<void>(); // ส่งสัญญาณกลับไปเพื่อปิดหน้านี้
+  @Input({ required: true }) orderId!: number;
+  @Output() backToList = new EventEmitter<void>();
 
   private orderService = inject(OrderService);
   
@@ -29,13 +29,12 @@ export class OrderDetailComponent implements OnInit {
     });
   }
 
-  // ⭐️ ฟังก์ชันขอยกเลิกและคืนเงิน
   requestRefund() {
     if (confirm('⚠️ คุณแน่ใจหรือไม่ว่าต้องการยกเลิกคำสั่งซื้อและขอคืนเงิน?\nหากดำเนินการแล้วจะไม่สามารถย้อนกลับได้')) {
       this.isRefunding = true;
       this.orderService.refundOrder(this.orderId).subscribe({
         next: (updatedOrder) => {
-          this.order = updatedOrder; // อัปเดตข้อมูลบนหน้าจอเป็น Cancelled
+          this.order = updatedOrder;
           this.isRefunding = false;
           alert('✅ ดำเนินการยกเลิกและคืนเงินสำเร็จเรียบร้อยแล้ว!\nระบบได้คืนสต๊อกสินค้าเข้าสู่ระบบแล้ว');
         },
