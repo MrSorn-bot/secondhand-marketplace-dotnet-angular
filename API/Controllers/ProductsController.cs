@@ -38,7 +38,7 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper, IFileUpload fi
     }
 
     [HttpGet("my-products")]
-    [Authorize(Roles = "Seller")] // ดักสิทธิ์คนขาย
+    [Authorize]
     public async Task<ActionResult<Pagination<ProductToReturnDto>>> GetSellerProducts([FromQuery] ProductSpecParams productParams)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -79,7 +79,7 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper, IFileUpload fi
     // ==========================================
 
     [HttpPost]
-    [Authorize(Roles = "Seller")]
+    [Authorize]
     public async Task<ActionResult<ProductToReturnDto>> CreateProduct([FromForm] ProductCreateDto productDto)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -132,7 +132,7 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper, IFileUpload fi
     }
 
     [HttpPut("{id}")]
-    [Authorize(Roles = "Seller")]
+    [Authorize]
     public async Task<ActionResult<ProductToReturnDto>> UpdateProduct(int id, [FromForm] ProductCreateDto productDto)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -202,7 +202,7 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper, IFileUpload fi
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Roles = "Seller")]
+    [Authorize]
     public async Task<ActionResult> DeleteProduct(int id)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);

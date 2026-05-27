@@ -12,7 +12,6 @@ using System.Security.Claims;
 namespace API.Controllers;
 
 [Authorize]
-// ⭐️ 2. เพิ่ม UserManager และ SignInManager เข้ามาใน Constructor
 public class ShopsController(
     IUnitOfWork unit,
     UserManager<AppUser> userManager,
@@ -31,7 +30,47 @@ public class ShopsController(
 
         return Ok(shop.ToDto());
     }
+    [HttpPost("auto-create")]
+    public async Task<ActionResult> AutoCreateShop()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var userName = User.FindFirstValue(ClaimTypes.Name) ?? "ผู้ใช้งาน";
 
+        // ⭐️ 1. เปลี่ยนวิธีค้นหามาใช้ Specification แทน FirstOrDefaultAsync
+        var spec = new ShopByUserIdSpecification(userId!);
+        var existingShop = await unit.Repository<Shop>().GetEntityWithSpec(spec);
+
+        if (existingShop != null)
+        {
+            return Ok(new { message = "คุณมีคลังสินค้าอยู่แล้ว", shopId = existingShop.Id });
+        }
+
+        // 2. สร้างร้านค้า (คลังสินค้า) อัตโนมัติ
+        var shop = new Shop
+        {
+            UserId = userId!,
+            ShopName = $"คลังสินค้าของ {userName}",
+            Status = "Active"
+
+        };
+
+        unit.Repository<Shop>().Add(shop);
+
+        if (await unit.Complete())
+        {
+            // 💡 [Optional] เพิ่ม Role "Seller" ให้อัตโนมัติด้วยเลยก็ได้ครับ
+            var user = await userManager.FindByIdAsync(userId!);
+            if (user != null && !await userManager.IsInRoleAsync(user, "Seller"))
+            {
+                await userManager.AddToRoleAsync(user, "Seller");
+                await signInManager.RefreshSignInAsync(user);
+            }
+
+            return Ok(new { message = "สร้างคลังสินค้าสำเร็จ", shopId = shop.Id });
+        }
+
+        return BadRequest("เกิดข้อผิดพลาดในการสร้างคลังสินค้า");
+    }
     [HttpPost]
     public async Task<ActionResult<ShopDto>> CreateShop(ShopCreateDto shopDto)
     {

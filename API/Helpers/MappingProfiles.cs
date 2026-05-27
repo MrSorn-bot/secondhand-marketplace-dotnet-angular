@@ -2,6 +2,7 @@
 using API.DTOs.CreateDtos;
 using AutoMapper;
 using Core.Entities;
+using Core.Entities.Communication;
 using Core.Entities.OrderAggregate;
 
 namespace API.Helpers;
@@ -51,5 +52,13 @@ public class MappingProfiles : Profile
 
 
         CreateMap<Address, AddressDto>().ReverseMap();
+
+
+       
+        CreateMap<ExchangeRequest, ExchangeRequestDto>()
+            .ForMember(d => d.OwnerProductName, o => o.MapFrom(s => s.OwnerProduct.Name))
+            .ForMember(d => d.OwnerProductImage, o => o.MapFrom(s => s.OwnerProduct.ImageUrl))
+            .ForMember(d => d.OfferedProductName, o => o.MapFrom(s => s.OfferedProduct.Name))
+            .ForMember(d => d.OfferedProductImage, o => o.MapFrom(s => s.OfferedProduct.ImageUrl));
     }
 }
