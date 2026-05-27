@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router'; // ⭐️ 1. นำเข้า Route Modules
 import { Product, ProductStatus } from '../../../../shared/models/Product';
 import { Category } from '../../../../shared/models/Category';
 import { ProductService } from '../../../../core/services/product.service';
@@ -10,7 +11,7 @@ import { environment } from '../../../../../environments/environment';
 @Component({
   selector: 'app-manage-product',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule], // ⭐️ 2. เติม RouterModule เผื่อปุ่มกดย้อนกลับ
   templateUrl: './manage-product.component.html',
   styleUrls: ['./manage-product.component.scss'],
 })
@@ -18,9 +19,12 @@ export class ManageProductComponent implements OnInit {
   private productService = inject(ProductService);
   private categoryService = inject(CategoryService);
   private cdr = inject(ChangeDetectorRef);
+  private route = inject(ActivatedRoute); // ⭐️ 3. Inject ActivatedRoute เพื่ออ่านค่า URL
+  private router = inject(Router);         // ⭐️ 4. Inject Router เพื่อสั่งเด้งหน้า
 
   categories: Category[] = [];
   products: Product[] = [];
+  returnUrl: string | null = null;  
 
   isShowingForm = false;
   editingProductId: number | null = null;
@@ -28,7 +32,7 @@ export class ManageProductComponent implements OnInit {
   selectedFiles: File[] = [];
   imagePreviews: string[] = [];
 
-  // ⭐️ แก้ไขให้ status รับได้ทั้ง Enum(ตัวเลข) และ String
+
   productForm = {
     name: '',
     description: '',
@@ -41,7 +45,7 @@ export class ManageProductComponent implements OnInit {
     hasWarranty: false, 
     exchangeAvailable: false,
     exchangePreference: '', 
-    status: ProductStatus.Active as number | string, // <--- จุดที่แก้
+    status: ProductStatus.Active as number | string, 
     quantity: 1, 
     categoryId: null as number | null,
     imageUrl: '',
@@ -53,6 +57,17 @@ export class ManageProductComponent implements OnInit {
   ngOnInit(): void {
     this.loadCategories();
     this.loadProducts();
+    
+this.returnUrl = this.route.snapshot.queryParams['returnUrl'];
+    if (this.returnUrl) {
+      this.isShowingForm = true;
+    }
+    // ⭐️ 5. ตรงนี้คือจุดส่งเข้าหน้าสร้างทันที: 
+    // ถ้าพบว่ามี ?returnUrl=... แนบมาด้วย ให้เปิดหน้าต่างฟอร์มกรอกข้อมูลทิ้งไว้รอเลยครับ
+    const returnUrl = this.route.snapshot.queryParams['returnUrl'];
+    if (returnUrl) {
+      this.isShowingForm = true;
+    }
   }
 
   loadProducts() {
@@ -107,14 +122,19 @@ export class ManageProductComponent implements OnInit {
       this.resetForm();
     }
   }
-
+onCancel() {
+    if (this.returnUrl) {
+      // ถ้ามาจากหน้าแลกของ (มี returnUrl) กดยกเลิกแล้วให้โดดกลับทันที
+      this.router.navigateByUrl(this.returnUrl);
+    } else {
+      // ถ้าเปิดฟอร์มขึ้นมาเองปกติ กดยกเลิกก็แค่ปิดฟอร์มลงไป
+      this.toggleForm();
+    }
+  }
   editProduct(product: Product) {
     this.editingProductId = product.id;
-
-    // ⭐️ ค้นหา Category ID เพื่อให้ Dropdown แสดงค่าเดิมได้ถูกต้อง
     const matchedCategory = this.categories.find(c => c.categoryName === product.categoryName);
 
-    // ⭐️ นำค่าจากสินค้าเดิม (product) มาใส่ในฟอร์ม
     this.productForm = {
       name: product.name,
       description: product.description || '',
@@ -127,9 +147,9 @@ export class ManageProductComponent implements OnInit {
       hasWarranty: product.hasWarranty || false,
       exchangeAvailable: product.exchangeAvailable,
       exchangePreference: product.exchangePreference || '',
-      status: product.status, // <--- ใช้ status ของเดิมได้เลย
+      status: product.status, 
       quantity: product.quantity, 
-      categoryId: product.categoryId || matchedCategory?.id || null, // <--- ดึง ID ที่หาเจอมาใส่
+      categoryId: product.categoryId || matchedCategory?.id || null, 
       imageUrl: product.imageUrl || '',
     };
 
@@ -207,12 +227,10 @@ export class ManageProductComponent implements OnInit {
     formData.append('quantity', this.productForm.quantity.toString());
     formData.append('conditionGrade', this.productForm.conditionGrade);
     
-    // พวก Boolean ต้องแปลงเป็น string ก่อน
     formData.append('isAccessoriesComplete', this.productForm.isAccessoriesComplete.toString());
     formData.append('hasWarranty', this.productForm.hasWarranty.toString());
     formData.append('exchangeAvailable', this.productForm.exchangeAvailable.toString());
     
-    // ⭐️ พวกค่า Optional ให้เช็คก่อนว่ามีค่อย append
     if (this.productForm.originalPrice) formData.append('originalPrice', this.productForm.originalPrice.toString());
     if (this.productForm.description) formData.append('description', this.productForm.description);
     if (this.productForm.defectDescription) formData.append('defectDescription', this.productForm.defectDescription);
@@ -245,7 +263,16 @@ export class ManageProductComponent implements OnInit {
           this.isShowingForm = false;
           this.loadProducts();
           this.resetForm();
-          setTimeout(() => alert('🎉 เพิ่มสินค้าเข้าสู่ระบบสำเร็จแล้ว!'), 100);
+
+          // ⭐️ 6. ตรงนี้คือจุดขากลับหลังสร้างเสร็จ:
+          // ตรวจสอบว่ามีการฝากทางกลับมาไหม ถ้ามีให้โดดกลับหน้ารายละเอียดทันที
+          const returnUrl = this.route.snapshot.queryParams['returnUrl'];
+          if (returnUrl) {
+            alert('🎉 เพิ่มสินค้าชิ้นแรกของคุณเข้าคลังสำเร็จแล้ว! ระบบกำลังพากลับไปหน้าทำรายการแลกเปลี่ยนเดิมครับ...');
+            this.router.navigateByUrl(returnUrl);
+          } else {
+            setTimeout(() => alert('🎉 เพิ่มสินค้าเข้าสู่ระบบสำเร็จแล้ว!'), 100);
+          }
         },
         error: (err) => alert('เกิดข้อผิดพลาด: ' + (err.error?.message || '')),
       });
@@ -271,7 +298,7 @@ export class ManageProductComponent implements OnInit {
       hasWarranty: false,
       exchangeAvailable: false,
       exchangePreference: '',
-      status: ProductStatus.Active as number | string, // <--- จุดที่แก้
+      status: ProductStatus.Active as number | string,
       quantity: 1,
       categoryId: null,
       imageUrl: '',

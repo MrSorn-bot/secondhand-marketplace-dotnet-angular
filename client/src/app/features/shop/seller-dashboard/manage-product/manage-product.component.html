@@ -83,7 +83,7 @@
                     {{ editingProductId ? 'แก้ไขข้อมูลสินค้า' : 'เพิ่มสินค้าชิ้นใหม่' }}
                 </h2>
             </div>
-            <button (click)="toggleForm()" class="text-gray-400 hover:text-gray-600 font-bold text-xl">
+           <button (click)="onCancel()" class="text-gray-400 hover:text-gray-600 font-bold text-xl">
                 ✕
             </button>
         </div>
@@ -262,11 +262,12 @@
                 </div>
             </div>
 
-            <div class="flex justify-end gap-3 pt-6 border-t border-gray-100">
-                <button type="button" (click)="toggleForm()"
+           <div class="flex justify-end gap-3 pt-6 border-t border-gray-100">
+                <button type="button" (click)="onCancel()"
                     class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition-colors">
-                    ยกเลิก
+                    {{ returnUrl ? '🔙 ยกเลิกและกลับหน้าเดิม' : 'ยกเลิก' }}
                 </button>
+                
                 <button type="submit" [disabled]="!form.valid || !productForm.categoryId || !productForm.conditionGrade"
                     class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed shadow-sm">
                     {{ editingProductId ? '💾 บันทึกการแก้ไข' : '💾 ลงขายสินค้าชิ้นนี้' }}

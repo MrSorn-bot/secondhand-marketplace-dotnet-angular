@@ -27,7 +27,9 @@ export class ShopService {
       tap(shop => this.currentShop.set(shop))  
     );
   }
-
+autoCreateShop() {
+    return this.http.post<any>(this.baseUrl + 'shops/auto-create', {});
+  }
   updateShop(data: ShopCreateData) {
     return this.http.put<Shop>(this.baseUrl + 'shops', data).pipe(
       tap(shop => this.currentShop.set(shop))
