@@ -1,4 +1,5 @@
-﻿using Core.Entities.Enum;
+﻿using Core.Entities.Communication;
+using Core.Entities.Enum;
 
 namespace Core.Entities;
 
@@ -36,8 +37,7 @@ public class Product : BaseEntity
 
     // ยอมให้แลกเปลี่ยนสินค้ากันได้ไหม (ฟีเจอร์ที่คุณทำไว้)
     public bool ExchangeAvailable { get; set; }
-    // ⭐️ [เพิ่มใหม่] สิ่งที่สนใจอยากแลก (เช่น "รับแลก iPad Gen 9", "หาการ์ดจอ หรือเสนอมาได้ครับ")
-    // ใส่ ? ไว้ เพราะถ้า ExchangeAvailable เป็น false ฟิลด์นี้ก็ปล่อยว่าง (null) ได้ครับ
+   
     public string? ExchangePreference { get; set; }
 
     public ProductStatus Status { get; set; } = ProductStatus.Active;

@@ -10,10 +10,12 @@ using Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-
+using Core.Entities.Communication;
 namespace API.Controllers
 {
     [Authorize]
+    [Route("api/[controller]")]
+    [ApiController]
     public class OrdersController(IUnitOfWork unit, IMapper mapper, IPaymentService paymentService) : BaseApiController
     {
         // =======================================================
@@ -21,7 +23,8 @@ namespace API.Controllers
         // =======================================================
 
         [HttpPost]
-        public async Task<ActionResult<OrderDto>> CreateOrder([FromBody] int addressId)
+        // ⭐️ เปลี่ยน Return Type เป็น IReadOnlyList เพราะตอนนี้จะได้กลับมาหลายออเดอร์
+        public async Task<ActionResult<IReadOnlyList<OrderDto>>> CreateOrder([FromBody] int addressId)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             var cart = await unit.Repository<Cart>().GetEntityWithSpec(new CartWithItemsSpecification(userId!));
@@ -32,74 +35,122 @@ namespace API.Controllers
             var userAddress = await unit.Repository<Address>().GetByIdAsync(addressId);
             if (userAddress == null) return BadRequest("ไม่พบที่อยู่ที่เลือก");
 
-            // ⚡️ 1.1 ระบบเช็คสต๊อกและหักลดจำนวนสินค้าก่อนสั่งซื้อ
+            // ========================================================
+            // ⭐️ ลอจิกใหม่: ตัวแปรสำหรับจัดกลุ่มสินค้าและราคา แยกตามร้านค้า
+            // ========================================================
+            var orderItemsByShop = new Dictionary<int, List<OrderItem>>();
+            var totalAmountByShop = new Dictionary<int, decimal>();
+
+            // ⚡️ 1. วนลูปเช็คสต๊อก และจัดกลุ่มสินค้าใส่ร้านของใครของมัน
             foreach (var item in cart.CartItems)
             {
                 var product = await unit.Repository<Product>().GetByIdAsync(item.ProductId);
-                if (product == null) return BadRequest($"ไม่พบสินค้า {item.Product.Name} ในระบบ");
+                if (product == null) return BadRequest($"ไม่พบสินค้ารหัส {item.ProductId} ในระบบ");
 
-                // ตรวจสอบว่าสินค้ามีพอให้สั่งซื้อหรือไม่ (เช็คจากฟิลด์ Quantity)
                 if (product.Quantity < item.Quantity)
                 {
                     return BadRequest($"ขออภัย สินค้า '{product.Name}' มีจำนวนไม่พอ (เหลือเพียง {product.Quantity} ชิ้น)");
                 }
 
-                // หักสต๊อกสินค้า
+                // ถ้าเพิ่งเคยเจอสินค้าร้านนี้เป็นชิ้นแรก ให้สร้างพื้นที่เก็บข้อมูลรอไว้
+                if (!orderItemsByShop.ContainsKey(product.ShopId))
+                {
+                    orderItemsByShop[product.ShopId] = new List<OrderItem>();
+                    totalAmountByShop[product.ShopId] = 0;
+                }
+
+                // เพิ่มสินค้าเข้ากลุ่มของร้านนั้นๆ
+                orderItemsByShop[product.ShopId].Add(new OrderItem
+                {
+                    ProductId = product.Id,
+                    ProductName = product.Name,
+                    ProductImageUrl = string.IsNullOrEmpty(product.ImageUrl) ? "" : product.ImageUrl.Split(',')[0],
+                    Price = product.Price,
+                    Quantity = item.Quantity,
+                    ConditionGrade = product.ConditionGrade,
+                    DefectDescription = product.DefectDescription
+                });
+
+                // ⭐️ แยกคำนวณราคารวมของแต่ละร้าน
+                totalAmountByShop[product.ShopId] += (product.Price * item.Quantity);
+
+                // --- ลอจิกหักสต๊อก กวาดล้างตะกร้า และยกเลิกแลกเปลี่ยน (คงเดิมของคุณศรราม) ---
                 product.Quantity -= item.Quantity;
 
                 if (product.Quantity <= 0)
                 {
+                    product.Quantity = 0;
                     product.Status = ProductStatus.Sold;
-                }
 
+                    var allExchanges = await unit.Repository<ExchangeRequest>().ListAllAsync();
+                    var pendingExchanges = allExchanges.Where(e =>
+                        (e.OwnerProductId == product.Id || e.OfferedProductId == product.Id)
+                        && e.Status == ExchangeStatus.Pending).ToList();
+
+                    foreach (var exchange in pendingExchanges)
+                    {
+                        exchange.Status = ExchangeStatus.Cancelled;
+                        unit.Repository<ExchangeRequest>().Update(exchange);
+                    }
+
+                    var allCarts = await unit.Repository<Cart>().ListAllAsync();
+                    foreach (var c in allCarts)
+                    {
+                        if (c.UserId == userId) continue;
+
+                        var cartItem = c.CartItems?.FirstOrDefault(ci => ci.ProductId == product.Id);
+                        if (cartItem != null)
+                        {
+                            c.CartItems!.Remove(cartItem);
+                            if (c.CartItems.Count == 0) unit.Repository<Cart>().Remove(c);
+                            else unit.Repository<Cart>().Update(c);
+                        }
+                    }
+                }
                 unit.Repository<Product>().Update(product);
             }
 
-            // 1.2 สร้างคำสั่งซื้อใหม่
-            var order = new Order
+            var createdOrders = new List<Order>();
+
+            // ⚡️ 2. วนลูปสร้างคำสั่งซื้อ (Order) ตามจำนวนร้านค้าที่จัดกลุ่มไว้
+            foreach (var shopId in orderItemsByShop.Keys)
             {
-                BuyerId = userId!,
-                ShopId = cart.CartItems.First().Product.ShopId,
-                TotalAmount = cart.CartItems.Sum(i => i.Product.Price * i.Quantity),
-                Status = OrderStatus.PaymentReceived,
-                PaymentIntentId = cart.PaymentIntentId,
-
-                ShippingAddress = new OrderShippingAddress
+                var order = new Order
                 {
-                    ReceiverName = userAddress.ReceiverName,
-                    PhoneNumber = userAddress.PhoneNumber,
-                    AddressLine = userAddress.AddressLine,
-                    SubDistrict = userAddress.SubDistrict,
-                    District = userAddress.District,
-                    Province = userAddress.Province,
-                    PostalCode = userAddress.PostalCode
-                },
-                OrderItems = cart.CartItems.Select(item => new OrderItem
-                {
-                    ProductId = item.ProductId,
-                    ProductName = item.Product.Name,
-                    ProductImageUrl = item.Product.ImageUrl.Split(',')[0],
-                    Price = item.Product.Price,
-                    Quantity = item.Quantity,
+                    BuyerId = userId!,
+                    ShopId = shopId, // ⭐️ กำหนดรหัสร้านค้าให้ถูกต้อง
+                    TotalAmount = totalAmountByShop[shopId], // ⭐️ ยอดรวมเฉพาะร้านนี้
+                    Status = OrderStatus.PaymentReceived,
+                    PaymentIntentId = cart.PaymentIntentId, // ⭐️ ทุกออเดอร์ในรอบนี้ จะใช้ PaymentIntentId เดียวกัน
 
-                    // ⭐️ สิ่งที่ต้องเพิ่ม! (ดึงสภาพและตำหนิจาก Product มายัดใส่ Snapshot ใบเสร็จ)
-                    ConditionGrade = item.Product.ConditionGrade,
-                    DefectDescription = item.Product.DefectDescription
+                    ShippingAddress = new OrderShippingAddress
+                    {
+                        ReceiverName = userAddress.ReceiverName,
+                        PhoneNumber = userAddress.PhoneNumber,
+                        AddressLine = userAddress.AddressLine,
+                        SubDistrict = userAddress.SubDistrict,
+                        District = userAddress.District,
+                        Province = userAddress.Province,
+                        PostalCode = userAddress.PostalCode
+                    },
+                    OrderItems = orderItemsByShop[shopId]
+                };
 
-                }).ToList()
-            };
+                unit.Repository<Order>().Add(order);
+                createdOrders.Add(order); // เก็บใส่ลิสต์ไว้ส่งกลับไปให้ Frontend
+            }
 
-            unit.Repository<Order>().Add(order);
-
-            // 🗑️ 1.3 ลบตะกร้าสินค้าหลังจากสั่งซื้อสำเร็จ
+            // 🗑️ 3. ลบตะกร้าสินค้าของตัวเองหลังจากสั่งซื้อสำเร็จ
             unit.Repository<Cart>().Remove(cart);
 
-            // บันทึกทุกอย่างลง Database พร้อมกัน (หักสต๊อก + สร้างบิล + ลบตะกร้า)
-            if (await unit.Complete()) return Ok(mapper.Map<OrderDto>(order));
+            // บันทึกการเปลี่ยนแปลงทั้งหมด
+            if (await unit.Complete())
+            {
+                return Ok(mapper.Map<IReadOnlyList<OrderDto>>(createdOrders)); // ⭐️ ส่งลิสต์ออเดอร์ที่ถูกแตกแล้วกลับไป
+            }
 
             return BadRequest("เกิดข้อผิดพลาดในการบันทึกคำสั่งซื้อ");
         }
-
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<OrderDto>>> GetOrdersForUser()
         {
@@ -173,8 +224,6 @@ namespace API.Controllers
             return BadRequest("เกิดข้อผิดพลาดในการยืนยันคำสั่งซื้อ");
         }
 
-        // ⭐️ [เพิ่มใหม่] ระบบ Refund / คืนเงินยกเลิกออเดอร์ และคืนสินค้ากลับเข้าสต๊อกคลังสินค้า
-        // ⭐️ ระบบ Refund: คืนเงินผ่าน Stripe + คืนสต๊อกสินค้า + ยกเลิกบิล
         [HttpPut("{id}/refund")]
         public async Task<ActionResult<OrderDto>> RefundOrder(int id)
         {
@@ -183,56 +232,39 @@ namespace API.Controllers
 
             if (order == null) return NotFound("ไม่พบคำสั่งซื้อที่ระบุ");
 
-            // ==========================================
-            // 1. ดักสถานะที่ห้าม Refund
-            // ==========================================
             if (order.Status == OrderStatus.Pending)
                 return BadRequest("คำสั่งซื้อนี้ยังไม่มีการชำระเงินเข้ามา ไม่สามารถทำรายการคืนเงินได้");
 
             if (order.Status == OrderStatus.Cancelled)
                 return BadRequest("คำสั่งซื้อนี้ถูกยกเลิกหรือคืนเงินไปแล้วก่อนหน้านี้");
 
-            // ==========================================
-            // 2. สั่ง Stripe ให้คืนเงินลูกค้า
-            // ==========================================
             try
             {
                 if (!string.IsNullOrEmpty(order.PaymentIntentId))
                 {
-                    // เรียกใช้งาน Service ของคุณศรราม
                     var refundStatus = await paymentService.RefundPayment(order.PaymentIntentId);
-
-                    // (สเตตัสที่ได้กลับมามักจะเป็น "succeeded" หรือ "pending")
                 }
             }
             catch (Exception ex)
             {
-                // ถ้า Stripe คืนเงินไม่ผ่าน (เช่น เงินในบัญชีร้านไม่พอ หรือ Payment ID ผิด) ให้หยุดทำงานเลย
                 return BadRequest($"เกิดข้อผิดพลาดจากระบบ Stripe: {ex.Message}");
             }
 
-            // ==========================================
-            // 3. คืนสินค้ากลับเข้าสต๊อกคลังสินค้า
-            // ==========================================
             foreach (var item in order.OrderItems)
             {
                 if (item.ProductId.HasValue)
                 {
-                    // ⭐️ 2. เติม .Value เข้าไปด้านหลัง เพื่อดึงค่า int ออกมาจาก int?
                     var product = await unit.Repository<Product>().GetByIdAsync(item.ProductId.Value);
 
                     if (product != null)
                     {
-                        product.Quantity += item.Quantity; // บวกกลับคืน
+                        product.Quantity += item.Quantity;
                         product.Status = ProductStatus.Active;
                         unit.Repository<Product>().Update(product);
                     }
                 }
             }
 
-            // ==========================================
-            // 4. อัปเดตสถานะบิลเป็น Cancelled
-            // ==========================================
             order.Status = OrderStatus.Refunded;
             unit.Repository<Order>().Update(order);
 
@@ -240,6 +272,7 @@ namespace API.Controllers
 
             return BadRequest("เกิดข้อผิดพลาดในขั้นตอนกระบวนการคืนเงินและสต๊อกสินค้า");
         }
+
         [HttpGet("{id}/shipping-label")]
         public async Task<IActionResult> GetShippingLabel(int id)
         {

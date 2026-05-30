@@ -14,27 +14,6 @@ import { AlertService } from '../../core/services/alert.service';
 export class CartComponent {
   cartService = inject(CartService);
   private alertService = inject(AlertService); 
-
-  // ⭐️ 1. เพิ่มจำนวน (+1) - เช็คสต๊อกก่อนทุกครั้ง
-  increaseQuantity(item: any) {
-    const maxStock = item.quantityInStock; 
-
-    if (maxStock !== undefined && item.quantity >= maxStock) {
-      this.alertService.error(`ขออภัย สินค้านี้มีจำนวนจำกัด (เหลือ ${maxStock} ชิ้น)`, 'เพิ่มสินค้าไม่ได้');
-      return; 
-    }
-
-    this.cartService.addItemToCart(item.productId, 1);
-  }
-
-  // ⭐️ 2. ลดจำนวน (-1) - ป้องกันติดลบแบบเด็ดขาด
-  decreaseQuantity(item: any) {
-    if (item.quantity > 1) {
-      this.cartService.addItemToCart(item.productId, -1);
-    } else {
-      this.removeItem(item.productId, item.productName);
-    }
-  }
   
   getImageUrl(imageUrl: string | null | undefined): string {
     return ImageHelper.getPrimaryImageUrl(imageUrl);
@@ -53,10 +32,19 @@ export class CartComponent {
     }
   }
 
+  // ⭐️ 1. ฟังก์ชันบังคับเสกให้จำนวนเป็น 1 ชิ้นเสมอ (แก้บั๊กภาพเบิ้ล)
+  getFixedQuantity(item: any): number {
+    return 1; 
+  }
+
+  // ⭐️ 2. บังคับคำนวณราคารวมโดยคิดแค่ชิ้นเดียวเสมอ
   getTotalPrice(): number {
     const cart = this.cartService.cart();
     if (!cart || !cart.cartItems) return 0;
     
-    return cart.cartItems.reduce((total, item) => total + (item.price * item.quantity), 0);
+    return cart.cartItems.reduce((total, item) => {
+      // เอา ราคา * 1 (ไม่สน item.quantity ที่เบิ้ลมา)
+      return total + (item.price * 1); 
+    }, 0);
   }
 }

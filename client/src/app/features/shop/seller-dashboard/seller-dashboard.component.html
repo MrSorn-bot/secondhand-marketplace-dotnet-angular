@@ -1,4 +1,299 @@
-<div class="p-8">
-  <h1 class="text-3xl font-bold text-blue-600">ยินดีต้อนรับสู่หลังบ้านผู้ขาย! 🎉</h1>
-  <p class="mt-4 text-gray-600">หน้านี้แสดงผลเฉพาะคนที่มี Role Seller เท่านั้น (ถ้าเห็นหน้านี้แปลว่าสำเร็จ 100%)</p>
+<div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 print:p-0 print:max-w-none print:bg-white">
+
+  <div class="print:hidden space-y-8 animate-fade-in">
+    
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg shadow-blue-200">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <div>
+          <h2 class="text-2xl font-black text-gray-900 tracking-tight">แดชบอร์ดร้านค้า</h2>
+          <p class="text-gray-500 text-sm font-medium">ภาพรวมยอดขายร้าน <span class="text-blue-600">{{ shopName }}</span></p>
+        </div>
+      </div>
+      
+      <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+        
+        <select [(ngModel)]="selectedTimeRange" (change)="applyTimeFilter()" 
+                class="px-4 py-2.5 bg-gray-50 border border-gray-200 text-gray-700 font-bold rounded-xl outline-none focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer">
+          <option value="today">📅 วันนี้</option>
+          <option value="week">📅 สัปดาห์นี้</option>
+          <option value="month">📅 เดือนนี้</option>
+          <option value="year">📅 ปีนี้</option>
+          <option value="custom">⚙️ กำหนดเอง</option> <option value="all">🕒 ทั้งหมดตั้งแต่เปิดร้าน</option>
+        </select>
+
+        @if (selectedTimeRange === 'custom') {
+          <div class="flex items-center gap-2 bg-blue-50/50 p-1.5 rounded-xl border border-blue-100 animate-fade-in">
+            <input type="date" [(ngModel)]="customStartDate" (change)="applyTimeFilter()" 
+                   class="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 text-sm rounded-lg outline-none focus:border-blue-500 transition-all cursor-pointer">
+            <span class="text-gray-400 font-bold">-</span>
+            <input type="date" [(ngModel)]="customEndDate" (change)="applyTimeFilter()" 
+                   class="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 text-sm rounded-lg outline-none focus:border-blue-500 transition-all cursor-pointer">
+          </div>
+        }
+
+        <button (click)="loadDashboardData()" class="px-4 py-2.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 font-bold rounded-xl transition-colors flex items-center gap-2">
+          <i class="bi bi-arrow-clockwise"></i> อัปเดต
+        </button>
+        
+        <button (click)="printReport()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md shadow-blue-200 transition-all flex items-center gap-2">
+          <i class="bi bi-printer"></i> พิมพ์รายงาน PDF
+        </button>
+      </div>
+    </div>
+
+    @if (isLoading) {
+      <div class="flex flex-col justify-center items-center py-32 gap-4">
+        <div class="animate-spin rounded-full h-12 w-12 border-4 border-gray-100 border-t-blue-600"></div>
+        <p class="text-gray-500 font-medium animate-pulse">กำลังประมวลผลข้อมูลยอดขาย...</p>
+      </div>
+    } @else {
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-gradient-to-br from-blue-900 to-blue-700 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden group">
+          <div class="absolute -right-6 -top-6 w-32 h-32 bg-white opacity-10 rounded-full group-hover:scale-110 transition-transform"></div>
+          <p class="text-blue-200 font-medium mb-1 text-sm">รายได้สุทธิ ({{ getTimeRangeText() }})</p>
+          <h3 class="text-4xl font-black mb-4 truncate">฿{{ totalRevenue | number:'1.2-2' }}</h3>
+          <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm"><i class="bi bi-wallet2 text-xl"></i></div>
+        </div>
+
+        <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow">
+          <p class="text-gray-500 font-medium mb-1 text-sm">ออเดอร์ ({{ getTimeRangeText() }})</p>
+          <h3 class="text-3xl font-black text-gray-900 mb-4">{{ totalOrdersCount }} <span class="text-sm text-gray-400 font-bold">รายการ</span></h3>
+          <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center"><i class="bi bi-box-seam text-emerald-500 text-xl"></i></div>
+        </div>
+
+        <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow">
+          <p class="text-gray-500 font-medium mb-1 text-sm">ต้องจัดเตรียมพัสดุ</p>
+          <h3 class="text-3xl font-black text-amber-500 mb-4">{{ pendingShipmentsCount }} <span class="text-sm text-gray-400 font-bold">รายการ</span></h3>
+          <div class="w-10 h-10 bg-amber-50 rounded-xl flex items-center justify-center"><i class="bi bi-clock-history text-amber-500 text-xl"></i></div>
+        </div>
+
+        <div class="bg-white border border-gray-100 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow">
+          <p class="text-gray-500 font-medium mb-1 text-sm">จัดส่งสำเร็จแล้ว</p>
+          <h3 class="text-3xl font-black text-indigo-600 mb-4">{{ completedOrdersCount }} <span class="text-sm text-gray-400 font-bold">รายการ</span></h3>
+          <div class="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center"><i class="bi bi-check2-circle text-indigo-500 text-xl"></i></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-gray-100 rounded-3xl p-8 shadow-sm">
+          <h3 class="text-lg font-black text-gray-800 mb-6 flex items-center gap-2">
+            <i class="bi bi-pie-chart-fill text-blue-500"></i> วิเคราะห์สถานะคำสั่งซื้อ
+          </h3>
+          <div class="space-y-6">
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-2">
+                <span class="text-emerald-600">สำเร็จแล้ว ({{ completedOrdersCount }})</span>
+                <span class="text-gray-900">{{ completedPercent }}%</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-3"><div class="bg-emerald-500 h-3 rounded-full" [style.width.%]="completedPercent"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-2">
+                <span class="text-amber-500">กำลังดำเนินการ ({{ pendingShipmentsCount }})</span>
+                <span class="text-gray-900">{{ pendingPercent }}%</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-3"><div class="bg-amber-400 h-3 rounded-full" [style.width.%]="pendingPercent"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-bold mb-2">
+                <span class="text-rose-500">ยกเลิก/คืนเงิน ({{ cancelledOrdersCount }})</span>
+                <span class="text-gray-900">{{ cancelledPercent }}%</span>
+              </div>
+              <div class="w-full bg-gray-100 rounded-full h-3"><div class="bg-rose-500 h-3 rounded-full" [style.width.%]="cancelledPercent"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-gray-100 rounded-3xl p-8 shadow-sm">
+          <h3 class="text-lg font-black text-gray-800 mb-6 flex items-center gap-2">
+            <i class="bi bi-trophy-fill text-amber-400"></i> สุดยอดลูกค้า (Top Spenders)
+          </h3>
+          <div class="space-y-3">
+            @for (customer of topCustomers; track customer.name; let i = $index) {
+              <div class="flex items-center justify-between p-3 rounded-2xl bg-gray-50 hover:bg-blue-50 transition-colors border border-transparent hover:border-blue-100">
+                <div class="flex items-center gap-4">
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-lg shadow-sm"
+                       [ngClass]="i === 0 ? 'bg-amber-200 text-amber-700' : 
+                                  i === 1 ? 'bg-gray-200 text-gray-600' : 
+                                  i === 2 ? 'bg-orange-200 text-orange-700' : 'bg-white text-blue-600'">
+                    {{ i + 1 }}
+                  </div>
+                  <div>
+                    <p class="font-bold text-gray-900">{{ customer.name }}</p>
+                    <p class="text-xs text-gray-500 font-medium">ซื้อไป {{ customer.orderCount }} ครั้ง</p>
+                  </div>
+                </div>
+                <p class="font-black text-blue-600 text-lg">฿{{ customer.totalSpent | number:'1.2-2' }}</p>
+              </div>
+            } @empty {
+              <div class="text-center py-6 text-gray-400 font-medium">ยังไม่มีข้อมูลลูกค้า</div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+          <h3 class="text-lg font-black text-gray-800"><i class="bi bi-card-list text-blue-500 mr-2"></i>ออเดอร์ล่าสุด</h3>
+          <a routerLink="/seller/orders" class="text-sm font-bold text-blue-600 hover:text-blue-800 transition-colors">ดูทั้งหมด &rarr;</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr class="text-xs font-bold text-gray-400 uppercase tracking-wider bg-white border-b border-gray-100">
+                <th class="px-6 py-4">ออเดอร์ / ลูกค้า</th>
+                <th class="px-6 py-4">วันที่สั่งซื้อ</th>
+                <th class="px-6 py-4 text-center">สถานะ</th>
+                <th class="px-6 py-4 text-right">ยอดสุทธิ</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+              @for (order of recentOrders; track order.id) {
+                <tr class="hover:bg-gray-50/80 transition-colors">
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-black">#{{ order.id }}</div>
+                      <div>
+                        <p class="font-bold text-gray-900">{{ order.shippingAddress?.receiverName }}</p>
+                        <p class="text-xs font-medium text-gray-500">{{ order.orderItems?.length || 0 }} รายการ</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="text-gray-800 font-bold block">{{ order.createdAt | date:'dd MMM yyyy' }}</span>
+                    <span class="text-gray-400 font-medium text-xs">{{ order.createdAt | date:'HH:mm' }} น.</span>
+                  </td>
+                  <td class="px-6 py-4 text-center">
+                    @if (order.status === 'PaymentReceived' || order.status === 'Processing') {
+                      <span class="px-3 py-1 bg-amber-50 text-amber-600 rounded-lg text-xs font-bold border border-amber-100">รอจัดส่ง</span>
+                    } @else if (order.status === 'Shipped') {
+                      <span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-xs font-bold border border-blue-100">กำลังจัดส่ง</span>
+                    } @else if (order.status === 'Completed') {
+                      <span class="px-3 py-1 bg-green-50 text-green-600 rounded-lg text-xs font-bold border border-green-100">สำเร็จ</span>
+                    } @else {
+                      <span class="px-3 py-1 bg-gray-100 text-gray-500 rounded-lg text-xs font-bold">{{ order.status }}</span>
+                    }
+                  </td>
+                  <td class="px-6 py-4 text-right font-black text-gray-900 text-lg">฿{{ order.totalAmount | number:'1.2-2' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="text-center py-8 text-gray-400">ไม่มีข้อมูลการสั่งซื้อในช่วงเวลานี้</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    }
+  </div>
+
+
+  <div class="hidden print:block bg-white text-black font-sans w-full mx-auto" style="max-width: 210mm;">
+    
+    <div class="border-b-2 border-black pb-4 mb-6 flex justify-between items-end">
+      <div>
+        <h1 class="text-2xl font-black uppercase tracking-wider text-black mb-1">รายงานสรุปยอดขาย (Sales Report)</h1>
+        <h2 class="text-lg font-bold text-gray-800">ร้านค้า: {{ shopName }}</h2>
+      </div>
+      <div class="text-right text-xs text-black font-medium leading-relaxed">
+        <p>ช่วงเวลา: <b>{{ getTimeRangeText() }}</b></p>
+        <p>วันที่พิมพ์: {{ currentDate | date:'dd/MM/yyyy HH:mm' }} น.</p>
+        <p>พิมพ์โดย: ระบบจัดการร้านค้า</p>
+      </div>
+    </div>
+
+    <div class="mb-8">
+      <h3 class="text-base font-bold bg-gray-100 px-3 py-2 mb-3 border-l-4 border-black uppercase tracking-wide">1. ข้อมูลสรุปภาพรวม</h3>
+      <table class="w-full text-center border-collapse border border-gray-300">
+        <tr class="bg-gray-50 text-sm font-bold">
+          <td class="border border-gray-300 py-3 w-1/4">รายได้สุทธิ (บาท)</td>
+          <td class="border border-gray-300 py-3 w-1/4">คำสั่งซื้อทั้งหมด</td>
+          <td class="border border-gray-300 py-3 w-1/4">รอจัดส่ง</td>
+          <td class="border border-gray-300 py-3 w-1/4">ยกเลิก/คืนเงิน</td>
+        </tr>
+        <tr>
+          <td class="border border-gray-300 py-4 text-xl font-black">฿{{ totalRevenue | number:'1.2-2' }}</td>
+          <td class="border border-gray-300 py-4 text-xl font-bold">{{ totalOrdersCount }}</td>
+          <td class="border border-gray-300 py-4 text-xl font-bold">{{ pendingShipmentsCount }}</td>
+          <td class="border border-gray-300 py-4 text-xl font-bold">{{ cancelledOrdersCount }}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="mb-8">
+      <h3 class="text-base font-bold bg-gray-100 px-3 py-2 mb-3 border-l-4 border-black uppercase tracking-wide">2. ลูกค้ายอดเยี่ยมประจำร้าน (Top 5)</h3>
+      <table class="w-full text-left border-collapse border border-gray-300 text-sm">
+        <thead class="bg-gray-50 font-bold">
+          <tr>
+            <th class="border border-gray-300 px-3 py-2 text-center w-16">อันดับ</th>
+            <th class="border border-gray-300 px-3 py-2">ชื่อลูกค้า</th>
+            <th class="border border-gray-300 px-3 py-2 text-center w-32">จำนวนครั้งที่ซื้อ</th>
+            <th class="border border-gray-300 px-3 py-2 text-right w-40">ยอดซื้อสะสม (บาท)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (customer of topCustomers; track customer.name; let i = $index) {
+            <tr>
+              <td class="border border-gray-300 px-3 py-2 text-center font-bold">{{ i + 1 }}</td>
+              <td class="border border-gray-300 px-3 py-2">{{ customer.name }}</td>
+              <td class="border border-gray-300 px-3 py-2 text-center">{{ customer.orderCount }}</td>
+              <td class="border border-gray-300 px-3 py-2 text-right font-bold">฿{{ customer.totalSpent | number:'1.2-2' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="border border-gray-300 px-3 py-4 text-center">ไม่มีข้อมูลลูกค้า</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mb-10">
+      <h3 class="text-base font-bold bg-gray-100 px-3 py-2 mb-3 border-l-4 border-black uppercase tracking-wide">3. รายการคำสั่งซื้อ</h3>
+      <table class="w-full text-left border-collapse border border-gray-300 text-xs">
+        <thead class="bg-gray-50 font-bold">
+          <tr>
+            <th class="border border-gray-300 px-3 py-2 w-20">ออเดอร์</th>
+            <th class="border border-gray-300 px-3 py-2">วันที่สั่งซื้อ</th>
+            <th class="border border-gray-300 px-3 py-2">ลูกค้า</th>
+            <th class="border border-gray-300 px-3 py-2 text-center w-28">สถานะ</th>
+            <th class="border border-gray-300 px-3 py-2 text-right w-28">ยอดสุทธิ</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of recentOrders; track order.id) {
+            <tr>
+              <td class="border border-gray-300 px-3 py-2 font-bold">#{{ order.id }}</td>
+              <td class="border border-gray-300 px-3 py-2">{{ order.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="border border-gray-300 px-3 py-2">{{ order.shippingAddress?.receiverName }}</td>
+              <td class="border border-gray-300 px-3 py-2 text-center font-bold">
+                @if (order.status === 'Completed') { สำเร็จ }
+                @else if (order.status === 'Cancelled' || order.status === 'Refunded') { ยกเลิก }
+                @else { กำลังดำเนินการ }
+              </td>
+              <td class="border border-gray-300 px-3 py-2 text-right font-bold">฿{{ order.totalAmount | number:'1.2-2' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="border border-gray-300 px-3 py-4 text-center">ไม่มีข้อมูลคำสั่งซื้อ</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-12 pt-8 flex justify-around text-center text-sm font-bold">
+      <div>
+        <p class="mb-6">...........................................................</p>
+        <p>ผู้จัดทำรายงาน</p>
+        <p class="font-normal mt-1">( ................................................. )</p>
+      </div>
+      <div>
+        <p class="mb-6">...........................................................</p>
+        <p>ผู้อนุมัติ</p>
+        <p class="font-normal mt-1">( {{ shopName }} )</p>
+      </div>
+    </div>
+
+  </div>
 </div>

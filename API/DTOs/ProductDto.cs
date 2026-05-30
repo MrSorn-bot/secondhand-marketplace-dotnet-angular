@@ -27,5 +27,13 @@
         // ดึงมาแค่ชื่อ ไม่เอามาทั้ง Object Entity
         public string ShopName { get; set; }
         public string CategoryName { get; set; }
+
+        // ⭐️ ข้อมูลร้านค้าและที่อยู่
+        public string? ShopProvince { get; set; } // ดึงจังหวัดของร้านมาโชว์
+
+        // ⭐️ ข้อมูลรีวิว
+        public double AverageRating { get; set; } // ดาวเฉลี่ย
+        public int TotalReviews { get; set; } // จำนวนรีวิวทั้งหมด
+        public List<ReviewDto>? Reviews { get; set; }
     }
 }

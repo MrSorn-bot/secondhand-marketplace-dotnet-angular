@@ -11,6 +11,8 @@ namespace Core.Entities.Communication
        
 
         public int ChatId { get; set; }
+        public Chat Chat { get; set; }
+        public AppUser Sender { get; set; }
 
         public string SenderId { get; set; }
 
@@ -24,8 +26,8 @@ namespace Core.Entities.Communication
 
         public bool IsRead { get; set; } = false;
 
-        public Chat Chat { get; set; }
+        public bool IsDeleted { get; set; } = false; // สำหรับลบข้อความ (Soft Delete)
+        public bool IsEdited { get; set; } = false;  // สำหรับบอกว่าข้อความนี้ถูกแก้ไขแล้ว
 
-        public AppUser Sender { get; set; }
     }
 }

@@ -5,6 +5,8 @@ using API.Helpers;
 using API.RequestHelpers;
 using AutoMapper;
 using Core.Entities;
+using Core.Entities.Communication;
+using Core.Entities.Enum;
 using Core.Interface;
 using Core.Interface.Specifications.ProductSpec;
 using Core.Interfaces;
@@ -216,20 +218,48 @@ public class ProductsController(IUnitOfWork unit, IMapper mapper, IFileUpload fi
         if (shop == null || product.ShopId != shop.Id)
             return Unauthorized(new ApiErrorResponse(401, "คุณไม่มีสิทธิ์ลบสินค้านี้", null));
 
-        unit.Repository<Product>().Remove(product);
+        // ==========================================
+        // ⭐️ 1. เปลี่ยนเป็นการซ่อน (Soft Delete)
+        // ==========================================
+        product.Quantity = 0;
+        product.Status = ProductStatus.Inactive; // เปลี่ยนสถานะเป็น Inactive (ซ่อน)
+
+        // ==========================================
+        // ⭐️ 2. กวาดล้างสินค้าออกจากตะกร้าของทุกคน
+        // ==========================================
+        var allCarts = await unit.Repository<Cart>().ListAllAsync();
+        foreach (var cart in allCarts)
+        {
+            var cartItem = cart.CartItems?.FirstOrDefault(ci => ci.ProductId == id);
+            if (cartItem != null)
+            {
+                cart.CartItems!.Remove(cartItem);
+                if (cart.CartItems.Count == 0) unit.Repository<Cart>().Remove(cart);
+                else unit.Repository<Cart>().Update(cart);
+            }
+        }
+
+        // ==========================================
+        // ⭐️ 3. ยกเลิกข้อเสนอแลกของที่ค้างอยู่ (Pending)
+        // ==========================================
+        var pendingExchanges = await unit.Repository<ExchangeRequest>().ListAllAsync();
+        var exchangesToCancel = pendingExchanges.Where(e =>
+            (e.OwnerProductId == id || e.OfferedProductId == id) &&
+            e.Status == ExchangeStatus.Pending).ToList();
+
+        foreach (var exchange in exchangesToCancel)
+        {
+            exchange.Status = ExchangeStatus.Cancelled;
+            unit.Repository<ExchangeRequest>().Update(exchange);
+        }
+
+        // อัปเดตข้อมูลสินค้าแทนการลบ (Remove)
+        unit.Repository<Product>().Update(product);
 
         if (await unit.Complete())
         {
-            // ⭐️ จุดที่ 4: สั่งหั่น (Split) ข้อความด้วยคอมม่า แล้ววนลูปลบไฟล์รูปทั้งหมด
-            if (!string.IsNullOrEmpty(product.ImageUrl))
-            {
-                var urls = product.ImageUrl.Split(',');
-                foreach (var url in urls)
-                {
-                    fileUpload.DeleteFile(url);
-                }
-            }
-
+            // 💡 ลบโค้ดหั่น String และลบรูป (DeleteFile) ออก 
+            // เพื่อรักษาไฟล์รูปไว้ให้ประวัติออเดอร์เก่าๆ ดึงไปโชว์ได้
             return Ok(new { message = "ลบสินค้าสำเร็จ" });
         }
 

@@ -10,6 +10,8 @@ using Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
+using API.SignalR;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,7 +32,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddIdentityApiEndpoints<AppUser>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<StoreContext>();
-
+builder.Services.AddSignalR();
 
 builder.Services.AddAutoMapper(config =>
 {
@@ -62,7 +64,6 @@ app.UseCors(x => x
     .WithOrigins("http://localhost:4200", "https://localhost:4200"));
 
 app.UseAuthentication();
-
 app.UseAuthorization();
 
 app.UseDefaultFiles();
@@ -75,6 +76,9 @@ app.UseStaticFiles(new StaticFileOptions
 });
 app.MapControllers();
 app.MapGroup("api").MapIdentityApi<AppUser>();
+app.MapHub<NotificationHub>("/hub/notifications");
+app.MapHub<ChatHub>("/hub/chat");
+app.MapFallbackToController("Index", "Fallback");
 
 
 try

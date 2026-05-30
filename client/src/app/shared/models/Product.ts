@@ -1,3 +1,5 @@
+import { Review } from "./Review";
+
 export interface Product {
   id: number;
   name: string;
@@ -21,6 +23,11 @@ export interface Product {
   imageUrl?: string;
   shopName: string;
   categoryName: string;
+  sellerId: string;
+  shopProvince?: string;
+  averageRating: number;
+  totalReviews: number;
+  reviews?: Review[];
 }
 
 export enum ProductStatus {

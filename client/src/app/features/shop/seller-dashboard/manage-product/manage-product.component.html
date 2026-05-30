@@ -42,7 +42,7 @@
                                 {{ product.quantity }} ชิ้น
                             </span>
                         </td>
-                        <td class="px-6 py-4 text-center">{{ product.conditionGrade }}</td>
+                        <td class="px-6 py-4 text-center">{{ product.conditionGrade }}%</td>
                         
                         <td class="px-6 py-4 text-center">
                             <span class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap"
@@ -151,18 +151,67 @@
             <div class="bg-blue-50/50 p-5 rounded-lg border border-blue-100 space-y-4">
                 <h3 class="font-bold text-blue-800 border-b border-blue-200 pb-2">🔍 ข้อมูลสภาพสินค้า (สำหรับมือสอง)</h3>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label class="block text-sm font-semibold text-gray-700 mb-2">สภาพ/เกรด *</label>
-                        <input type="text" placeholder="เช่น สภาพ 95%, มีรอยขีดข่วนเล็กน้อย"
-                            class="w-full px-4 p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-sm font-semibold text-gray-700">สภาพ/เกรด *</label>
+                            <span class="text-xl font-black text-blue-600">{{ productForm.conditionGrade || 100 }}%</span>
+                        </div>
+                        <input type="range" min="0" max="100" step="1"
+                            class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer accent-blue-600 mb-1"
                             name="conditionGrade" [(ngModel)]="productForm.conditionGrade" required>
+                        <div class="flex justify-between text-xs text-gray-400 font-medium">
+                            <span>0% (ต้องซ่อม)</span>
+                            <span>100% (เหมือนใหม่)</span>
+                        </div>
                     </div>
-                    <div>
+
+                   <div>
                         <label class="block text-sm font-semibold text-gray-700 mb-2">ระยะเวลาที่ใช้งานมาแล้ว</label>
-                        <input type="text" placeholder="เช่น 6 เดือน, ซื้อมาเก็บไม่เคยใช้"
-                            class="w-full px-4 p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-                            name="usageDuration" [(ngModel)]="productForm.usageDuration">
+                        <div class="flex gap-2">
+                            
+                            <div class="flex-1 relative">
+                                <input type="number" min="0" max="100" placeholder="0"
+                                    #yearsCtrl="ngModel"
+                                    class="w-full px-3 py-2.5 border rounded-lg focus:ring-2 outline-none pr-8 text-center transition-colors"
+                                    [ngClass]="yearsCtrl.invalid && (yearsCtrl.dirty || yearsCtrl.touched) ? 'border-red-500 bg-red-50 text-red-600 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'"
+                                    name="usageYears" [(ngModel)]="usageYears" (ngModelChange)="updateUsageDuration()">
+                                <span class="absolute right-3 top-3 text-sm font-medium pointer-events-none"
+                                    [ngClass]="yearsCtrl.invalid && (yearsCtrl.dirty || yearsCtrl.touched) ? 'text-red-500' : 'text-gray-400'">ปี</span>
+                            </div>
+                            
+                            <div class="flex-1 relative">
+                                <input type="number" min="0" max="11" placeholder="0"
+                                    #monthsCtrl="ngModel"
+                                    class="w-full px-3 py-2.5 border rounded-lg focus:ring-2 outline-none pr-12 text-center transition-colors"
+                                    [ngClass]="monthsCtrl.invalid && (monthsCtrl.dirty || monthsCtrl.touched) ? 'border-red-500 bg-red-50 text-red-600 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'"
+                                    name="usageMonths" [(ngModel)]="usageMonths" (ngModelChange)="updateUsageDuration()">
+                                <span class="absolute right-3 top-3 text-sm font-medium pointer-events-none"
+                                    [ngClass]="monthsCtrl.invalid && (monthsCtrl.dirty || monthsCtrl.touched) ? 'text-red-500' : 'text-gray-400'">เดือน</span>
+                            </div>
+                            
+                            <div class="flex-1 relative">
+                                <input type="number" min="0" max="31" placeholder="0"
+                                    #daysCtrl="ngModel"
+                                    class="w-full px-3 py-2.5 border rounded-lg focus:ring-2 outline-none pr-10 text-center transition-colors"
+                                    [ngClass]="daysCtrl.invalid && (daysCtrl.dirty || daysCtrl.touched) ? 'border-red-500 bg-red-50 text-red-600 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'"
+                                    name="usageDays" [(ngModel)]="usageDays" (ngModelChange)="updateUsageDuration()">
+                                <span class="absolute right-3 top-3 text-sm font-medium pointer-events-none"
+                                    [ngClass]="daysCtrl.invalid && (daysCtrl.dirty || daysCtrl.touched) ? 'text-red-500' : 'text-gray-400'">วัน</span>
+                            </div>
+                        </div>
+
+                        @if ((yearsCtrl.invalid && (yearsCtrl.dirty || yearsCtrl.touched)) || 
+                             (monthsCtrl.invalid && (monthsCtrl.dirty || monthsCtrl.touched)) || 
+                             (daysCtrl.invalid && (daysCtrl.dirty || daysCtrl.touched))) {
+                            <p class="text-xs text-red-500 mt-1.5 font-semibold text-center animate-pulse">
+                                ❌ กรุณาระบุตัวเลขให้ถูกต้อง (ปี: 0-100, เดือน: 0-11, วัน: 0-31)
+                            </p>
+                        } @else {
+                            <p class="text-xs text-gray-500 mt-1.5 text-center">ระบุได้สูงสุด 100 ปี</p>
+                        }
+                        
+                        <input type="hidden" name="usageDuration" [(ngModel)]="productForm.usageDuration">
                     </div>
                 </div>
 
@@ -206,7 +255,7 @@
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">จำนวนสินค้าในสต็อก *</label>
-                    <input type="number"
+                    <input readonly type="number"
                         class="w-full px-4 p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
                         name="quantity" [(ngModel)]="productForm.quantity" required>
                     <p class="text-xs text-gray-500 mt-1">สินค้ามือสองทั่วไปมักจะมี 1 ชิ้น</p>

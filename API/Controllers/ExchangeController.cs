@@ -2,6 +2,7 @@
 using AutoMapper;
 using Core.Entities;
 using Core.Entities.Communication;
+using Core.Entities.Enum;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
@@ -23,19 +24,27 @@ namespace API.Controllers
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            // เช็คว่าสินค้าที่อยากได้ เปิดรับแลกหรือไม่?
             var targetProduct = await unit.Repository<Product>().GetByIdAsync(dto.OwnerProductId);
             if (targetProduct == null || !targetProduct.ExchangeAvailable)
                 return BadRequest("สินค้านี้ไม่ได้เปิดรับข้อเสนอแลกเปลี่ยนครับ");
+
             var targetShop = await unit.Repository<Shop>().GetByIdAsync(targetProduct.ShopId);
             if (targetShop != null && targetShop.UserId == userId)
             {
                 return BadRequest("คุณไม่สามารถยื่นข้อเสนอแลกเปลี่ยน หรือซื้อสินค้าของตัวเองได้ครับ");
             }
-            // เช็คว่าสินค้าที่เอาไปเสนอ เป็นของคนยื่นขอจริงๆ ใช่ไหม?
+
             var myProduct = await unit.Repository<Product>().GetByIdAsync(dto.OfferedProductId);
             if (myProduct == null)
                 return BadRequest("ไม่พบสินค้าของคุณที่ต้องการนำมาเสนอแลก");
+
+            var duplicateSpec = new PendingExchangeRequestSpec(userId!, dto.OwnerProductId);
+            var existingRequests = await unit.Repository<ExchangeRequest>().ListAsync(duplicateSpec);
+
+            if (existingRequests.Any())
+            {
+                return BadRequest("คุณได้ยื่นข้อเสนอสำหรับสินค้านี้ไปแล้ว และกำลังรอเจ้าของร้านพิจารณาครับ");
+            }
 
             var request = new ExchangeRequest
             {
@@ -43,7 +52,7 @@ namespace API.Controllers
                 OwnerProductId = dto.OwnerProductId,
                 OfferedProductId = dto.OfferedProductId,
                 Message = dto.Message,
-                Status = "Pending" // รอร้านค้าตอบรับ
+                Status = ExchangeStatus.Pending
             };
 
             unit.Repository<ExchangeRequest>().Add(request);
@@ -63,12 +72,9 @@ namespace API.Controllers
         public async Task<ActionResult<IReadOnlyList<ExchangeRequestDto>>> GetReceivedRequests()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
             var spec = new ExchangeRequestSpecification(userId!, isReceived: true);
             var requests = await unit.Repository<ExchangeRequest>().ListAsync(spec);
-
             var data = mapper.Map<IReadOnlyList<ExchangeRequest>, IReadOnlyList<ExchangeRequestDto>>(requests);
-
             return Ok(data);
         }
 
@@ -79,12 +85,9 @@ namespace API.Controllers
         public async Task<ActionResult<IReadOnlyList<ExchangeRequestDto>>> GetSentRequests()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
             var spec = new ExchangeRequestSpecification(userId!, isReceived: false);
             var requests = await unit.Repository<ExchangeRequest>().ListAsync(spec);
-
             var data = mapper.Map<IReadOnlyList<ExchangeRequest>, IReadOnlyList<ExchangeRequestDto>>(requests);
-
             return Ok(data);
         }
 
@@ -95,13 +98,9 @@ namespace API.Controllers
         public async Task<ActionResult<IReadOnlyList<ExchangeRequestDto>>> GetAllMyExchangeRequests()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            // ใช้ Specification แบบรวม (หาทั้งในฐานะคนส่ง และฐานะเจ้าของ)
             var spec = new ExchangeRequestSpecification(userId!);
             var requests = await unit.Repository<ExchangeRequest>().ListAsync(spec);
-
             var data = mapper.Map<IReadOnlyList<ExchangeRequest>, IReadOnlyList<ExchangeRequestDto>>(requests);
-
             return Ok(data);
         }
 
@@ -109,14 +108,12 @@ namespace API.Controllers
         // 5. สำหรับแอดมิน: ดูข้อเสนอทั้งหมดในระบบ
         // ==========================================
         [HttpGet("all")]
-        [Authorize(Roles = "Admin")] // 🔒 ดักสิทธิ์ให้เข้าได้เฉพาะแอดมิน
+        [Authorize(Roles = "Admin")]
         public async Task<ActionResult<IReadOnlyList<ExchangeRequestDto>>> GetAllExchangeRequestsInSystem()
         {
-            var spec = new ExchangeRequestSpecification(); // Constructor ว่างเพื่อดึงทุกอย่าง
+            var spec = new ExchangeRequestSpecification();
             var requests = await unit.Repository<ExchangeRequest>().ListAsync(spec);
-
             var data = mapper.Map<IReadOnlyList<ExchangeRequest>, IReadOnlyList<ExchangeRequestDto>>(requests);
-
             return Ok(data);
         }
 
@@ -127,60 +124,104 @@ namespace API.Controllers
         public async Task<ActionResult<ExchangeRequestDto>> GetExchangeRequestById(int id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
             var spec = new ExchangeRequestSpecification(id);
             var request = await unit.Repository<ExchangeRequest>().GetEntityWithSpec(spec);
 
             if (request == null) return NotFound("ไม่พบข้อมูลข้อเสนอนี้");
 
-            // 🔒 ตรวจสอบสิทธิ์: ป้องกันไม่ให้คนนอกเข้ามาดูรายการนี้
             var isRequester = request.RequesterId == userId;
             var isOwner = request.OwnerProduct.Shop.UserId == userId;
 
-            // ถ้าคนเรียก API ไม่ใช่คนขอ และไม่ใช่เจ้าของร้าน -> เตะออก
             if (!isRequester && !isOwner)
             {
                 return Forbid();
             }
 
             var data = mapper.Map<ExchangeRequest, ExchangeRequestDto>(request);
-
             return Ok(data);
         }
 
         // ==========================================
-        // 7. สำหรับผู้ขาย: "กดตอบรับ/ปฏิเสธ" ข้อเสนอ
+        // 7. เปลี่ยนแปลงสถานะข้อเสนอ (รวมลอจิกเคลียร์ตะกร้า)
         // ==========================================
         [HttpPut("{id}/status")]
-        public async Task<ActionResult> UpdateExchangeStatus(int id, [FromBody] string status)
+        public async Task<ActionResult> UpdateExchangeStatus(int id, [FromBody] ExchangeStatus status)
         {
             var request = await unit.Repository<ExchangeRequest>().GetByIdAsync(id);
             if (request == null) return NotFound("ไม่พบข้อเสนอนี้");
 
-            // อัปเดตสถานะ (Accepted หรือ Rejected)
             request.Status = status;
             unit.Repository<ExchangeRequest>().Update(request);
 
-            // ระบบอัตโนมัติ: ถ้า "ตอบรับ (Accepted)" ให้ล็อกสถานะสินค้าทั้ง 2 ชิ้นเป็น "Sold" ทันที
-            if (status == "Accepted")
+            var targetProduct = await unit.Repository<Product>().GetByIdAsync(request.OwnerProductId);
+            var offeredProduct = await unit.Repository<Product>().GetByIdAsync(request.OfferedProductId);
+
+            if (targetProduct != null && offeredProduct != null)
             {
-                var targetProduct = await unit.Repository<Product>().GetByIdAsync(request.OwnerProductId);
-                var offeredProduct = await unit.Repository<Product>().GetByIdAsync(request.OfferedProductId);
-
-                if (targetProduct != null && offeredProduct != null)
+                // 🌟 กรณีที่ 1: ร้านกด "ตอบรับ (Approved)" -> ตัดสต๊อกและเปลี่ยนเป็น Sold
+                if (status == ExchangeStatus.Approved)
                 {
-                    targetProduct.Quantity = 0;
-                    targetProduct.Status = Core.Entities.Enum.ProductStatus.Sold;
+                    targetProduct.Quantity -= 1;
+                    if (targetProduct.Quantity <= 0) targetProduct.Status = Core.Entities.Enum.ProductStatus.Sold;
 
-                    offeredProduct.Quantity = 0;
-                    offeredProduct.Status = Core.Entities.Enum.ProductStatus.Sold;
+                    offeredProduct.Quantity -= 1;
+                    if (offeredProduct.Quantity <= 0) offeredProduct.Status = Core.Entities.Enum.ProductStatus.Sold;
+
+                    unit.Repository<Product>().Update(targetProduct);
+                    unit.Repository<Product>().Update(offeredProduct);
+
+                    // ==========================================
+                    // ⭐️ กวาดล้างตะกร้าและข้อเสนออื่นๆ
+                    // ==========================================
+                    var productsToProcess = new List<Product> { targetProduct, offeredProduct };
+
+                    foreach (var prod in productsToProcess)
+                    {
+                        if (prod.Quantity <= 0)
+                        {
+                            // 1. ยกเลิกข้อเสนอแลกเปลี่ยนอื่นๆ ที่รออยู่
+                            var allExchanges = await unit.Repository<ExchangeRequest>().ListAllAsync();
+                            var pendingExchanges = allExchanges.Where(e =>
+                                (e.OwnerProductId == prod.Id || e.OfferedProductId == prod.Id)
+                                && e.Status == ExchangeStatus.Pending
+                                && e.Id != request.Id).ToList(); // ⭐️ ไม่ยกเลิกอันปัจจุบันที่กำลัง Approved
+
+                            foreach (var ex in pendingExchanges)
+                            {
+                                ex.Status = ExchangeStatus.Cancelled;
+                                unit.Repository<ExchangeRequest>().Update(ex);
+                            }
+
+                            // 2. กวาดออกจากตะกร้าของทุกคน
+                            var allCarts = await unit.Repository<Cart>().ListAllAsync();
+                            foreach (var c in allCarts)
+                            {
+                                var cartItem = c.CartItems?.FirstOrDefault(ci => ci.ProductId == prod.Id);
+                                if (cartItem != null)
+                                {
+                                    c.CartItems!.Remove(cartItem);
+                                    if (c.CartItems.Count == 0) unit.Repository<Cart>().Remove(c);
+                                    else unit.Repository<Cart>().Update(c);
+                                }
+                            }
+                        }
+                    }
+                }
+                // 💔 กรณีที่ 2: นัดเจอแล้ว "ดีลล่ม (Failed)" -> คืนชีพสต๊อกกลับเป็น Active
+                else if (status == ExchangeStatus.Failed)
+                {
+                    targetProduct.Quantity += 1;
+                    targetProduct.Status = Core.Entities.Enum.ProductStatus.Active;
+
+                    offeredProduct.Quantity += 1;
+                    offeredProduct.Status = Core.Entities.Enum.ProductStatus.Active;
 
                     unit.Repository<Product>().Update(targetProduct);
                     unit.Repository<Product>().Update(offeredProduct);
                 }
             }
 
-            if (await unit.Complete()) return Ok(new { message = $"เปลี่ยนสถานะเป็น {status} สำเร็จ!" });
+            if (await unit.Complete()) return Ok(new { message = $"เปลี่ยนสถานะสำเร็จ!" });
 
             return BadRequest("เกิดข้อผิดพลาดในการเปลี่ยนสถานะ");
         }
@@ -196,15 +237,14 @@ namespace API.Controllers
 
             if (request == null) return NotFound("ไม่พบข้อเสนอนี้ในระบบ");
 
-            // ตรวจสอบสิทธิ์: อนุญาตให้ยกเลิกได้เฉพาะคนที่ส่งข้อเสนอเท่านั้น
             if (request.RequesterId != userId)
                 return Forbid();
 
-            // ตรวจสอบเงื่อนไข: ยกเลิกได้เฉพาะตอนที่สถานะยังเป็น Pending (รอพิจารณา)
-            if (request.Status != "Pending")
-                return BadRequest("ไม่สามารถยกเลิกข้อเสนอที่ถูกผู้ขายพิจารณาไปแล้วได้");
+            if (request.Status != ExchangeStatus.Pending)
+                return BadRequest("ไม่สามารถยกเลิกข้อเสนอที่ถูกพิจารณาไปแล้วได้");
 
-            unit.Repository<ExchangeRequest>().Remove(request);
+            request.Status = ExchangeStatus.Cancelled;
+            unit.Repository<ExchangeRequest>().Update(request);
 
             if (await unit.Complete())
             {

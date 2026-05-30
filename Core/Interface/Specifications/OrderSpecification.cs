@@ -13,6 +13,11 @@ namespace Core.Specifications
             AddInclude("OrderItems.Product");
             AddOrderByDescending(o => o.CreatedAt); // ออเดอร์ล่าสุดอยู่บนสุด
         }
+        public OrdersSpecification(string paymentIntentId, bool isPaymentIntent) : base(x => x.PaymentIntentId == paymentIntentId)
+        {
+            AddInclude("OrderItems");
+            AddInclude("DeliveryMethod");
+        }
 
         // ใช้สำหรับดึงรายละเอียดรายออเดอร์ตาม ID
         public OrdersSpecification(int id)

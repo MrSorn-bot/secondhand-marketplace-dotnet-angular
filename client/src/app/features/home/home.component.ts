@@ -52,10 +52,10 @@ export class HomeComponent implements OnInit {
         // ⭐️ โซนที่ 1: ดึงเฉพาะสินค้าที่เจ้าของ "เปิดรับแลก"
         this.exchangeableProducts = this.products
           .filter(p => p.exchangeAvailable === true)
-          .slice(0, 4);
+          .slice(0, 15);
           
         // ⭐️ โซนที่ 2: ดึงสินค้ามาใหม่ล่าสุด (เรียงตามลำดับที่ดึงมา 4 ชิ้นแรก)
-        this.latestProducts = this.products.slice(0, 4);
+        this.latestProducts = this.products.slice(0, 15);
 
         this.applyFilters();
         

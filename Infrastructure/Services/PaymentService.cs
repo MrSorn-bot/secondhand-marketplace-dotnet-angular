@@ -71,8 +71,16 @@ public class PaymentService(IConfiguration config, IUnitOfWork unit) : IPaymentS
                     intent = await service.UpdateAsync(cart.PaymentIntentId, options);
                 }
             }
-            catch (StripeException) 
+            catch (StripeException ex)
             {
+                // ⭐️ ดักจับ: ถ้ายอดเงินต่ำกว่าขั้นต่ำของ Stripe (10 บาท)
+                if (ex.StripeError?.Code == "amount_too_small")
+                {
+                    // โยน Error กลับไปให้ Controller แทนที่จะปล่อยให้ระบบพัง
+                    throw new Exception("ยอดชำระเงินขั้นต่ำของ Stripe ต้องไม่ต่ำกว่า 10 บาทครับ");
+                }
+
+                // ถ้าเป็น Error อื่นๆ (เช่น บิลเก่าหาไม่เจอ) ค่อยสร้างบิลใหม่
                 var options = new PaymentIntentCreateOptions
                 {
                     Amount = totalAmount,
@@ -83,6 +91,7 @@ public class PaymentService(IConfiguration config, IUnitOfWork unit) : IPaymentS
                 cart.PaymentIntentId = intent.Id;
                 cart.ClientSecret = intent.ClientSecret;
             }
+
         }
 
         // 5. บันทึกข้อมูลกลับลงฐานข้อมูล

@@ -61,14 +61,23 @@ public class CartController(IUnitOfWork unit, IMapper mapper) : ControllerBase
             unit.Repository<Cart>().Add(cart);
         }
 
-        // ⭐️ อัปเดตเวลาทุกครั้งที่มีการแก้ไข
         cart.UpdatedAt = DateTime.Now;
 
         var existingItem = cart.CartItems?.FirstOrDefault(ci => ci.ProductId == productId);
 
         if (existingItem != null)
         {
-            existingItem.Quantity += quantity;
+            // ⭐️ หัวใจสำคัญ: เช็คว่า "ของเดิมในตะกร้า + ของใหม่ที่เพิ่งกด" เกินสต๊อกหรือไม่
+            if (existingItem.Quantity + quantity > product.Quantity)
+            {
+                // ถ้าเกิน ให้ปรับเป็นค่าสต๊อกสูงสุดแทน และส่ง Error บอกหน้าเว็บ
+                existingItem.Quantity = product.Quantity;
+                return BadRequest($"เพิ่มลงตะกร้าไม่ได้ครับ! สินค้านี้มีสต๊อกสูงสุดแค่ {product.Quantity} ชิ้น");
+            }
+            else
+            {
+                existingItem.Quantity += quantity;
+            }
         }
         else
         {
@@ -83,6 +92,7 @@ public class CartController(IUnitOfWork unit, IMapper mapper) : ControllerBase
         var updatedCart = await unit.Repository<Cart>().GetEntityWithSpec(spec);
         return Ok(mapper.Map<CartDto>(updatedCart!));
     }
+
     [HttpDelete("remove/{productId}")]
     public async Task<ActionResult<CartDto>> RemoveItemFromCart(int productId)
     {

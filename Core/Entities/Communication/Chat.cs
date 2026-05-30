@@ -12,6 +12,12 @@ namespace Core.Entities.Communication
         public string User1Id { get; set; }
 
         public string User2Id { get; set; }
+        public int? ProductId { get; set; }
+        public Product? Product { get; set; }
+
+        public int? ExchangeRequestId { get; set; }
+        public ExchangeRequest? ExchangeRequest { get; set; }
+
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 

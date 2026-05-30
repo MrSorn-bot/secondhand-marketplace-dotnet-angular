@@ -21,104 +21,114 @@
 
     <div class="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-gray-50/50 border-b border-gray-100">
-              <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider">หมายเลขคำสั่งซื้อ</th>
-              <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider">วันที่สั่งซื้อ</th>
-              <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider">ชื่อลูกค้า</th>
-              <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider">ยอดชำระเงิน</th>
-              <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider text-center">สถานะ</th>
-              <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">การจัดการ</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-50">
-            @for (order of orders; track order.id) {
-              <tr class="hover:bg-indigo-50/30 transition-colors group">
-                <td class="px-6 py-5">
-                  <span class="font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">#{{ order.id }}</span>
-                </td>
-                <td class="px-6 py-5 text-gray-600">
-                  <div class="flex flex-col">
-                    <span class="font-medium text-gray-800">{{ order.createdAt | date:'dd MMM yyyy' }}</span>
-                    <span class="text-xs text-gray-400">{{ order.createdAt | date:'HH:mm' }} น.</span>
-                  </div>
-                </td>
-                <td class="px-6 py-5">
-                  <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-xs font-bold">
-                      {{ order.shippingAddress?.receiverName?.charAt(0) }}
-                    </div>
-                    <span class="font-medium text-gray-700">{{ order.shippingAddress?.receiverName }}</span>
-                  </div>
-                </td>
-                <td class="px-6 py-5">
-                  <span class="text-lg font-black text-gray-900">฿{{ order.totalAmount | number:'1.2-2' }}</span>
-                </td>
-                <td class="px-6 py-5">
-                  <div class="flex justify-center">
-                    @switch (order.status) {
-                      @case ('Pending') {
-                        <span class="px-3 py-1.5 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-xs font-bold flex items-center gap-1.5">
-                          <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> รอชำระเงิน
-                        </span>
-                      }
-                      @case ('PaymentReceived') {
-                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg text-xs font-bold flex items-center gap-1.5">
-                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> จ่ายแล้ว (ใหม่!)
-                        </span>
-                      }
-                      @case ('Processing') {
-                        <span class="px-3 py-1.5 bg-blue-50 text-blue-600 border border-blue-100 rounded-lg text-xs font-bold flex items-center gap-1.5">
-                          <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> กำลังแพ็คของ
-                        </span>
-                      }
-                      @case ('Shipped') {
-                        <span class="px-3 py-1.5 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-lg text-xs font-bold flex items-center gap-1.5">
-                          <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> กำลังจัดส่ง
-                        </span>
-                      }
-                      @case ('Completed') {
-                        <span class="px-3 py-1.5 bg-gray-100 text-gray-600 border border-gray-200 rounded-lg text-xs font-bold flex items-center gap-1.5">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
-                          ปิดงาน
-                        </span>
-                      }
-                      @case ('Refunded') {
-                        <span class="px-3 py-1.5 bg-rose-50 text-rose-600 border border-rose-100 rounded-lg text-xs font-bold flex items-center gap-1.5">
-                          💵 คืนเงินแล้ว
-                        </span>
-                      }
-                      @default {
-                        <span class="px-3 py-1.5 bg-red-50 text-red-600 border border-red-100 rounded-lg text-xs font-bold">
-                          ยกเลิก
-                        </span>
-                      }
-                    }
-                  </div>
-                </td>
-                <td class="px-6 py-5 text-right">
-                  <button (click)="viewDetail(order.id)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-all shadow-sm shadow-indigo-200 flex items-center justify-center gap-2 ml-auto">
-                    จัดการ
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                  </button>
-                </td>
+        
+        @if (isLoading) {
+          <div class="flex flex-col justify-center items-center py-20 gap-4">
+            <div class="animate-spin rounded-full h-12 w-12 border-4 border-gray-100 border-t-indigo-600 shadow-sm"></div>
+            <p class="text-gray-500 font-medium animate-pulse">กำลังโหลดข้อมูลคำสั่งซื้อ...</p>
+          </div>
+        } 
+        
+        @else {
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-gray-50/50 border-b border-gray-100">
+                <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider">หมายเลขคำสั่งซื้อ</th>
+                <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider">วันที่สั่งซื้อ</th>
+                <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider">ชื่อลูกค้า</th>
+                <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider">ยอดชำระเงิน</th>
+                <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider text-center">สถานะ</th>
+                <th class="px-6 py-5 text-xs font-bold text-gray-400 uppercase tracking-wider text-right">การจัดการ</th>
               </tr>
-            } @empty {
-              <tr>
-                <td colspan="6" class="px-6 py-20 text-center">
-                  <div class="flex flex-col items-center">
-                    <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-                      <span class="text-4xl">📦</span>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+              @for (order of orders; track order.id) {
+                <tr class="hover:bg-indigo-50/30 transition-colors group">
+                  <td class="px-6 py-5">
+                    <span class="font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">#{{ order.id }}</span>
+                  </td>
+                  <td class="px-6 py-5 text-gray-600">
+                    <div class="flex flex-col">
+                      <span class="font-medium text-gray-800">{{ order.createdAt | date:'dd MMM yyyy' }}</span>
+                      <span class="text-xs text-gray-400">{{ order.createdAt | date:'HH:mm' }} น.</span>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-800">ยังไม่มีรายการสั่งซื้อ</h3>
-                    <p class="text-gray-400 mt-1">เมื่อมีลูกค้าสั่งซื้อสินค้า รายการจะมาปรากฏที่นี่</p>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
+                  </td>
+                  <td class="px-6 py-5">
+                    <div class="flex items-center gap-2">
+                      <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-xs font-bold uppercase shadow-sm border border-indigo-200">
+                        {{ order.shippingAddress?.receiverName?.charAt(0) || '?' }}
+                      </div>
+                      <span class="font-medium text-gray-700">{{ order.shippingAddress?.receiverName || 'ไม่ระบุชื่อ' }}</span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-5">
+                    <span class="text-lg font-black text-gray-900">฿{{ order.totalAmount | number:'1.2-2' }}</span>
+                  </td>
+                  <td class="px-6 py-5">
+                    <div class="flex justify-center">
+                      @switch (order.status) {
+                        @case ('Pending') {
+                          <span class="px-3 py-1.5 bg-amber-50 text-amber-600 border border-amber-100 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> รอชำระเงิน
+                          </span>
+                        }
+                        @case ('PaymentReceived') {
+                          <span class="px-3 py-1.5 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> รอแพ็คพัสดุ
+                          </span>
+                        }
+                        @case ('Processing') {
+                          <span class="px-3 py-1.5 bg-blue-50 text-blue-600 border border-blue-100 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> กำลังแพ็คของ
+                          </span>
+                        }
+                        @case ('Shipped') {
+                          <span class="px-3 py-1.5 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <span class="text-[10px]">🚚</span> กำลังจัดส่ง
+                          </span>
+                        }
+                        @case ('Completed') {
+                          <span class="px-3 py-1.5 bg-gray-100 text-gray-600 border border-gray-200 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>
+                            ปิดงาน
+                          </span>
+                        }
+                        @case ('Refunded') {
+                          <span class="px-3 py-1.5 bg-rose-50 text-rose-600 border border-rose-100 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                            <span>💵</span> คืนเงินแล้ว
+                          </span>
+                        }
+                        @default {
+                          <span class="px-3 py-1.5 bg-red-50 text-red-600 border border-red-100 rounded-lg text-xs font-bold shadow-sm">
+                            ยกเลิก
+                          </span>
+                        }
+                      }
+                    </div>
+                  </td>
+                  <td class="px-6 py-5 text-right">
+                    <button (click)="viewDetail(order.id)" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition-all shadow-sm shadow-indigo-200 flex items-center justify-center gap-2 ml-auto group-hover:scale-105">
+                      จัดการ
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="px-6 py-20 text-center">
+                    <div class="flex flex-col items-center animate-fade-in-up">
+                      <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-4 shadow-inner">
+                        <span class="text-4xl">📦</span>
+                      </div>
+                      <h3 class="text-xl font-bold text-gray-800">ยังไม่มีรายการสั่งซื้อ</h3>
+                      <p class="text-gray-400 mt-1">เมื่อมีลูกค้าสั่งซื้อสินค้า รายการจะมาปรากฏที่นี่</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
       </div>
     </div>
   } @else {

@@ -1,0 +1,135 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+  
+  <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8 mb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full -translate-y-32 translate-x-32 opacity-50 z-0"></div>
+
+    <div class="flex items-center gap-5 z-10 w-full sm:w-auto">
+      <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 bg-blue-600 text-white rounded-full flex items-center justify-center text-4xl shadow-md border-4 border-blue-50">
+        <i class="bi bi-shop"></i>
+      </div>
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-1">{{ shopInfo?.shopName || 'กำลังโหลดข้อมูลร้าน...' }}</h1>
+        <p class="text-gray-500 flex items-center gap-2 font-medium">
+          <i class="bi bi-geo-alt-fill text-rose-500"></i>
+          {{ shopInfo?.shopAddress?.province || 'ไม่ระบุจังหวัด' }}
+        </p>
+      </div>
+    </div>
+
+    <button (click)="openShopModal()" class="z-10 w-full sm:w-auto px-6 py-3 bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold rounded-xl border border-blue-200 transition-all flex items-center justify-center gap-2">
+      <i class="bi bi-info-circle-fill"></i> ข้อมูลร้านค้าโดยละเอียด
+    </button>
+  </div>
+
+  <div class="mb-12">
+    <div class="flex items-center gap-3 mb-6">
+      <h3 class="text-2xl font-bold text-gray-900">รีวิวจากผู้ซื้อ</h3>
+      <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1">
+        <i class="bi bi-star-fill"></i> {{ shopReviews.length }} รีวิว
+      </span>
+    </div>
+    
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-2 sm:p-6">
+      <app-review-list [reviews]="shopReviews"></app-review-list>
+    </div>
+  </div>
+
+  <div>
+    <h3 class="text-2xl font-bold text-gray-900 mb-6">
+      <i class="bi bi-box-seam me-2 text-blue-600"></i>สินค้าทั้งหมดจากร้านนี้
+    </h3>
+
+    @if (shopProducts.length === 0) {
+      <div class="bg-gray-50 rounded-3xl border border-gray-200 py-16 text-center">
+        <i class="bi bi-inboxes text-5xl text-gray-400 mb-4 block"></i>
+        <h4 class="text-lg font-bold text-gray-600">ยังไม่มีสินค้า</h4>
+        <p class="text-gray-500">ร้านค้านี้ยังไม่ได้ลงขายสินค้าใดๆ ในขณะนี้</p>
+      </div>
+    } @else {
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        @for (product of shopProducts; track product.id) {
+          
+          <app-product-card [product]="product"></app-product-card>
+          
+        }
+      </div>
+    }
+  </div>
+
+  @if (isShopModalOpen) {
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm px-4 animate-fade-in">
+      <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all">
+        
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+          <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+            <i class="bi bi-shop text-blue-600"></i> ข้อมูลร้านค้า
+          </h3>
+          <button (click)="closeShopModal()" class="text-gray-400 hover:text-gray-600 transition-colors p-1 bg-white rounded-full hover:bg-gray-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <div class="flex flex-col items-center text-center pb-4 border-b border-gray-100">
+            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-3xl mb-3">
+              <i class="bi bi-shop"></i>
+            </div>
+            <h4 class="text-xl font-bold text-gray-900">{{ shopInfo?.shopName }}</h4>
+            <span class="text-xs font-semibold px-2 py-1 bg-green-100 text-green-700 rounded-full mt-2">
+              สถานะ: {{ shopInfo?.status === 'Active' ? 'เปิดให้บริการ' : shopInfo?.status }}
+            </span>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div class="flex items-start gap-3">
+              <i class="bi bi-info-square-fill text-gray-400 text-lg mt-0.5"></i>
+              <div>
+                <p class="text-gray-500 font-semibold mb-0.5">คำอธิบายร้านค้า</p>
+                <p class="text-gray-800">{{ shopInfo?.description || 'ไม่มีคำอธิบาย' }}</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <i class="bi bi-telephone-fill text-gray-400 text-lg mt-0.5"></i>
+              <div>
+                <p class="text-gray-500 font-semibold mb-0.5">เบอร์โทรศัพท์ติดต่อ</p>
+                <p class="text-gray-800">{{ shopInfo?.shopPhoneNumber || 'ไม่ได้ระบุเบอร์โทรศัพท์' }}</p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <i class="bi bi-geo-alt-fill text-gray-400 text-lg mt-0.5"></i>
+              <div>
+                <p class="text-gray-500 font-semibold mb-0.5">ที่ตั้งร้านค้า (คลังสินค้า)</p>
+                <p class="text-gray-800">
+                  {{ shopInfo?.shopAddress?.addressLine || '' }} 
+                  ต.{{ shopInfo?.shopAddress?.subDistrict || '-' }} 
+                  อ.{{ shopInfo?.shopAddress?.district || '-' }} <br>
+                  จ.{{ shopInfo?.shopAddress?.province || '-' }} 
+                  {{ shopInfo?.shopAddress?.postalCode || '' }}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <i class="bi bi-calendar-check-fill text-gray-400 text-lg mt-0.5"></i>
+              <div>
+                <p class="text-gray-500 font-semibold mb-0.5">วันที่เปิดร้าน</p>
+                <p class="text-gray-800">{{ shopInfo?.createdAt | date:'dd/MM/yyyy' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end">
+          <button (click)="closeShopModal()" class="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl transition-colors">
+            ปิดหน้าต่าง
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+</div>

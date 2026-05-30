@@ -47,4 +47,11 @@ autoCreateShop() {
   getCategories() {
     return this.http.get<Category[]>(this.baseUrl + 'categories');
   }
+  getShopById(id: number) {
+    return this.http.get<Shop>(this.baseUrl + 'shops/' + id);
+  }
+  // ใน shop.service.ts
+  getShops() {
+    return this.http.get<Shop[]>(this.baseUrl + 'shops');
+  }
 }

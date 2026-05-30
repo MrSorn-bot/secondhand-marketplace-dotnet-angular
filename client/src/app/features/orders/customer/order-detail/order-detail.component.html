@@ -84,7 +84,7 @@
           @for (item of order.orderItems; track item.productId) {
             <div class="flex items-start gap-4 p-3 hover:bg-gray-50 rounded-xl transition-colors border border-transparent hover:border-gray-100">
               <div class="w-16 h-16 shrink-0 rounded-lg overflow-hidden border border-gray-200 bg-white mt-1">
-                <img [src]="item.productImageUrl || 'assets/placeholder.jpg'" alt="product" class="w-full h-full object-cover">
+               <img [src]="getImageUrl(item.productImageUrl) || 'assets/placeholder.jpg'" alt="product" class="w-full h-full object-cover">
               </div>
               <div class="flex-1">
                 <h4 class="font-bold text-gray-800 line-clamp-1">{{ item.productName }}</h4>

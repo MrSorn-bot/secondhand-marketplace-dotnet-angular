@@ -1,7 +1,8 @@
-using Core.Entities;
+﻿using Core.Entities;
 using Microsoft.AspNetCore.Identity;
 using System.Reflection;
 using System.Text.Json;
+using System.IO; // ⭐️ อย่าลืม using System.IO;
 
 namespace Infrastructure.Data;
 
@@ -9,6 +10,7 @@ public class StoreContextSeed
 {
     public static async Task SeedAsync(StoreContext context, UserManager<AppUser> userManager)
     {
+        // 1. สร้างบัญชี Admin เริ่มต้น (ถ้ายังไม่มีในระบบ)
         if (!userManager.Users.Any(x => x.UserName == "admin@email.com"))
         {
             var user = new AppUser
@@ -21,30 +23,6 @@ public class StoreContextSeed
             await userManager.AddToRoleAsync(user, "Admin");
         }
 
-        //var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-
-        //if (!context.Products.Any())
-        //{
-        //    var productsData = await File.ReadAllTextAsync(path + @"/Data/SeedData/products.json");
-        //    var products = JsonSerializer.Deserialize<List<Product>>(productsData);
-
-        //    if (products == null) return;
-
-        //    context.Products.AddRange(products);
-
-        //    await context.SaveChangesAsync();
-        //}
-
-        //if (!context.DeliveryMethods.Any())
-        //{
-        //    var dmData = await File.ReadAllTextAsync(path + @"/Data/SeedData/delivery.json");
-        //    var methods = JsonSerializer.Deserialize<List<DeliveryMethod>>(dmData);
-
-        //    if (methods == null) return;
-
-        //    context.DeliveryMethods.AddRange(methods);
-
-        //    await context.SaveChangesAsync();
-        //}
+        // โค้ดส่วนอื่นลบทิ้งหมดแล้ว คลีน 100% ครับ!
     }
 }
