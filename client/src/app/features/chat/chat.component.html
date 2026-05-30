@@ -1,0 +1,81 @@
+<div class="flex-1 overflow-y-auto p-6 bg-white space-y-3" #scrollMe>
+          @for (msg of messages; track msg.id) {
+            
+            @if (msg.senderId === currentUser?.id) {
+              <div class="flex justify-end animate-fade-in-up group">
+                
+                <div class="opacity-0 group-hover:opacity-100 transition-opacity flex items-center pr-2 gap-2">
+                  <button (click)="editMessage(msg)" class="text-gray-400 hover:text-blue-500" title="แก้ไข">✏️</button>
+                  <button (click)="deleteMessage(msg.id)" class="text-gray-400 hover:text-red-500" title="ยกเลิกข้อความ">🗑️</button>
+                </div>
+
+                <div class="max-w-[70%] bg-[#0084ff] text-white rounded-3xl rounded-br-sm px-4 py-2.5 shadow-sm">
+                  
+                  @if (msg.imageUrl) {
+                    <div class="grid gap-1 mb-2" [ngClass]="{'grid-cols-2': splitImages(msg.imageUrl).length > 1}">
+                      @for (img of splitImages(msg.imageUrl); track img) {
+                        <img [src]="getImageUrl(img)" class="rounded-xl w-full h-auto object-cover max-h-48 border border-blue-400">
+                      }
+                    </div>
+                  }
+                  
+                  <p class="text-[15px] whitespace-pre-wrap leading-relaxed" [ngClass]="{'italic text-blue-200': msg.messageText === '🚫 ข้อความถูกยกเลิกแล้ว'}">{{ msg.messageText }}</p>
+                  <span class="text-[10px] text-blue-200 mt-1 block text-right">{{ msg.sentAt | date:'HH:mm' }}</span>
+                </div>
+              </div>
+
+            } @else {
+              <div class="flex justify-start animate-fade-in-up">
+                <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs mr-2 mt-auto shrink-0">👤</div>
+                <div class="max-w-[70%] bg-[#e4e6eb] text-black rounded-3xl rounded-bl-sm px-4 py-2.5">
+                  
+                  @if (msg.imageUrl) {
+                    <div class="grid gap-1 mb-2" [ngClass]="{'grid-cols-2': splitImages(msg.imageUrl).length > 1}">
+                      @for (img of splitImages(msg.imageUrl); track img) {
+                        <img [src]="getImageUrl(img)" class="rounded-xl w-full h-auto object-cover max-h-48 border border-gray-300">
+                      }
+                    </div>
+                  }
+                  
+                  <p class="text-[15px] whitespace-pre-wrap leading-relaxed" [ngClass]="{'italic text-gray-500': msg.messageText === '🚫 ข้อความถูกยกเลิกแล้ว'}">{{ msg.messageText }}</p>
+                  <span class="text-[10px] text-gray-500 mt-1 block">{{ msg.sentAt | date:'HH:mm' }}</span>
+                </div>
+              </div>
+            }
+          }
+        </div>
+
+        @if (imagePreviews.length > 0) {
+          <div class="px-4 py-2 bg-gray-50 border-t border-gray-100 flex gap-2 overflow-x-auto">
+            @for (preview of imagePreviews; track preview; let i = $index) {
+              <div class="relative w-16 h-16 shrink-0">
+                <img [src]="preview" class="w-full h-full object-cover rounded-xl border border-gray-200 shadow-sm">
+                <button (click)="removePreview(i)" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs shadow-md hover:bg-red-600">✕</button>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="p-3 border-t border-gray-200 bg-white">
+          @if (editingMessageId) {
+            <div class="flex justify-between items-center text-xs text-blue-600 bg-blue-50 px-3 py-1 rounded-t-lg font-bold">
+              <span>กำลังแก้ไขข้อความ...</span>
+              <button (click)="cancelEdit()" class="hover:text-red-500">ยกเลิก</button>
+            </div>
+          }
+          <form (ngSubmit)="sendMessage()" class="flex gap-2 items-end">
+            <button type="button" (click)="fileInput.click()" class="p-2.5 text-blue-500 hover:bg-blue-50 rounded-full transition-colors shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+            </button>
+            <input type="file" #fileInput multiple accept="image/*" (change)="onFileSelected($event)" class="hidden">
+
+            <textarea [(ngModel)]="messageContent" name="message" rows="1" 
+                   placeholder="Aa" 
+                   class="flex-1 bg-[#f0f2f5] border-transparent focus:bg-gray-100 focus:ring-0 rounded-3xl px-4 py-2.5 text-[15px] outline-none resize-none overflow-hidden min-h-[40px] max-h-[100px]"></textarea>
+            
+            <button type="submit" [disabled]="!messageContent.trim() && selectedFiles.length === 0"
+                    class="p-2.5 text-blue-600 hover:bg-blue-50 disabled:text-gray-300 rounded-full font-bold transition-all shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transform rotate-90" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+            </button>
+          </form>
+        </div>

@@ -4,7 +4,6 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 
-// นำเข้า Service และ Model
 import { ProductService } from '../../core/services/product.service';
 import { CartService } from '../../core/services/cart.service';
 import { AccountService } from '../../core/services/account.service';
@@ -26,7 +25,7 @@ export class ProductDetailComponent implements OnInit {
   private cartService = inject(CartService);
   private toastr = inject(ToastrService);
   private router = inject(Router);
-  private accountService = inject(AccountService);
+  public accountService = inject(AccountService); 
   private exchangeService = inject(ExchangeService); 
   private shopService = inject(ShopService);
 
@@ -36,7 +35,6 @@ export class ProductDetailComponent implements OnInit {
   images: string[] = [];
   mainImage: string = ''; 
 
-  // ตัวแปรสำหรับ Pop-up ขอแลกเปลี่ยน
   showExchangeModal = false;
   myProducts: any[] = [];
   selectedOfferedProductId: number | null = null;
@@ -55,28 +53,45 @@ export class ProductDetailComponent implements OnInit {
   }
 
   loadProduct(id: number) {
+    this.isLoading = true;
+
     this.productService.getProduct(id).subscribe({
       next: (res) => {
         try {
           this.product = res;
           this.setupGallery(this.product?.imageUrl); 
           
-          if (this.accountService.currentUser()) {
+          const user = this.accountService.currentUser();
+          this.isMyProduct = false; 
+          
+          if (user) {
+            // ⭐️ ดึงข้อมูลร้านแบบเงียบๆ และเช็คเฉพาะ shopName ตามโครงสร้าง Model
             this.shopService.getMyShop().subscribe({
-              next: (shop) => {
-                if (shop && (shop.shopName === this.product?.shopName || shop.shopName === this.product?.shopName)) {
+              next: (shop: any) => {
+                if (shop && shop.shopName && this.product?.shopName === shop.shopName) {
                   this.isMyProduct = true;
                 }
+                
+                this.isLoading = false;
+                this.cdr.detectChanges();
               },
-              error: () => {} 
+              error: () => {
+                // ลูกค้าทั่วไป (ไม่มีร้าน) จะลงที่นี่ ให้ปล่อยผ่านโชว์ปุ่มซื้อได้เลย
+                this.isMyProduct = false;
+                this.isLoading = false;
+                this.cdr.detectChanges();
+              }
             });
+          } else {
+            this.isLoading = false;  
+            this.cdr.detectChanges();
           }
         
         } catch (e) {
           console.error('เกิดข้อผิดพลาดตอนจัดการรูปภาพ:', e);
+          this.isLoading = false;
+          this.cdr.detectChanges();
         }
-        this.isLoading = false;  
-        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('ยิง API ไม่สำเร็จ:', err);
@@ -135,7 +150,6 @@ export class ProductDetailComponent implements OnInit {
     }
   }
 
-  // 🔄 1. ฟังก์ชันหลักเมื่อกดปุ่ม "เสนอแลกเปลี่ยน"
   openExchangeModal() {
     if (!this.accountService.currentUser()) {
       this.router.navigate(['/account/login'], { queryParams: { returnUrl: this.router.url } });
@@ -156,11 +170,9 @@ export class ProductDetailComponent implements OnInit {
     });
   }
 
-  // 🛠️ 2. ฟังก์ชันย่อย: สำหรับสร้างร้านอัตโนมัติและสลับหน้าเพิ่มสินค้า
   private handleAutoCreateShopAndRedirect() {
     this.shopService.autoCreateShop().subscribe({
       next: () => {
-        // ⭐️ เปลี่ยนจุดนี้: ใช้ confirm() แทน alert() เพื่อให้ผู้ใช้เลือกได้
         const isConfirm = confirm('🎉 ระบบได้สร้างคลังสินค้าให้คุณเรียบร้อยแล้ว! แต่คุณยังไม่มีสินค้าสำหรับนำมาแลกเปลี่ยน คุณต้องการไปหน้าเพิ่มสินค้าชิ้นแรกของคุณตอนนี้เลยไหมครับ?');
         
         if (isConfirm) {
@@ -173,7 +185,6 @@ export class ProductDetailComponent implements OnInit {
     });
   }
 
-  // 📦 3. ฟังก์ชันย่อย: สำหรับดึงสินค้าในคลัง (กรณีมีร้านอยู่แล้ว)
   private loadSellerProductsForExchange() {
     this.productService.getSellerProducts().subscribe({
       next: (res: any) => {
@@ -188,7 +199,6 @@ export class ProductDetailComponent implements OnInit {
           });
 
         if (this.myProducts.length === 0) {
-          // ⭐️ เปลี่ยนจุดนี้: ใช้ confirm() แทน alert() เพื่อไม่ให้บังคับย้ายหน้า
           const isConfirm = confirm('คุณยังไม่มีสิ่งของในคลังสินค้า หรือสินค้าชิ้นเดิมถูกขายไปหมดแล้ว คุณต้องการไปหน้าเพิ่มสินค้าเพื่อนำมาเสนอแลกเปลี่ยนตอนนี้เลยไหมครับ?');
           
           if (isConfirm) {
@@ -212,7 +222,7 @@ export class ProductDetailComponent implements OnInit {
 
   submitExchangeRequest() {
     if (!this.selectedOfferedProductId || !this.product?.id) {
-      alert('กรุณาเลือกสิ่งของที่คุณต้องการนำไปแลก');
+      this.toastr.warning('กรุณาเลือกสิ่งของที่คุณต้องการนำไปแลก', 'แจ้งเตือน');
       return;
     }
 
@@ -228,12 +238,35 @@ export class ProductDetailComponent implements OnInit {
       next: () => {
         this.isSubmittingExchange = false;
         this.closeExchangeModal();
-        alert('🎉 ส่งข้อเสนอแลกเปลี่ยนสำเร็จแล้ว! สามารถดูสถานะได้ที่เมนู "ข้อเสนอแลกเปลี่ยน"');
+        this.toastr.success('ส่งข้อเสนอสำเร็จ! สามารถดูสถานะได้ที่เมนู "ข้อเสนอแลกเปลี่ยน"', '🎉 ยื่นข้อเสนอสำเร็จ');
       },
       error: (err) => {
         this.isSubmittingExchange = false;
-        alert('เกิดข้อผิดพลาด: ' + (err.error?.message || 'ไม่สามารถส่งข้อเสนอได้'));
+        this.toastr.error(err.error?.message || 'ไม่สามารถส่งข้อเสนอได้', '⚠️ เกิดข้อผิดพลาด');
       }
     });
+    
+  }
+  openChat() {
+    // 1. เช็คว่าล็อกอินหรือยัง ถ้ายังให้เด้งไปหน้า Login พร้อมแนบ returnUrl ไปด้วย
+    if (!this.accountService.currentUser()) {
+      this.router.navigate(['/account/login'], { 
+        queryParams: { returnUrl: this.router.url } 
+      });
+      return;  
+    }
+
+    // 2. ถ้าล็อกอินแล้ว ให้เด้งไปหน้าแชทพร้อมส่งพารามิเตอร์ไป
+    if (this.product) {
+      this.router.navigate(['/chat'], {
+        queryParams: {
+          partnerId: this.product.sellerId, 
+          partnerName: this.product.shopName, 
+          productId: this.product.id,
+          productName: this.product.name,   
+          productImage: this.mainImage
+        }
+      });
+    }
   }
 }

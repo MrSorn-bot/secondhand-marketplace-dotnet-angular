@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnInit, inject } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass, CommonModule } from '@angular/common';
 import { OrderService } from '../../../../core/services/order.service';
-
+import { ImageHelper } from '../../../../shared/helper/image.helper';
 @Component({
   selector: 'app-order-detail', // เปลี่ยนชื่อ selector ตามที่คุณศรรามตั้งไว้ได้เลยครับ
   standalone: true,
@@ -28,7 +28,9 @@ export class OrderDetailComponent implements OnInit {
       error: (err) => console.error('โหลดข้อมูลรายละเอียดออเดอร์ไม่สำเร็จ', err)
     });
   }
-
+  getImageUrl(imageUrl: string | null | undefined): string {
+    return ImageHelper.getPrimaryImageUrl(imageUrl);
+  }
   requestRefund() {
     if (confirm('⚠️ คุณแน่ใจหรือไม่ว่าต้องการยกเลิกคำสั่งซื้อและขอคืนเงิน?\nหากดำเนินการแล้วจะไม่สามารถย้อนกลับได้')) {
       this.isRefunding = true;

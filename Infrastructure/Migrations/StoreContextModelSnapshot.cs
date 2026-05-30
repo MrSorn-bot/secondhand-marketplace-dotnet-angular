@@ -237,6 +237,12 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("ExchangeRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProductId")
+                        .HasColumnType("int");
+
                     b.Property<string>("User1Id")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -246,6 +252,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExchangeRequestId");
+
+                    b.HasIndex("ProductId");
 
                     b.HasIndex("User1Id");
 
@@ -278,9 +288,8 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -424,6 +433,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Rating")
                         .HasColumnType("int");
 
+                    b.Property<int>("ShopId")
+                        .HasColumnType("int");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -431,6 +443,8 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("ShopId");
 
                     b.HasIndex("UserId");
 
@@ -872,6 +886,14 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Core.Entities.Communication.Chat", b =>
                 {
+                    b.HasOne("Core.Entities.Communication.ExchangeRequest", "ExchangeRequest")
+                        .WithMany()
+                        .HasForeignKey("ExchangeRequestId");
+
+                    b.HasOne("Core.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId");
+
                     b.HasOne("Core.Entities.AppUser", "User1")
                         .WithMany()
                         .HasForeignKey("User1Id")
@@ -883,6 +905,10 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("User2Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("ExchangeRequest");
+
+                    b.Navigation("Product");
 
                     b.Navigation("User1");
 
@@ -973,6 +999,12 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Core.Entities.Shop", "Shop")
+                        .WithMany("Reviews")
+                        .HasForeignKey("ShopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Core.Entities.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -980,6 +1012,8 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Product");
+
+                    b.Navigation("Shop");
 
                     b.Navigation("User");
                 });
@@ -1187,6 +1221,8 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Core.Entities.Shop", b =>
                 {
                     b.Navigation("Products");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("Order", b =>

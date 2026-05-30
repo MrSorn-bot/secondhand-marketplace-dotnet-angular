@@ -2,6 +2,7 @@
 using API.DTOs.CreateDtos;
 using API.Extensions;
 using Core.Entities;
+using Core.Interface.Specifications;
 using Core.Interfaces;
 using Core.Specifications;
 using Microsoft.AspNetCore.Authorization;
@@ -133,7 +134,20 @@ public class ShopsController(
 
         return BadRequest("เกิดข้อผิดพลาดในการสร้างร้านค้า");
     }
+    // ==========================================
+    // ⭐️ ฟังก์ชันที่เพิ่มใหม่: ดึงข้อมูลร้านค้าด้วย ID
+    // ==========================================
+    [AllowAnonymous] // อนุญาตให้คนที่ยังไม่ล็อกอิน สามารถเข้ามาส่องดูหน้าร้านค้าได้
+    [HttpGet("{id}")]
+    public async Task<ActionResult<ShopDto>> GetShopById(int id)
+    {
+        var spec = new ShopByIdSpecification(id);
+        var shop = await unit.Repository<Shop>().GetEntityWithSpec(spec);
 
+        if (shop == null) return NotFound("ไม่พบร้านค้านี้ในระบบ");
+
+        return Ok(shop.ToDto());
+    }
     [HttpPut]
     public async Task<ActionResult<ShopDto>> UpdateShop(ShopCreateDto shopDto)
     {
@@ -177,5 +191,18 @@ public class ShopsController(
         }
 
         return BadRequest("เกิดข้อผิดพลาดในการอัปเดตข้อมูลร้านค้า");
+    }
+    // ==========================================
+    // ⭐️ ดึงรายการร้านค้าทั้งหมด (ใครก็ดูได้)
+    // ==========================================
+    [AllowAnonymous]
+    [HttpGet] // GET api/shops
+    public async Task<ActionResult<IReadOnlyList<ShopDto>>> GetShops()
+    {
+        var spec = new AllShopsSpecification();
+        var shops = await unit.Repository<Shop>().ListAsync(spec);
+
+        // แปลง Entity เป็น Dto ก่อนส่งให้ Angular
+        return Ok(shops.Select(s => s.ToDto()));
     }
 }

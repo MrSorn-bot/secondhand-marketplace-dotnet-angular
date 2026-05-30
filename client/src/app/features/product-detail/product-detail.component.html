@@ -11,13 +11,15 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 p-8">
 
             <div class="flex flex-col gap-4">
-                <div class="w-full h-[450px] bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 flex items-center justify-center relative">
+                <div
+                    class="w-full h-[450px] bg-gray-50 rounded-2xl overflow-hidden border border-gray-100 flex items-center justify-center relative">
                     <img [src]="mainImage" alt="รูปหลัก" class="max-w-full max-h-full object-contain">
-                    
+
                     @if (product.status !== 0) {
-                        <div class="absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center z-10">
-                            <span class="px-8 py-3 bg-gray-900 text-white font-black text-2xl rounded-full tracking-widest shadow-xl rotate-[-15deg]">ขาย/แลกแล้ว</span>
-                        </div>
+                    <div class="absolute inset-0 bg-white/70 backdrop-blur-sm flex items-center justify-center z-10">
+                        <span
+                            class="px-8 py-3 bg-gray-900 text-white font-black text-2xl rounded-full tracking-widest shadow-xl rotate-[-15deg]">ขาย/แลกแล้ว</span>
+                    </div>
                     }
                 </div>
 
@@ -35,10 +37,12 @@
 
             <div class="flex flex-col">
                 <div class="mb-3 flex items-center justify-between">
-                    <span class="text-xs font-bold text-blue-600 uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+                    <span
+                        class="text-xs font-bold text-blue-600 uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
                         {{ product.categoryName || 'ทั่วไป' }}
                     </span>
-                    <span class="text-sm text-gray-500">ลงขายโดย: <span class="font-bold text-gray-800">{{ product.shopName }}</span></span>
+                    <span class="text-sm text-gray-500">ลงขายโดย: <span class="font-bold text-gray-800">{{
+                            product.shopName }}</span></span>
                 </div>
 
                 <h1 class="text-3xl font-extrabold text-gray-900 mb-4 leading-tight">
@@ -47,14 +51,17 @@
 
                 <div class="bg-gray-50 p-5 rounded-2xl mb-6">
                     @if (product.originalPrice && product.originalPrice > product.price) {
-                        <div class="flex items-center gap-3 mb-1">
-                            <span class="text-base text-gray-400 line-through">ราคาเดิม ฿{{ product.originalPrice | number }}</span>
-                            <span class="px-2 py-0.5 text-xs font-bold bg-red-100 text-red-600 rounded">ประหยัด {{ getDiscountPercentage() }}%</span>
-                        </div>
+                    <div class="flex items-center gap-3 mb-1">
+                        <span class="text-base text-gray-400 line-through">ราคาเดิม ฿{{ product.originalPrice | number
+                            }}</span>
+                        <span class="px-2 py-0.5 text-xs font-bold bg-red-100 text-red-600 rounded">ประหยัด {{
+                            getDiscountPercentage() }}%</span>
+                    </div>
                     }
                     <div class="flex items-end gap-4">
                         <span class="text-4xl font-black text-blue-600">฿{{ product.price | number }}</span>
-                        <span class="text-sm font-medium text-gray-500 mb-1">(มีสินค้า {{ product.quantity }} ชิ้น)</span>
+                        <span class="text-sm font-medium text-gray-500 mb-1">(มีสินค้า {{ product.quantity }}
+                            ชิ้น)</span>
                     </div>
                 </div>
 
@@ -71,11 +78,11 @@
 
                 <div class="flex flex-wrap gap-3 mb-6">
                     <span class="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm font-medium"
-                          [ngClass]="product.isAccessoriesComplete ? 'bg-green-50 border-green-200 text-green-700' : 'bg-gray-50 border-gray-200 text-gray-500'">
+                        [ngClass]="product.isAccessoriesComplete ? 'bg-green-50 border-green-200 text-green-700' : 'bg-gray-50 border-gray-200 text-gray-500'">
                         <span class="text-lg">{{ product.isAccessoriesComplete ? '✅' : '❌' }}</span> อุปกรณ์ครบกล่อง
                     </span>
                     <span class="flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm font-medium"
-                          [ngClass]="product.hasWarranty ? 'bg-green-50 border-green-200 text-green-700' : 'bg-gray-50 border-gray-200 text-gray-500'">
+                        [ngClass]="product.hasWarranty ? 'bg-green-50 border-green-200 text-green-700' : 'bg-gray-50 border-gray-200 text-gray-500'">
                         <span class="text-lg">{{ product.hasWarranty ? '✅' : '❌' }}</span> มีประกันเหลือ
                     </span>
                 </div>
@@ -92,45 +99,49 @@
                     <span class="text-3xl">🔄</span>
                     <div>
                         <h4 class="text-sm font-bold text-purple-700 mb-1">ยินดีรับข้อเสนอแลกเปลี่ยน</h4>
-                        <p class="text-sm text-purple-600">สิ่งที่เจ้าของสนใจอยากแลก: <span class="font-bold">{{ product.exchangePreference || 'ลองเสนอมาดูได้ครับ' }}</span></p>
+                        <p class="text-sm text-purple-600">สิ่งที่เจ้าของสนใจอยากแลก: <span class="font-bold">{{
+                                product.exchangePreference || 'ลองเสนอมาดูได้ครับ' }}</span></p>
                     </div>
                 </div>
                 }
 
                 <div class="prose text-gray-600 mb-8 flex-grow border-t border-gray-100 pt-6">
                     <h3 class="text-lg font-bold text-gray-900 mb-3">รายละเอียดเพิ่มเติม</h3>
-                    <p class="whitespace-pre-wrap text-sm leading-relaxed">{{ product.description || 'ไม่มีคำอธิบายสินค้าเพิ่มเติม' }}</p>
+                    <p class="whitespace-pre-wrap text-sm leading-relaxed">{{ product.description ||
+                        'ไม่มีคำอธิบายสินค้าเพิ่มเติม' }}</p>
                 </div>
 
                 @if (!isMyProduct) {
-                    <div class="grid grid-cols-2 gap-4 mt-auto">
-                        <button [disabled]="product.status !== 0"
-                            class="w-full py-4 px-4 border-2 border-blue-600 text-blue-600 font-bold text-lg rounded-xl hover:bg-blue-50 transition-colors disabled:border-gray-300 disabled:text-gray-400 disabled:bg-gray-50">
-                            💬 ทักแชทสอบถาม
-                        </button>
-                        <button (click)="addToCart()" [disabled]="product.status !== 0 || product.quantity <= 0"
-                            class="w-full py-4 px-4 bg-blue-600 text-white font-bold text-lg rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all transform hover:-translate-y-1 disabled:bg-gray-400 disabled:shadow-none disabled:transform-none">
-                            🛒 เพิ่มลงตะกร้า
-                        </button>
-                    </div>
+                <div class="grid grid-cols-2 gap-4 mt-auto">
+                    <button (click)="openChat()"
+                        class="flex-1 bg-blue-50 text-blue-600 hover:bg-blue-100 px-6 py-3 rounded-xl font-bold transition-colors flex items-center justify-center gap-2">
+                        <span class="text-lg">💬</span> ทักแชทสอบถาม
+                    </button>
+                    <button (click)="addToCart()" [disabled]="product.status !== 0 || product.quantity <= 0"
+                        class="w-full py-4 px-4 bg-blue-600 text-white font-bold text-lg rounded-xl hover:bg-blue-700 shadow-lg shadow-blue-200 transition-all transform hover:-translate-y-1 disabled:bg-gray-400 disabled:shadow-none disabled:transform-none">
+                        🛒 เพิ่มลงตะกร้า
+                    </button>
+                </div>
 
-                    @if (product.exchangeAvailable && product.status === 0 && product.quantity > 0) {
-                        <button (click)="openExchangeModal()" 
-                            class="mt-4 w-full py-4 px-4 bg-purple-600 text-white font-bold text-lg rounded-xl hover:bg-purple-700 shadow-lg shadow-purple-200 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
-                            <span class="text-2xl">🔄</span> ยื่นข้อเสนอแลกเปลี่ยน
-                        </button>
-                    }
+                @if (product.exchangeAvailable && product.status === 0 && product.quantity > 0) {
+                <button (click)="openExchangeModal()"
+                    class="mt-4 w-full py-4 px-4 bg-purple-600 text-white font-bold text-lg rounded-xl hover:bg-purple-700 shadow-lg shadow-purple-200 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                    <span class="text-2xl">🔄</span> ยื่นข้อเสนอแลกเปลี่ยน
+                </button>
+                }
 
-                    @if (product.status !== 0 || product.quantity <= 0) {
-                        <p class="text-center text-red-500 font-bold text-sm mt-3">❌ สินค้านี้ถูกขายไปแล้ว หรือหมดสต๊อก</p>
+                @if (product.status !== 0 || product.quantity <= 0) { <p
+                    class="text-center text-red-500 font-bold text-sm mt-3">❌ สินค้านี้ถูกขายไปแล้ว หรือหมดสต๊อก</p>
                     }
-                } @else {
+                    }
+                    @else {
                     <div class="mt-auto bg-blue-50 border border-blue-200 p-5 rounded-2xl text-center">
                         <span class="text-4xl mb-3 block">📦</span>
                         <h4 class="text-lg font-extrabold text-blue-800 mb-1">นี่คือสินค้าของคุณเอง</h4>
-                        <p class="text-sm text-blue-600 font-medium">คุณไม่สามารถทักแชท ซื้อ หรือแลกเปลี่ยนสินค้าของตัวเองได้</p>
+                        <p class="text-sm text-blue-600 font-medium">คุณไม่สามารถทักแชท ซื้อ
+                            หรือแลกเปลี่ยนสินค้าของตัวเองได้</p>
                     </div>
-                }
+                    }
             </div>
 
         </div>
@@ -141,69 +152,85 @@
 
 @if (showExchangeModal) {
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in">
-  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-    
-    <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-purple-50/30">
-      <h3 class="text-2xl font-extrabold text-gray-900 flex items-center gap-2">
-        <span class="text-3xl">🔄</span> เสนอแลกเปลี่ยน
-      </h3>
-      <button (click)="closeExchangeModal()" class="text-gray-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-full transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-      </button>
-    </div>
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
 
-    <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
-      
-      <div class="mb-6 bg-gray-50 p-4 rounded-2xl border border-gray-100 flex items-center gap-4">
-        <div class="w-16 h-16 rounded-xl bg-white border border-gray-200 overflow-hidden shrink-0">
-          <img [src]="mainImage" class="w-full h-full object-cover" onerror="this.src='/assets/images/placeholder.png'">
+        <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-purple-50/30">
+            <h3 class="text-2xl font-extrabold text-gray-900 flex items-center gap-2">
+                <span class="text-3xl">🔄</span> เสนอแลกเปลี่ยน
+            </h3>
+            <button (click)="closeExchangeModal()"
+                class="text-gray-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-full transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
         </div>
-        <div>
-          <p class="text-sm font-semibold text-gray-500">คุณกำลังขอแลกกับ:</p>
-          <p class="font-bold text-gray-900 line-clamp-1">{{ product?.name }}</p>
-        </div>
-      </div>
 
-      <h4 class="font-bold text-gray-800 mb-3">เลือกสินค้าของคุณที่ต้องการนำไปแลก:</h4>
-      
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-        @for (myProd of myProducts; track myProd.id) {
-          <label class="cursor-pointer">
-            <input type="radio" name="selectedProduct" [value]="myProd.id" [(ngModel)]="selectedOfferedProductId" class="peer sr-only">
-            <div class="flex items-center gap-3 p-3 rounded-xl border-2 border-gray-100 hover:bg-gray-50 peer-checked:border-purple-600 peer-checked:bg-purple-50 transition-all h-full">
-              <div class="w-12 h-12 rounded-lg bg-gray-200 overflow-hidden shrink-0">
-                <img [src]="myProd.firstImage" class="w-full h-full object-cover" onerror="this.src='/assets/images/placeholder.png'">
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="font-bold text-sm text-gray-900 line-clamp-1">{{ myProd.name }}</p>
-                <p class="text-xs text-purple-600 font-semibold mt-0.5">เหลือ {{ myProd.quantity }} ชิ้น</p>
-              </div>
+        <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
+
+            <div class="mb-6 bg-gray-50 p-4 rounded-2xl border border-gray-100 flex items-center gap-4">
+                <div class="w-16 h-16 rounded-xl bg-white border border-gray-200 overflow-hidden shrink-0">
+                    <img [src]="mainImage" class="w-full h-full object-cover"
+                        onerror="this.src='/assets/images/placeholder.png'">
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-gray-500">คุณกำลังขอแลกกับ:</p>
+                    <p class="font-bold text-gray-900 line-clamp-1">{{ product?.name }}</p>
+                </div>
             </div>
-          </label>
-        }
-      </div>
 
-      <h4 class="font-bold text-gray-800 mb-2">ข้อความถึงเจ้าของสินค้า (ไม่บังคับ):</h4>
-      <textarea [(ngModel)]="exchangeMessage" rows="3" placeholder="เช่น ขอแลกตัวนี้ครับ ยินดีเพิ่มส่วนต่างให้ 500 บาท..." 
-        class="w-full p-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none resize-none text-sm"></textarea>
+            <h4 class="font-bold text-gray-800 mb-3">เลือกสินค้าของคุณที่ต้องการนำไปแลก:</h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                @for (myProd of myProducts; track myProd.id) {
+                <label class="cursor-pointer">
+                    <input type="radio" name="selectedProduct" [value]="myProd.id"
+                        [(ngModel)]="selectedOfferedProductId" class="peer sr-only">
+                    <div
+                        class="flex items-center gap-3 p-3 rounded-xl border-2 border-gray-100 hover:bg-gray-50 peer-checked:border-purple-600 peer-checked:bg-purple-50 transition-all h-full">
+                        <div class="w-12 h-12 rounded-lg bg-gray-200 overflow-hidden shrink-0">
+                            <img [src]="myProd.firstImage" class="w-full h-full object-cover"
+                                onerror="this.src='/assets/images/placeholder.png'">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-bold text-sm text-gray-900 line-clamp-1">{{ myProd.name }}</p>
+                            <p class="text-xs text-purple-600 font-semibold mt-0.5">เหลือ {{ myProd.quantity }} ชิ้น</p>
+                        </div>
+                    </div>
+                </label>
+                }
+            </div>
+
+            <h4 class="font-bold text-gray-800 mb-2">ข้อความถึงเจ้าของสินค้า (ไม่บังคับ):</h4>
+            <textarea [(ngModel)]="exchangeMessage" rows="3"
+                placeholder="เช่น ขอแลกตัวนี้ครับ ยินดีเพิ่มส่วนต่างให้ 500 บาท..."
+                class="w-full p-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none resize-none text-sm"></textarea>
+
+        </div>
+
+        <div class="p-6 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 shrink-0">
+            <button (click)="closeExchangeModal()"
+                class="px-6 py-2.5 font-bold text-gray-600 hover:bg-gray-200 rounded-xl transition-colors">
+                ยกเลิก
+            </button>
+            <button (click)="submitExchangeRequest()" [disabled]="!selectedOfferedProductId || isSubmittingExchange"
+                class="px-6 py-2.5 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 shadow-md shadow-purple-200 transition-all disabled:bg-gray-400 disabled:shadow-none flex items-center gap-2">
+                @if (isSubmittingExchange) {
+                <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                    </path>
+                </svg>
+                กำลังส่ง...
+                } @else {
+                ส่งข้อเสนอ
+                }
+            </button>
+        </div>
 
     </div>
-
-    <div class="p-6 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 shrink-0">
-      <button (click)="closeExchangeModal()" class="px-6 py-2.5 font-bold text-gray-600 hover:bg-gray-200 rounded-xl transition-colors">
-        ยกเลิก
-      </button>
-      <button (click)="submitExchangeRequest()" [disabled]="!selectedOfferedProductId || isSubmittingExchange"
-        class="px-6 py-2.5 bg-purple-600 text-white font-bold rounded-xl hover:bg-purple-700 shadow-md shadow-purple-200 transition-all disabled:bg-gray-400 disabled:shadow-none flex items-center gap-2">
-        @if (isSubmittingExchange) {
-          <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-          กำลังส่ง...
-        } @else {
-          ส่งข้อเสนอ
-        }
-      </button>
-    </div>
-
-  </div>
 </div>
 }

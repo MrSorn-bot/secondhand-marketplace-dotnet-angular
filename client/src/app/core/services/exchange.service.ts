@@ -14,20 +14,20 @@ export class ExchangeService {
     return this.http.post(this.baseUrl + 'exchange', data);
   }
 
-  // 2. สำหรับผู้ขาย: ดูข้อเสนอที่ "คนอื่นส่งมาขอแลก" (รองรับทั้งชื่อสั้นและชื่อยาว)
+  // 2. สำหรับผู้ขาย: ดูข้อเสนอที่ "คนอื่นส่งมาขอแลก"
   getReceivedRequests() {
     return this.http.get<any[]>(this.baseUrl + 'exchange/received');
   }
   getReceivedExchangeRequests() {
-    return this.getReceivedRequests(); // ⭐️ ลิงก์เชื่อมหาฟังก์ชันเดิม
+    return this.getReceivedRequests(); 
   }
 
-  // 3. สำหรับผู้ซื้อ: ดูข้อเสนอที่ "ตัวเองส่งไปขอแลก" (แก้บัคคอมไพล์จุดนี้)
+  // 3. สำหรับผู้ซื้อ: ดูข้อเสนอที่ "ตัวเองส่งไปขอแลก"
   getSentRequests() {
     return this.http.get<any[]>(this.baseUrl + 'exchange/sent');
   }
   getSentExchangeRequests() {
-    return this.getSentRequests(); // ⭐️ ลิงก์เชื่อมหาฟังก์ชันเดิม
+    return this.getSentRequests(); 
   }
 
   // 4. ดูรายละเอียดของข้อเสนอแบบเจาะจง ตาม ID
@@ -35,23 +35,23 @@ export class ExchangeService {
     return this.http.get<any>(this.baseUrl + `exchange/${id}`);
   }
   getExchangeRequestDetail(id: number) {
-    return this.getExchangeRequestById(id); // ⭐️ ลิงก์เชื่อมหาฟังก์ชันเดิม
+    return this.getExchangeRequestById(id); 
   }
 
-  // 5. ⭐️ สำหรับผู้ขาย: "กดตอบรับ" ข้อเสนอแลกของ
+  // 5. ⭐️ สำหรับผู้ขาย: "กดตอบรับ" (1 = Approved)
   approveExchangeRequest(id: number) {
-    // ส่งคำว่า "Approved" หรือ "1" ไปหลังบ้าน ขึ้นอยู่กับว่าฝั่ง C# คุณล็อกเป็น String หรือ Enum ตัวเลขครับ
-    return this.updateExchangeStatus(id, 'Approved'); 
+    return this.updateExchangeStatus(id, 1); 
   }
 
-  // 6. ⭐️ สำหรับผู้ขาย: "กดปฏิเสธ" ข้อเสนอแลกของ
+  // 6. ⭐️ สำหรับผู้ขาย: "กดปฏิเสธ" (2 = Rejected)
   rejectExchangeRequest(id: number) {
-    return this.updateExchangeStatus(id, 'Rejected'); // หรือ '2' ตามดีไซน์หลังบ้านครับ
+    return this.updateExchangeStatus(id, 2);
   }
 
-  // 7. ฟังก์ชันกลางสำหรับส่งอัปเดตสถานะเข้า API (โค้ดเดิมของคุณศรราม)
-  updateExchangeStatus(id: number, status: string) {
-    return this.http.put(this.baseUrl + `exchange/${id}/status`, `"${status}"`, {
+  // 7. ⭐️ ฟังก์ชันกลางสำหรับส่งอัปเดตสถานะ (แก้ให้รับเป็น Number ตาม Enum)
+  updateExchangeStatus(id: number, status: number) {
+    // ลบเครื่องหมายคำพูด ("") ออก เพราะตอนนี้เราส่งเป็นตัวเลข Integer เพียวๆ
+    return this.http.put(this.baseUrl + `exchange/${id}/status`, status, {
       headers: { 'Content-Type': 'application/json' }
     });
   }
@@ -61,7 +61,7 @@ export class ExchangeService {
     return this.http.delete(this.baseUrl + `exchange/${id}`);
   }
   cancelExchangeRequest(id: number) {
-    return this.deleteExchangeRequest(id); // ⭐️ ลิงก์เชื่อมหาฟังก์ชันเดิม
+    return this.deleteExchangeRequest(id); 
   }
 
   // 9. ดูประวัติข้อเสนอของฉัน "ทั้งหมด" (รวมส่งและรับ)

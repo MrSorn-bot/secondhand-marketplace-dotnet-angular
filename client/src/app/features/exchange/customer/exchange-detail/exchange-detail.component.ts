@@ -32,7 +32,34 @@ export class ExchangeDetailComponent implements OnInit {
       this.loadDetail();
     }
   }
+// ⭐️ เพิ่มฟังก์ชันนี้เข้าไปด้านล่างสุดของคลาส ExchangeDetailComponent
+  goToChat() {
+    console.log('ข้อมูล Request ที่ได้จาก API:', this.request);
 
+    // ⭐️ ดึงค่าให้ตรงกับโครงสร้าง JSON ที่ C# ส่งมา
+    const partnerId = this.request.ownerId; // ตัวแปรใหม่ที่เราเพิ่งเพิ่มใน C#
+    const partnerName = this.request.ownerShopName || 'ร้านค้าคู่กรณี'; // ตัวแปรใหม่
+    const productId = this.request.ownerProductId;
+    const productName = this.request.ownerProductName;
+    const productImage = this.request.ownerProductImage ? this.request.ownerProductImage.split(',')[0] : '';
+
+    if (!partnerId) {
+      this.toastr.error('ไม่พบรหัสเจ้าของร้าน กรุณาลองใหม่อีกครั้ง', 'ข้อผิดพลาด');
+      return;
+    }
+
+    // 🚀 ส่งข้อมูลครบชุดไปที่หน้าแชท
+    this.router.navigate(['/chat'], {
+      queryParams: {
+        partnerId: partnerId,
+        partnerName: partnerName,
+        productId: productId,
+        productName: productName,
+        productImage: productImage,
+        exchangeId: this.request.id
+      }
+    });
+  }
   loadDetail() {
     this.exchangeService.getExchangeRequestDetail(this.requestId).subscribe({
       next: (res: any) => {
@@ -40,8 +67,8 @@ export class ExchangeDetailComponent implements OnInit {
         
         // จัดการแปลงที่อยู่รูปภาพ
         if (this.request) {
-          this.ownerMainImg = ImageHelper.getPrimaryImageUrl(this.request.ownerProduct?.imageUrl?.split(',')[0]);
-          this.offeredMainImg = ImageHelper.getPrimaryImageUrl(this.request.offeredProduct?.imageUrl?.split(',')[0]);
+         this.ownerMainImg = ImageHelper.getPrimaryImageUrl(this.request.ownerProductImage?.split(',')[0]);
+          this.offeredMainImg = ImageHelper.getPrimaryImageUrl(this.request.offeredProductImage?.split(',')[0]);
         }
         
         this.isLoading = false;

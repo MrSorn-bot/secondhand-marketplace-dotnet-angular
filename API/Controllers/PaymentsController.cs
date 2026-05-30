@@ -14,7 +14,7 @@ namespace API.Controllers
 {
     public class PaymentsController(IPaymentService paymentService,
         IUnitOfWork unit,
-        IMapper mapper, // ⭐️ นำ AutoMapper มาใช้เพื่อแปลงกลับเป็น CartDto
+        IMapper mapper,
         IConfiguration config,
         ILogger<PaymentsController> logger) : BaseApiController
     {
@@ -24,15 +24,19 @@ namespace API.Controllers
         [HttpPost("create-payment-intent")]
         public async Task<ActionResult<CartDto>> CreateOrUpdatePaymentIntent()
         {
-            // ดึง UserId จาก Token ปัจจุบัน
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            try
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var cart = await paymentService.CreateOrUpdatePaymentIntent(userId!);
 
-            var cart = await paymentService.CreateOrUpdatePaymentIntent(userId!);
+                if (cart == null) return BadRequest(new { message = "เกิดข้อผิดพลาด หรือตะกร้าของคุณว่างเปล่า" });
 
-            if (cart == null) return BadRequest("เกิดข้อผิดพลาด หรือตะกร้าของคุณว่างเปล่า");
-
-            // ส่งข้อมูลกลับไปให้หน้าบ้าน (Angular) โดยแปลงเป็น DTO เพื่อความปลอดภัย
-            return Ok(mapper.Map<CartDto>(cart));
+                return Ok(mapper.Map<CartDto>(cart));
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
         }
 
         [HttpPost("webhook")]
@@ -49,27 +53,22 @@ namespace API.Controllers
                     return BadRequest("Invalid event data.");
                 }
 
-                // ใน PaymentsController.cs -> StripeWebhook()
                 if (intent.Status == "succeeded")
                 {
+                    // ⭐️ ดึงออเดอร์ทุกใบที่เกิดจากการจ่ายเงินครั้งนี้
                     var spec = new OrderByPaymentIntentIdSpecification(intent.Id);
-                    var order = await unit.Repository<Order>().GetEntityWithSpec(spec);
+                    var orders = await unit.Repository<Order>().ListAsync(spec);
 
-                    if (order != null)
+                    if (orders != null && orders.Any())
                     {
-                        order.Status = OrderStatus.PaymentReceived;
-                        unit.Repository<Order>().Update(order);
-
-                        // ⭐️ เพิ่มจุดลบตะกร้าตรงนี้:
-                        var cartSpec = new CartWithItemsSpecification(order.BuyerId);
-                        var cart = await unit.Repository<Cart>().GetEntityWithSpec(cartSpec);
-
-                        if (cart != null)
+                        // ⭐️ วนลูปเปลี่ยนสถานะเป็น "ชำระเงินแล้ว" อย่างเดียว (เพราะหักสต๊อกทำที่ CreateOrder ไปแล้ว)
+                        foreach (var order in orders)
                         {
-                            unit.Repository<Cart>().Remove(cart);
+                            order.Status = OrderStatus.PaymentReceived;
+                            unit.Repository<Order>().Update(order);
                         }
 
-                        await unit.Complete(); // บันทึกการอัปเดตสถานะและการลบตะกร้า
+                        await unit.Complete(); // บันทึกการอัปเดตสถานะลง Database
                     }
                 }
 

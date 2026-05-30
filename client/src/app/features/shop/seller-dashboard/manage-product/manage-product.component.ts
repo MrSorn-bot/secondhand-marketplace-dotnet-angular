@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router'; // ⭐️ 1. นำเข้า Route Modules
+import { ActivatedRoute, Router, RouterModule } from '@angular/router'; 
 import { Product, ProductStatus } from '../../../../shared/models/Product';
 import { Category } from '../../../../shared/models/Category';
 import { ProductService } from '../../../../core/services/product.service';
@@ -11,7 +11,7 @@ import { environment } from '../../../../../environments/environment';
 @Component({
   selector: 'app-manage-product',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule], // ⭐️ 2. เติม RouterModule เผื่อปุ่มกดย้อนกลับ
+  imports: [CommonModule, FormsModule, RouterModule], 
   templateUrl: './manage-product.component.html',
   styleUrls: ['./manage-product.component.scss'],
 })
@@ -19,8 +19,8 @@ export class ManageProductComponent implements OnInit {
   private productService = inject(ProductService);
   private categoryService = inject(CategoryService);
   private cdr = inject(ChangeDetectorRef);
-  private route = inject(ActivatedRoute); // ⭐️ 3. Inject ActivatedRoute เพื่ออ่านค่า URL
-  private router = inject(Router);         // ⭐️ 4. Inject Router เพื่อสั่งเด้งหน้า
+  private route = inject(ActivatedRoute); 
+  private router = inject(Router);        
 
   categories: Category[] = [];
   products: Product[] = [];
@@ -32,13 +32,17 @@ export class ManageProductComponent implements OnInit {
   selectedFiles: File[] = [];
   imagePreviews: string[] = [];
 
+  // ⭐️ ตัวแปรสำหรับรับค่าระยะเวลาการใช้งาน
+  usageYears: number | null = null;
+  usageMonths: number | null = null;
+  usageDays: number | null = null;
 
   productForm = {
     name: '',
     description: '',
     price: null as number | null,
     originalPrice: null as number | null, 
-    conditionGrade: '', 
+    conditionGrade: '100', 
     defectDescription: '', 
     usageDuration: '', 
     isAccessoriesComplete: false, 
@@ -58,14 +62,8 @@ export class ManageProductComponent implements OnInit {
     this.loadCategories();
     this.loadProducts();
     
-this.returnUrl = this.route.snapshot.queryParams['returnUrl'];
+    this.returnUrl = this.route.snapshot.queryParams['returnUrl'];
     if (this.returnUrl) {
-      this.isShowingForm = true;
-    }
-    // ⭐️ 5. ตรงนี้คือจุดส่งเข้าหน้าสร้างทันที: 
-    // ถ้าพบว่ามี ?returnUrl=... แนบมาด้วย ให้เปิดหน้าต่างฟอร์มกรอกข้อมูลทิ้งไว้รอเลยครับ
-    const returnUrl = this.route.snapshot.queryParams['returnUrl'];
-    if (returnUrl) {
       this.isShowingForm = true;
     }
   }
@@ -122,25 +120,42 @@ this.returnUrl = this.route.snapshot.queryParams['returnUrl'];
       this.resetForm();
     }
   }
-onCancel() {
+
+  onCancel() {
     if (this.returnUrl) {
-      // ถ้ามาจากหน้าแลกของ (มี returnUrl) กดยกเลิกแล้วให้โดดกลับทันที
       this.router.navigateByUrl(this.returnUrl);
     } else {
-      // ถ้าเปิดฟอร์มขึ้นมาเองปกติ กดยกเลิกก็แค่ปิดฟอร์มลงไป
       this.toggleForm();
     }
   }
+
+  // ⭐️ ฟังก์ชันอัปเดตข้อความระยะเวลาใช้งาน (เรียกตอนพิมพ์ช่อง วัน/เดือน/ปี)
+  updateUsageDuration() {
+    let durationStr = '';
+    
+    // รวมข้อความเฉพาะค่าที่ถูกต้อง (ปล่อยให้พิมพ์เกินเพื่อโชว์กรอบแดงใน HTML)
+    if (this.usageYears && this.usageYears > 0) durationStr += `${this.usageYears} ปี `;
+    if (this.usageMonths && this.usageMonths > 0) durationStr += `${this.usageMonths} เดือน `;
+    if (this.usageDays && this.usageDays > 0) durationStr += `${this.usageDays} วัน`;
+
+    this.productForm.usageDuration = durationStr.trim();
+  }
+
   editProduct(product: Product) {
     this.editingProductId = product.id;
     const matchedCategory = this.categories.find(c => c.categoryName === product.categoryName);
+
+    let cleanCondition = '100';
+    if (product.conditionGrade) {
+      cleanCondition = product.conditionGrade.replace(/[^0-9]/g, '');
+    }
 
     this.productForm = {
       name: product.name,
       description: product.description || '',
       price: product.price,
       originalPrice: product.originalPrice || null,
-      conditionGrade: product.conditionGrade || '',
+      conditionGrade: cleanCondition || '100', 
       defectDescription: product.defectDescription || '',
       usageDuration: product.usageDuration || '',
       isAccessoriesComplete: product.isAccessoriesComplete || false,
@@ -152,6 +167,20 @@ onCancel() {
       categoryId: product.categoryId || matchedCategory?.id || null, 
       imageUrl: product.imageUrl || '',
     };
+
+    this.usageYears = null;
+    this.usageMonths = null;
+    this.usageDays = null;
+    
+    if (product.usageDuration) {
+      const yearMatch = product.usageDuration.match(/(\d+)\s*ปี/);
+      const monthMatch = product.usageDuration.match(/(\d+)\s*เดือน/);
+      const dayMatch = product.usageDuration.match(/(\d+)\s*วัน/);
+
+      if (yearMatch) this.usageYears = parseInt(yearMatch[1], 10);
+      if (monthMatch) this.usageMonths = parseInt(monthMatch[1], 10);
+      if (dayMatch) this.usageDays = parseInt(dayMatch[1], 10);
+    }
 
     this.selectedFiles = [];
     this.imagePreviews = [];
@@ -175,6 +204,16 @@ onCancel() {
     const files: FileList = event.target.files;
 
     if (files && files.length > 0) {
+      // ⭐️ ดักจับจำนวนรูป ถ้าเลือกเกิน 10 รูป ให้แจ้งเตือนและยกเลิก
+      if (files.length > 10) {
+        alert('❌ ไม่สามารถอัปโหลดได้! กรุณาเลือกรูปภาพไม่เกิน 10 รูปครับ');
+        event.target.value = ''; // เคลียร์ค่าที่เลือกมา
+        this.selectedFiles = [];
+        this.imagePreviews = [];
+        this.cdr.detectChanges();
+        return; // หยุดการทำงาน
+      }
+
       this.selectedFiles = Array.from(files);
       this.imagePreviews = [];
 
@@ -215,8 +254,8 @@ onCancel() {
       alert('กรุณาเลือกหมวดหมู่สินค้าครับ');
       return;
     }
-    if (!this.productForm.conditionGrade || this.productForm.conditionGrade.trim() === '') {
-      alert('กรุณาระบุสภาพสินค้าครับ (เช่น 95%, มีรอยขีดข่วน)');
+    if (!this.productForm.conditionGrade || this.productForm.conditionGrade.toString().trim() === '') {
+      alert('กรุณาระบุสภาพสินค้าครับ');
       return;
     }
 
@@ -225,7 +264,7 @@ onCancel() {
     formData.append('categoryId', this.productForm.categoryId?.toString() || '');
     formData.append('price', this.productForm.price?.toString() || '0');
     formData.append('quantity', this.productForm.quantity.toString());
-    formData.append('conditionGrade', this.productForm.conditionGrade);
+    formData.append('conditionGrade', this.productForm.conditionGrade.toString()); 
     
     formData.append('isAccessoriesComplete', this.productForm.isAccessoriesComplete.toString());
     formData.append('hasWarranty', this.productForm.hasWarranty.toString());
@@ -264,8 +303,6 @@ onCancel() {
           this.loadProducts();
           this.resetForm();
 
-          // ⭐️ 6. ตรงนี้คือจุดขากลับหลังสร้างเสร็จ:
-          // ตรวจสอบว่ามีการฝากทางกลับมาไหม ถ้ามีให้โดดกลับหน้ารายละเอียดทันที
           const returnUrl = this.route.snapshot.queryParams['returnUrl'];
           if (returnUrl) {
             alert('🎉 เพิ่มสินค้าชิ้นแรกของคุณเข้าคลังสำเร็จแล้ว! ระบบกำลังพากลับไปหน้าทำรายการแลกเปลี่ยนเดิมครับ...');
@@ -285,13 +322,17 @@ onCancel() {
     this.imagePreviews = [];
     this.isAddingNewCategory = false;
     this.newCategoryName = '';
+    
+    this.usageYears = null;
+    this.usageMonths = null;
+    this.usageDays = null;
 
     this.productForm = {
       name: '',
       description: '',
       price: null,
       originalPrice: null,
-      conditionGrade: '',
+      conditionGrade: '100', 
       defectDescription: '',
       usageDuration: '',
       isAccessoriesComplete: false,

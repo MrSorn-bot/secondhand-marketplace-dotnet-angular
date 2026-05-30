@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient ,HttpParams} from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment'; 
 import { Pagination } from '../../shared/models/pagination';
@@ -20,8 +20,14 @@ export class ProductService {
     return this.http.get<Pagination<Product>>(this.baseUrl + 'products/my-products');
   }
 
-  getProducts() {
-    return this.http.get<Pagination<Product>>(this.baseUrl + 'products'); 
+ getProducts(shopId?: number) {
+    let params = new HttpParams();
+    
+    if (shopId) {
+      params = params.append('shopId', shopId.toString());
+    }
+
+    return this.http.get<Pagination<Product>>(this.baseUrl + 'products', { params }); 
   }
 
   getCategories() {
@@ -39,4 +45,5 @@ export class ProductService {
   deleteProduct(id: number) {
     return this.http.delete(this.baseUrl + 'products/' + id);
   }
+  
 }

@@ -20,10 +20,9 @@ export const routes: Routes = [
   // 🛒 โซนผู้ซื้อ (Buyer)
   { 
     path: 'orders', 
-    // ⭐️ ปรับมาใช้ Lazy loading แบบเดียวกับเพื่อนๆ
     loadComponent: () => import('./features/orders/customer/order-list/order-list.component').then(m => m.OrderListComponent),
     title: 'ประวัติการสั่งซื้อ - SecondHand Shop',
-    canActivate: [authGuard] // ⭐️ เพิ่ม Guard ป้องกันคนไม่ได้ล็อกอิน
+    canActivate: [authGuard]
   },
 
   // 🏪 โซนหลังบ้านผู้ขาย (Seller)
@@ -53,6 +52,15 @@ export const routes: Routes = [
     canActivate: [authGuard] 
   },
 
+  // ==========================================
+  // ⭐️ เพิ่ม Route หน้าร้านค้า (Shop Profile) ตรงนี้ครับ
+  // ==========================================
+  { 
+    path: 'shop/:id', 
+    loadComponent: () => import('./features/shop/shop-profile/shop-profile.component').then(m => m.ShopProfileComponent) 
+  },
+  // ==========================================
+
   { 
     path: 'product/:id', 
     loadComponent: () => import('./features/product-detail/product-detail.component').then(m => m.ProductDetailComponent) 
@@ -74,10 +82,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/checkout/checkout-success/checkout-success.component').then(m => m.CheckoutSuccessComponent),
     canActivate: [authGuard] 
   },
-// 1. ฝั่งลูกค้า: หน้าดูรายการทั้งหมดที่เคยส่งขอแลก
+
+  // 1. ฝั่งลูกค้า: หน้าดูรายการทั้งหมดที่เคยส่งขอแลก
   { 
-    path: 'exchange/customer', 
-    loadComponent: () => import('./features/exchange/customer/exchange-list/exchange-list.component').then(m => m.ExchangeListComponent),
+    path: 'exchange', 
+    loadComponent: () => import('./features/exchange/exchange-list/exchange-list.component').then(m => m.ExchangeListComponent),
     canActivate: [authGuard]
   },
   // 2. ฝั่งลูกค้า: หน้าดูรายละเอียดดีลที่ส่งไป
@@ -87,19 +96,23 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   
-  // 3. ฝั่งร้านค้า: หน้าดูรายการที่มีคนส่งของมาขอแลก
-  { 
-    path: 'exchange/seller', 
-    loadComponent: () => import('./features/exchange/seller/exchange-list/exchange-list.component').then(m => m.ExchangeListComponent),
-    canActivate: [authGuard]
-  },
   // 4. ฝั่งร้านค้า: หน้าดูรายละเอียดดีลที่มีคนเสนอมา
   { 
-    path: 'exchange/seller/detail/:id', 
+    path: 'seller-dashboard/exchange/detail/:id', 
     loadComponent: () => import('./features/exchange/seller/exchange-detail/exchange-detail.component').then(m => m.ExchangeDetailComponent),
     canActivate: [authGuard]
   },
+  { 
+    path: 'chat', 
+    loadComponent: () => import('./features/chatlist/chatlist.component').then(m => m.ChatlistComponent),
+    canActivate: [authGuard] 
+  },
   
+  { 
+    path: 'shops', 
+    loadComponent: () => import('./features/shop/shop-list/shop-list.component').then(m => m.ShopListComponent),
+    title: 'ร้านค้าทั้งหมด - SecondHand Shop'
+  },
   // หน้า Error หรือหาไม่เจอ
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ];

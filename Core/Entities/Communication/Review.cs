@@ -8,10 +8,17 @@ namespace Core.Entities.Communication
 {
     public class Review:BaseEntity
     {
-    
+
+        public int ShopId { get; set; }
+        public Shop Shop { get; set; }
+
         public int ProductId { get; set; }
+        public Product Product { get; set; }
+
 
         public string UserId { get; set; }
+        public AppUser User { get; set; }
+
 
         public int Rating { get; set; }
 
@@ -21,8 +28,6 @@ namespace Core.Entities.Communication
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
-        public Product Product { get; set; }
 
-        public AppUser User { get; set; }
     }
 }

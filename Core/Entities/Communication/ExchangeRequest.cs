@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Core.Entities.Enum;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,7 +17,7 @@ namespace Core.Entities.Communication
 
         public string? Message { get; set; }
 
-        public string Status { get; set; }
+        public ExchangeStatus Status { get; set; } = ExchangeStatus.Pending;
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 

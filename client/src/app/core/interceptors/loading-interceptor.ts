@@ -10,7 +10,7 @@ export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
   busyService.busy();
 
   return next(req).pipe(
-    environment.production ? identity : delay(500),
+    environment.production ? identity : delay(100),
     finalize(() => busyService.idle())
   );
 };

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Core.Entities.Communication;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -27,5 +28,6 @@ namespace Core.Entities
         public AppUser User { get; set; }
 
         public ICollection<Product>? Products { get; set; }
+        public ICollection<Review>? Reviews { get; set; }
     }
 }

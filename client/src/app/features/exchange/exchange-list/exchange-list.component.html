@@ -1,0 +1,86 @@
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div>
+      <h1 class="text-3xl font-black text-gray-900 mb-2">🔄 จัดการข้อเสนอแลกเปลี่ยน</h1>
+      <p class="text-gray-500">ตรวจสอบข้อเสนอทั้งที่คุณได้รับจากลูกค้า และที่คุณส่งไปขอแลกร้านอื่น</p>
+    </div>
+
+    <div class="flex bg-gray-100 p-1.5 rounded-xl shrink-0 w-full md:w-auto overflow-x-auto">
+      <button (click)="setTab('received')" 
+              [ngClass]="activeTab === 'received' ? 'bg-white text-blue-600 shadow-sm border border-gray-200' : 'text-gray-500 hover:text-gray-700 border border-transparent'"
+              class="flex-1 md:flex-none px-6 py-2.5 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+        📥 ข้อเสนอรับแลก (ถูกขอ)
+      </button>
+      <button (click)="setTab('sent')" 
+              [ngClass]="activeTab === 'sent' ? 'bg-white text-purple-600 shadow-sm border border-gray-200' : 'text-gray-500 hover:text-gray-700 border border-transparent'"
+              class="flex-1 md:flex-none px-6 py-2.5 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 whitespace-nowrap">
+        📤 ข้อเสนอของฉัน (ไปขอเขา)
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="flex justify-center items-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2" [ngClass]="activeTab === 'received' ? 'border-blue-600' : 'border-purple-600'"></div>
+    </div>
+  } @else if (exchangeRequests.length === 0) {
+    <div class="text-center bg-gray-50 rounded-2xl p-12 border border-gray-100">
+      <span class="text-5xl mb-4 block">{{ activeTab === 'received' ? '🔔' : '📦' }}</span>
+      <h3 class="text-lg font-bold text-gray-700">
+        {{ activeTab === 'received' ? 'ยังไม่มีใครส่งข้อเสนอเข้ามาครับ' : 'คุณยังไม่เคยส่งข้อเสนอแลกเปลี่ยน' }}
+      </h3>
+      <p class="text-gray-400 text-sm mt-1">
+        {{ activeTab === 'received' ? 'หากมีลูกค้าสนใจนำสิ่งของมาขอแลกเปลี่ยน ระบบจะแจ้งให้ทราบที่หน้านี้ทันที' : 'เมื่อคุณเจอสินค้าที่ถูกใจและกดยื่นข้อเสนอแลกเปลี่ยน รายการจะมาขึ้นที่นี่ครับ' }}
+      </p>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 gap-4">
+      @for (req of exchangeRequests; track req.id) {
+        
+        <div (click)="viewDetail(req.id)" 
+             class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-6"
+             [ngClass]="activeTab === 'received' ? 'hover:border-blue-300' : 'hover:border-purple-300'">
+          
+          <div class="flex items-center gap-4 flex-1">
+            
+            <div class="flex items-center gap-3 p-2 rounded-xl border w-5/12"
+                 [ngClass]="activeTab === 'received' ? 'bg-blue-50/40 border-blue-100' : 'bg-gray-50 border-gray-100'">
+              <img [src]="req.offeredProductImg" class="w-12 h-12 rounded-lg object-cover bg-white border shrink-0">
+              <div class="min-w-0">
+                <span class="text-xs font-bold block" [ngClass]="activeTab === 'received' ? 'text-blue-600' : 'text-purple-600'">
+                  {{ activeTab === 'received' ? 'ของที่ลูกค้าเสนอ' : 'ของฉัน' }}
+                </span>
+                <p class="text-sm font-bold text-gray-900 truncate">{{ req.offeredProduct?.name || req.offeredProductName }}</p>
+              </div>
+            </div>
+
+            <div class="text-gray-400 font-bold text-xl w-2/12 text-center" [class.animate-pulse]="activeTab === 'received' && (req.status === 0 || req.status === 'Pending')">
+              {{ activeTab === 'received' ? '⬅️' : '🔄' }}
+            </div>
+
+            <div class="flex items-center gap-3 p-2 rounded-xl border w-5/12"
+                 [ngClass]="activeTab === 'received' ? 'bg-gray-50 border-gray-100' : 'bg-purple-50/40 border-purple-100'">
+              <img [src]="req.ownerProductImg" class="w-12 h-12 rounded-lg object-cover bg-white border shrink-0">
+              <div class="min-w-0">
+                <span class="text-xs font-semibold block text-gray-500">
+                  {{ activeTab === 'received' ? 'สินค้าในร้านของคุณ' : 'อยากแลกกับร้าน: ' + (req.ownerProduct?.shopName || req.ownerShopName) }}
+                </span>
+                <p class="text-sm font-bold text-gray-900 truncate">{{ req.ownerProduct?.name || req.ownerProductName }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between md:justify-end gap-4 border-t pt-3 md:pt-0 md:border-none">
+            <span class="text-xs text-gray-400 font-medium whitespace-nowrap">
+              {{ activeTab === 'received' ? 'ได้รับ' : 'ส่ง' }}เมื่อ: {{ req.createdAt | date:'dd/MM/yyyy' }}
+            </span>
+            <span class="px-3 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap" [ngClass]="getStatusClass(req.status)">
+              {{ getStatusText(req.status) }}
+            </span>
+          </div>
+
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -39,8 +39,8 @@ export class ExchangeDetailComponent implements OnInit {
       next: (res: any) => {
         this.request = res;
         if (this.request) {
-          this.ownerMainImg = ImageHelper.getPrimaryImageUrl(this.request.ownerProduct?.imageUrl?.split(',')[0]);
-          this.offeredMainImg = ImageHelper.getPrimaryImageUrl(this.request.offeredProduct?.imageUrl?.split(',')[0]);
+          this.ownerMainImg = ImageHelper.getPrimaryImageUrl(this.request.ownerProductImage?.split(',')[0]);
+          this.offeredMainImg = ImageHelper.getPrimaryImageUrl(this.request.offeredProductImage?.split(',')[0]);
         }
         this.isLoading = false;
         this.cdr.detectChanges();
