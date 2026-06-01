@@ -14,6 +14,7 @@ export interface User {
 
 // 2. Interface สำหรับที่อยู่ (อิงตาม AddressDto )
 export interface Address {
+  id?: number;
   receiverName?: string;
   phoneNumber: string;
   addressLine: string;

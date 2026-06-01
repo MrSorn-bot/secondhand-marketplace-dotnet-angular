@@ -24,7 +24,7 @@ export class ExchangeDetailComponent implements OnInit {
 
   ownerMainImg = '';
   offeredMainImg = '';
-  isProcessing = false; // ตัวแปรบล็อกปุ่มขณะกดยิง API ป้องกันการเบิ้ลคลิก
+  isProcessing = false;
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
@@ -52,37 +52,45 @@ export class ExchangeDetailComponent implements OnInit {
     });
   }
 
-  // ✅ ปุ่มยอมรับข้อเสนอแลกของ
-  acceptOffer() {
-    if (confirm('🎉 คุณตัดสินใจยอมรับข้อเสนอแลกเปลี่ยนนี้ใช่หรือไม่? หลังจากกดตกลง ระบบจะทำการแลกสินค้าทันที')) {
-      this.isProcessing = true;
-      this.exchangeService.approveExchangeRequest(this.requestId).subscribe({
-        next: () => {
-          this.toastr.success('ดีลจับคู่สำเร็จแล้ว! ระบบอัปเดตสถานะคลังสินค้าเรียบร้อย', 'ดีลสำเร็จ 🤝');
-          this.isProcessing = false;
-          this.router.navigate(['/exchange/seller']);
-        },
-        error: (err) => {
-          this.isProcessing = false;
-          this.toastr.error(err.error?.message || 'เกิดข้อผิดพลาดในการรับคำขอ', 'จับคู่ล้มเหลว');
-        }
-      });
+  // ⭐️ ฟังก์ชันทักแชทหาคนขอแลก
+  goToChat() {
+    // ฝั่งผู้ขาย คู่สนทนาคือ "คนยื่นข้อเสนอ (Requester)"
+    const partnerId = this.request.requesterId; 
+    const partnerName = this.request.requesterName || 'ลูกค้า'; 
+    const productId = this.request.ownerProductId;
+    const productName = this.request.ownerProductName;
+    const productImage = this.request.ownerProductImage ? this.request.ownerProductImage.split(',')[0] : '';
+
+    if (!partnerId) {
+      this.toastr.error('ไม่พบรหัสลูกค้า กรุณาลองใหม่อีกครั้ง', 'ข้อผิดพลาด');
+      return;
     }
+
+    this.router.navigate(['/chat'], {
+      queryParams: {
+        partnerId: partnerId,
+        partnerName: partnerName,
+        productId: productId,
+        productName: productName,
+        productImage: productImage,
+        exchangeId: this.request.id
+      }
+    });
   }
 
-  // ❌ ปุ่มปฏิเสธข้อเสนอแลกของ
-  rejectOffer() {
-    if (confirm('คุณต้องการ "ปฏิเสธ" ข้อเสนอแลกเปลี่ยนสิ่งของชิ้นนี้ใช่หรือไม่?')) {
+  // ⭐️ ฟังก์ชันเดียวจัดการได้ทุกสถานะ (รับค่า 1=อนุมัติ, 2=ปฏิเสธ, 4=สำเร็จ, 5=ล้มดีล)
+  updateStatus(newStatus: number, confirmMsg: string) {
+    if (confirm(confirmMsg)) {
       this.isProcessing = true;
-      this.exchangeService.rejectExchangeRequest(this.requestId).subscribe({
+      this.exchangeService.updateExchangeStatus(this.requestId, newStatus).subscribe({
         next: () => {
-          this.toastr.warning('ปฏิเสธข้อเสนอแลกเปลี่ยนเรียบร้อยแล้ว', 'ส่งคำปฏิเสธ');
+          this.toastr.success('อัปเดตสถานะสำเร็จ', 'ดำเนินการเรียบร้อย');
           this.isProcessing = false;
-          this.router.navigate(['/exchange/seller']);
+          this.loadDetail(); // รีโหลดหน้าเพื่ออัปเดต UI ทันที
         },
         error: (err) => {
           this.isProcessing = false;
-          this.toastr.error(err.error?.message || 'เกิดข้อผิดพลาด', 'ทำรายการไม่สำเร็จ');
+          this.toastr.error(err.error?.message || 'เกิดข้อผิดพลาดในการอัปเดตสถานะ', 'ข้อผิดพลาด');
         }
       });
     }

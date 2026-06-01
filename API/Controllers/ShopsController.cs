@@ -2,9 +2,11 @@
 using API.DTOs.CreateDtos;
 using API.Extensions;
 using Core.Entities;
+using Core.Interface;
 using Core.Interface.Specifications;
 using Core.Interfaces;
 using Core.Specifications;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity; // ⭐️ 1. เพิ่ม using สำหรับ Identity
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +18,7 @@ namespace API.Controllers;
 public class ShopsController(
     IUnitOfWork unit,
     UserManager<AppUser> userManager,
-    SignInManager<AppUser> signInManager) : BaseApiController
+    SignInManager<AppUser> signInManager, IFileUpload fileUpload) : BaseApiController
 {
     [HttpGet("my-shop")]
     public async Task<ActionResult<ShopDto>> GetMyShop()
@@ -72,19 +74,20 @@ public class ShopsController(
 
         return BadRequest("เกิดข้อผิดพลาดในการสร้างคลังสินค้า");
     }
+    // ⭐️ อย่าลืม Inject IFileUpload บน Constructor ของ Controller ด้วยนะครับ
+    // public class ShopsController(IUnitOfWork unit, UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IFileUpload fileUpload) : BaseApiController
+
     [HttpPost]
-    public async Task<ActionResult<ShopDto>> CreateShop(ShopCreateDto shopDto)
+    public async Task<ActionResult<ShopDto>> CreateShop([FromForm] ShopCreateDto shopDto) // ⭐️ เปลี่ยนเป็น [FromForm]
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId == null) return Unauthorized();
 
-        // 1. เช็คว่ามีร้านค้าอยู่แล้วหรือไม่
         var spec = new ShopByUserIdSpecification(userId);
         var existingShop = await unit.Repository<Shop>().GetEntityWithSpec(spec);
 
         if (existingShop != null) return BadRequest("คุณมีร้านค้าอยู่แล้วในระบบ");
 
-        // 2. สร้างออบเจ็กต์ร้านค้า
         var shop = new Shop
         {
             UserId = userId,
@@ -95,7 +98,12 @@ public class ShopsController(
             CreatedAt = DateTime.Now
         };
 
-        // 3. ถ้าผู้ใช้ส่งที่อยู่มาด้วย ให้สร้างที่อยู่ผูกกับร้านค้า
+        // ⭐️ เพิ่มการอัปโหลดรูปลงโฟลเดอร์ images/shops
+        if (shopDto.LogoFile != null && shopDto.LogoFile.Length > 0)
+        {
+            shop.Logo = await fileUpload.UploadFile(shopDto.LogoFile, @"images\shops");
+        }
+
         if (shopDto.ShopAddress != null)
         {
             shop.ShopAddress = new Address
@@ -114,21 +122,14 @@ public class ShopsController(
 
         unit.Repository<Shop>().Add(shop);
 
-        // 4. บันทึกลงฐานข้อมูล
         if (await unit.Complete())
         {
-            // ⭐️ 5. เพิ่ม Logic การเลื่อนขั้นเป็น Seller ตรงนี้
             var user = await userManager.FindByIdAsync(userId);
             if (user != null && !await userManager.IsInRoleAsync(user, "Seller"))
             {
                 var roleResult = await userManager.AddToRoleAsync(user, "Seller");
-                if (roleResult.Succeeded)
-                {
-                    // รีเฟรช Cookie ให้จำสิทธิ์ Seller ใหม่ทันที
-                    await signInManager.RefreshSignInAsync(user);
-                }
+                if (roleResult.Succeeded) await signInManager.RefreshSignInAsync(user);
             }
-
             return Ok(shop.ToDto());
         }
 

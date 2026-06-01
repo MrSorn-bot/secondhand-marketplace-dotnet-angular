@@ -16,6 +16,12 @@ export const routes: Routes = [
     path: 'account/register', 
     loadComponent: () => import('./features/account/register/register.component').then(m => m.RegisterComponent) 
   },
+  { 
+    path: 'account/profile', 
+    loadComponent: () => import('./features/account/user-profile/user-profile.component').then(m => m.UserProfileComponent),
+    title: 'ตั้งค่าบัญชีส่วนตัว - SecondHand Shop',
+    canActivate: [authGuard] 
+  },
   
   // 🛒 โซนผู้ซื้อ (Buyer)
   { 
@@ -25,7 +31,9 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
 
+  // ==========================================
   // 🏪 โซนหลังบ้านผู้ขาย (Seller)
+  // ==========================================
   { 
     path: 'create-shop', 
     loadComponent: () => import('./features/shop/create-shop/create-shop.component').then(m => m.CreateShopComponent),
@@ -34,6 +42,12 @@ export const routes: Routes = [
   { 
     path: 'seller-dashboard', 
     loadComponent: () => import('./features/shop/seller-dashboard/seller-dashboard.component').then(m => m.SellerDashboardComponent),
+    canActivate: [authGuard] 
+  },
+  { 
+    path: 'seller-dashboard/settings', 
+    loadComponent: () => import('./features/shop/shop-settings/shop-settings.component').then(m => m.ShopSettingsComponent),
+    title: 'ตั้งค่าร้านค้า - SecondHand Shop',
     canActivate: [authGuard] 
   },
   { 
@@ -51,19 +65,22 @@ export const routes: Routes = [
     loadComponent: () => import('./features/orders/seller/scan-shipment/scan-shipment.component').then(m => m.ScanShipmentComponent),
     canActivate: [authGuard] 
   },
+  { 
+    path: 'seller-dashboard/exchange/detail/:id', 
+    loadComponent: () => import('./features/exchange/seller/exchange-detail/exchange-detail.component').then(m => m.ExchangeDetailComponent),
+    canActivate: [authGuard]
+  },
+  // ==========================================
 
-  // ==========================================
-  // ⭐️ เพิ่ม Route หน้าร้านค้า (Shop Profile) ตรงนี้ครับ
-  // ==========================================
+  // ⭐️ Route หน้าร้านค้า (Shop Profile)
   { 
     path: 'shop/:id', 
     loadComponent: () => import('./features/shop/shop-profile/shop-profile.component').then(m => m.ShopProfileComponent) 
   },
-  // ==========================================
 
   { 
     path: 'product/:id', 
-    loadComponent: () => import('./features/product-detail/product-detail.component').then(m => m.ProductDetailComponent) 
+    loadComponent: () => import('./features/products/product-detail/product-detail.component').then(m => m.ProductDetailComponent) 
   },
 
   // 💳 โซนการสั่งซื้อ
@@ -96,12 +113,7 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   
-  // 4. ฝั่งร้านค้า: หน้าดูรายละเอียดดีลที่มีคนเสนอมา
-  { 
-    path: 'seller-dashboard/exchange/detail/:id', 
-    loadComponent: () => import('./features/exchange/seller/exchange-detail/exchange-detail.component').then(m => m.ExchangeDetailComponent),
-    canActivate: [authGuard]
-  },
+  // 💬 แชท
   { 
     path: 'chat', 
     loadComponent: () => import('./features/chatlist/chatlist.component').then(m => m.ChatlistComponent),
@@ -113,6 +125,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/shop/shop-list/shop-list.component').then(m => m.ShopListComponent),
     title: 'ร้านค้าทั้งหมด - SecondHand Shop'
   },
+  { 
+  path: 'products', 
+  loadComponent: () => import('./features/products/product-list/product-list.component').then(m => m.ProductListComponent),
+  title: 'สินค้าทั้งหมด - SecondHand Shop'
+},
   // หน้า Error หรือหาไม่เจอ
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ];

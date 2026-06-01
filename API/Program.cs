@@ -55,13 +55,15 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(x => x
     .AllowAnyHeader()
     .AllowAnyMethod()
     .AllowCredentials()
-    .WithOrigins("http://localhost:4200", "https://localhost:4200"));
+    .WithOrigins("http://localhost:4200", "https://localhost:4200", "http://10.103.0.17"));
+//.WithOrigins("http://localhost:4200", "https://localhost:4200"));
+
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -71,7 +73,8 @@ app.UseStaticFiles();
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(
-        Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "myshop")),
+        //Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "myshop")),
+        Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "myshop")),
     RequestPath = ""
 });
 app.MapControllers();
@@ -81,19 +84,28 @@ app.MapHub<ChatHub>("/hub/chat");
 app.MapFallbackToController("Index", "Fallback");
 
 
+// ⭐️ 1. ดึง scope ออกมาไว้ข้างนอก try เพื่อให้ catch มองเห็นด้วย
+using var scope = app.Services.CreateScope();
+var services = scope.ServiceProvider;
+
 try
 {
-    using var scope = app.Services.CreateScope();
-    var services = scope.ServiceProvider;
     var context = services.GetRequiredService<StoreContext>();
-    //var userManager = services.GetRequiredService<UserManager<AppUser>>();
-   // await context.Database.MigrateAsync();
-    //await StoreContextSeed.SeedAsync(context, userManager);
+    var userManager = services.GetRequiredService<UserManager<AppUser>>();
+
+    // ดึง loggerFactory เพื่อส่งเข้าไปใน SeedAsync
+    var loggerFactory = services.GetRequiredService<ILoggerFactory>();
+
+    await context.Database.MigrateAsync();
+    await StoreContextSeed.SeedAsync(context, userManager, loggerFactory);
 }
 catch (Exception e)
 {
     Console.WriteLine(e);
-    throw;
+
+    // ⭐️ 2. ในบล็อก catch ให้ดึง Logger จาก services แทนการใช้ loggerFactory จากใน try
+    var logger = services.GetRequiredService<ILogger<Program>>();
+    logger.LogError(e, "เกิดข้อผิดพลาดในการทำ Migration หรือ Seeding");
 }
 
 app.Run();

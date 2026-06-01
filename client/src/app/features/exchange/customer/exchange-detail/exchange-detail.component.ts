@@ -32,40 +32,12 @@ export class ExchangeDetailComponent implements OnInit {
       this.loadDetail();
     }
   }
-// ⭐️ เพิ่มฟังก์ชันนี้เข้าไปด้านล่างสุดของคลาส ExchangeDetailComponent
-  goToChat() {
-    console.log('ข้อมูล Request ที่ได้จาก API:', this.request);
 
-    // ⭐️ ดึงค่าให้ตรงกับโครงสร้าง JSON ที่ C# ส่งมา
-    const partnerId = this.request.ownerId; // ตัวแปรใหม่ที่เราเพิ่งเพิ่มใน C#
-    const partnerName = this.request.ownerShopName || 'ร้านค้าคู่กรณี'; // ตัวแปรใหม่
-    const productId = this.request.ownerProductId;
-    const productName = this.request.ownerProductName;
-    const productImage = this.request.ownerProductImage ? this.request.ownerProductImage.split(',')[0] : '';
-
-    if (!partnerId) {
-      this.toastr.error('ไม่พบรหัสเจ้าของร้าน กรุณาลองใหม่อีกครั้ง', 'ข้อผิดพลาด');
-      return;
-    }
-
-    // 🚀 ส่งข้อมูลครบชุดไปที่หน้าแชท
-    this.router.navigate(['/chat'], {
-      queryParams: {
-        partnerId: partnerId,
-        partnerName: partnerName,
-        productId: productId,
-        productName: productName,
-        productImage: productImage,
-        exchangeId: this.request.id
-      }
-    });
-  }
   loadDetail() {
     this.exchangeService.getExchangeRequestDetail(this.requestId).subscribe({
       next: (res: any) => {
         this.request = res;
         
-        // จัดการแปลงที่อยู่รูปภาพ
         if (this.request) {
          this.ownerMainImg = ImageHelper.getPrimaryImageUrl(this.request.ownerProductImage?.split(',')[0]);
           this.offeredMainImg = ImageHelper.getPrimaryImageUrl(this.request.offeredProductImage?.split(',')[0]);
@@ -81,16 +53,42 @@ export class ExchangeDetailComponent implements OnInit {
     });
   }
 
-  // ฟังก์ชันให้ลูกค้ากดยกเลิกข้อเสนอตัวเอง (ทำได้เฉพาะตอนสถานะเป็น Pending)
-  cancelRequest() {
-    if (confirm('คุณแน่ใจหรือไม่ว่าต้องการ "ยกเลิก" ข้อเสนอแลกเปลี่ยนนี้?')) {
-      this.exchangeService.cancelExchangeRequest(this.requestId).subscribe({
+  goToChat() {
+    const partnerId = this.request.ownerId; 
+    const partnerName = this.request.ownerShopName || 'ร้านค้าคู่กรณี'; 
+    const productId = this.request.ownerProductId;
+    const productName = this.request.ownerProductName;
+    const productImage = this.request.ownerProductImage ? this.request.ownerProductImage.split(',')[0] : '';
+
+    if (!partnerId) {
+      this.toastr.error('ไม่พบรหัสเจ้าของร้าน กรุณาลองใหม่อีกครั้ง', 'ข้อผิดพลาด');
+      return;
+    }
+
+    this.router.navigate(['/chat'], {
+      queryParams: {
+        partnerId: partnerId,
+        partnerName: partnerName,
+        productId: productId,
+        productName: productName,
+        productImage: productImage,
+        exchangeId: this.request.id
+      }
+    });
+  }
+
+  // ⭐️ ฟังก์ชันอัปเดตสถานะแบบครอบจักรวาล
+  updateStatus(newStatus: number, confirmMsg: string) {
+    if (confirm(confirmMsg)) {
+      // 💡 ข้อแนะนำ: ตรวจสอบให้แน่ใจว่าใน ExchangeService มีฟังก์ชันอัปเดตสถานะ
+      // เช่น updateExchangeStatus(id, status) ที่เรียก API PUT
+      this.exchangeService.updateExchangeStatus(this.requestId, newStatus).subscribe({
         next: () => {
-          this.toastr.success('ยกเลิกข้อเสนอสำเร็จแล้ว', 'สำเร็จ');
-          this.router.navigate(['/exchange/customer']);
+          this.toastr.success('อัปเดตสถานะการแลกเปลี่ยนสำเร็จ', 'สำเร็จ');
+          this.loadDetail(); // โหลดหน้าจอใหม่เพื่อดึง Badge สถานะล่าสุด
         },
         error: (err) => {
-          this.toastr.error(err.error?.message || 'ไม่สามารถยกเลิกคำขอได้', 'เกิดข้อผิดพลาด');
+          this.toastr.error(err.error?.message || 'เกิดข้อผิดพลาดในการอัปเดตสถานะ', 'ข้อผิดพลาด');
         }
       });
     }

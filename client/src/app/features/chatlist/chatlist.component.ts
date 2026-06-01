@@ -52,10 +52,10 @@ export class ChatlistComponent implements OnInit, OnDestroy, AfterViewChecked {
   ngOnInit(): void {
     this.currentUser = this.accountService.currentUser();
     this.loadMyChats();
-    
     this.chatService.createHubConnection();
     this.chatService.messageThread$.subscribe(msgs => {
       this.messages = msgs;
+
     });
 
     this.route.queryParams.subscribe(params => {
