@@ -45,7 +45,6 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.currentUser = this.accountService.currentUser();
     this.loadMyChats();
     this.chatService.createHubConnection();
-
     this.chatService.messageThread$.subscribe(msgs => {
       this.messages = msgs;
     });

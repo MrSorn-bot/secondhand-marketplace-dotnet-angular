@@ -130,7 +130,7 @@ namespace API.Controllers
             if (request == null) return NotFound("ไม่พบข้อมูลข้อเสนอนี้");
 
             var isRequester = request.RequesterId == userId;
-            var isOwner = request.OwnerProduct.Shop.UserId == userId;
+            var isOwner = request.OwnerProduct?.Shop?.UserId == userId;
 
             if (!isRequester && !isOwner)
             {
@@ -142,14 +142,33 @@ namespace API.Controllers
         }
 
         // ==========================================
-        // 7. เปลี่ยนแปลงสถานะข้อเสนอ (รวมลอจิกเคลียร์ตะกร้า)
+        // ⭐️ 7. อัปเดตสถานะ (รวมฝั่ง "คนขอ" และ "คนถูกขอ")
         // ==========================================
         [HttpPut("{id}/status")]
         public async Task<ActionResult> UpdateExchangeStatus(int id, [FromBody] ExchangeStatus status)
         {
-            var request = await unit.Repository<ExchangeRequest>().GetByIdAsync(id);
-            if (request == null) return NotFound("ไม่พบข้อเสนอนี้");
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+            // ⭐️ ต้องดึงด้วย Specification เพื่อให้มัน Include ค่า OwnerProduct.Shop ออกมาได้
+            var spec = new ExchangeRequestSpecification(id);
+            var request = await unit.Repository<ExchangeRequest>().GetEntityWithSpec(spec);
+
+            if (request == null) return NotFound(new { message = "ไม่พบข้อเสนอนี้" });
+
+            // ⭐️ ตรวจสอบสิทธิ์
+            var isRequester = request.RequesterId == userId;                      // ฝั่งคนขอ
+            var isOwner = request.OwnerProduct?.Shop?.UserId == userId;           // ฝั่งคนถูกขอ (ผู้ขาย)
+
+            if (!isRequester && !isOwner)
+                return Unauthorized(new { message = "คุณไม่มีสิทธิ์อัปเดตสถานะของข้อเสนอนี้" });
+
+            // ป้องกันการแก้ไขซ้ำซ้อนถ้าสถานะจบไปแล้ว
+            if (request.Status == ExchangeStatus.Completed || request.Status == ExchangeStatus.Failed || request.Status == ExchangeStatus.Rejected || request.Status == ExchangeStatus.Cancelled)
+            {
+                return BadRequest(new { message = "ข้อเสนอนี้สิ้นสุดไปแล้ว ไม่สามารถเปลี่ยนสถานะได้อีก" });
+            }
+
+            // อัปเดตสถานะ
             request.Status = status;
             unit.Repository<ExchangeRequest>().Update(request);
 
@@ -170,21 +189,18 @@ namespace API.Controllers
                     unit.Repository<Product>().Update(targetProduct);
                     unit.Repository<Product>().Update(offeredProduct);
 
-                    // ==========================================
-                    // ⭐️ กวาดล้างตะกร้าและข้อเสนออื่นๆ
-                    // ==========================================
+                    // กวาดล้างข้อเสนออื่น ๆ และตะกร้าสินค้า
                     var productsToProcess = new List<Product> { targetProduct, offeredProduct };
 
                     foreach (var prod in productsToProcess)
                     {
                         if (prod.Quantity <= 0)
                         {
-                            // 1. ยกเลิกข้อเสนอแลกเปลี่ยนอื่นๆ ที่รออยู่
                             var allExchanges = await unit.Repository<ExchangeRequest>().ListAllAsync();
                             var pendingExchanges = allExchanges.Where(e =>
                                 (e.OwnerProductId == prod.Id || e.OfferedProductId == prod.Id)
                                 && e.Status == ExchangeStatus.Pending
-                                && e.Id != request.Id).ToList(); // ⭐️ ไม่ยกเลิกอันปัจจุบันที่กำลัง Approved
+                                && e.Id != request.Id).ToList();
 
                             foreach (var ex in pendingExchanges)
                             {
@@ -192,7 +208,6 @@ namespace API.Controllers
                                 unit.Repository<ExchangeRequest>().Update(ex);
                             }
 
-                            // 2. กวาดออกจากตะกร้าของทุกคน
                             var allCarts = await unit.Repository<Cart>().ListAllAsync();
                             foreach (var c in allCarts)
                             {
@@ -219,15 +234,18 @@ namespace API.Controllers
                     unit.Repository<Product>().Update(targetProduct);
                     unit.Repository<Product>().Update(offeredProduct);
                 }
+                // 🎉 กรณีที่ 3: สำเร็จ (Completed) -> ไม่ต้องทำอะไรกับสต๊อก เพราะหักไปตั้งแต่ตอน Approved แล้ว
+                // ❌ กรณีที่ 4: ปฏิเสธ/ยกเลิก (Rejected/Cancelled) -> ไม่กระทบสต๊อก
             }
 
-            if (await unit.Complete()) return Ok(new { message = $"เปลี่ยนสถานะสำเร็จ!" });
+            if (await unit.Complete())
+                return Ok(new { message = "อัปเดตสถานะสำเร็จ!" });
 
-            return BadRequest("เกิดข้อผิดพลาดในการเปลี่ยนสถานะ");
+            return BadRequest(new { message = "เกิดข้อผิดพลาดในการเปลี่ยนสถานะ" });
         }
 
         // ==========================================
-        // 8. สำหรับผู้ซื้อ: "ยกเลิกข้อเสนอ" (Delete)
+        // 8. ลบข้อเสนอทิ้ง (Delete) - ใช้เฉพาะกรณีที่อยากลบออกจากประวัติ
         // ==========================================
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteExchangeRequest(int id)

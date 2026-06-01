@@ -38,7 +38,8 @@ public class StoreContext(DbContextOptions options) : IdentityDbContext<AppUser>
     public DbSet<Notification> Notifications { get; set; }
 
     public DbSet<Report> Reports { get; set; }
-    
+    public DbSet<ThaiAddress> ThaiAddresses { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

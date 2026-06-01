@@ -23,13 +23,14 @@
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "outputPath": {
-              "base": "../API/wwwroot/myshop",
-              "browser": ""
+     "architect": {
+  "build": {
+    "builder": "@angular/build:application",
+    "options": {
+      "baseHref": "/cs67/angular/s16/SecondHandShop/",
+      "outputPath": {
+        "base": "../API/wwwroot/myshop",
+        "browser": ""
             },
             "browser": "src/main.ts",
             "polyfills": [      
@@ -45,6 +46,7 @@
             ],
             "styles": [
              "@angular/material/prebuilt-themes/azure-blue.css",
+             "node_modules/@ng-select/ng-select/themes/default.theme.css",
               "src/tailwind.css",
               "src/styles.scss"
             ]

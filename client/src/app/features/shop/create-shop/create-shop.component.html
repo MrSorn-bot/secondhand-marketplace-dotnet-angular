@@ -1,35 +1,74 @@
-<div class="max-w-2xl mx-auto mt-10 bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-  <div class="text-center mb-8">
-    <h2 class="text-3xl font-bold text-gray-900">เปิดร้านค้าของคุณ 🏪</h2>
-    <p class="text-gray-500 mt-2">เริ่มต้นธุรกิจขายของมือสองของคุณได้ง่ายๆ ในไม่กี่ขั้นตอน</p>
+<div class="max-w-4xl mx-auto mt-10 bg-white p-8 rounded-3xl shadow-sm border border-gray-100 mb-20 font-sans">
+  <div class="text-center mb-10">
+    <h2 class="text-3xl font-black text-gray-900">เปิดร้านค้าของคุณ 🏪</h2>
+    <p class="text-gray-500 mt-2">เริ่มต้นธุรกิจขายของมือสองของคุณได้ง่ายๆ พร้อมใส่ที่อยู่คลังสินค้า</p>
   </div>
 
-  <form [formGroup]="shopForm" (ngSubmit)="onSubmit()" class="space-y-6">
+  <form [formGroup]="shopForm" (ngSubmit)="onSubmit()" class="space-y-8">
     
-    <div>
-      <label class="block text-sm font-semibold text-gray-700 mb-1">ชื่อร้านค้า</label>
-      <input type="text" formControlName="shopName" 
-             class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
-             placeholder="เช่น ร้านหนังสือมือสองนายเอ">
+    <div class="flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-2xl bg-gray-50 hover:bg-gray-100 transition-colors">
+      <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-lg mb-4 bg-gray-200 flex items-center justify-center">
+        @if (logoPreview) {
+          <img [src]="logoPreview" class="w-full h-full object-cover">
+        } @else {
+          <span class="text-4xl text-gray-400">📷</span>
+        }
+      </div>
+      <label class="px-6 py-2.5 bg-white border border-gray-200 text-gray-700 font-bold rounded-full cursor-pointer hover:bg-gray-50 shadow-sm transition">
+        + เลือกรูปลูกโกร้านค้า
+        <input type="file" class="hidden" accept="image/*" (change)="onFileSelected($event)">
+      </label>
     </div>
 
-    <div>
-      <label class="block text-sm font-semibold text-gray-700 mb-1">รายละเอียดร้านค้า</label>
-      <textarea formControlName="description" rows="4"
-                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
-                placeholder="เล่าเรื่องราวหรือสินค้าเด่นของร้านคุณ..."></textarea>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="md:col-span-2">
+        <label class="block text-sm font-bold text-gray-700 mb-2">ชื่อร้านค้า <span class="text-red-500">*</span></label>
+        <input type="text" formControlName="shopName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm font-bold text-gray-700 mb-2">รายละเอียดร้านค้า <span class="text-red-500">*</span></label>
+        <textarea formControlName="description" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm font-bold text-gray-700 mb-2">เบอร์ติดต่อร้านค้า <span class="text-red-500">*</span></label>
+        <input type="text" formControlName="shopPhoneNumber" placeholder="08XXXXXXXX" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
     </div>
 
-    <div>
-      <label class="block text-sm font-semibold text-gray-700 mb-1">เบอร์ติดต่อร้านค้า</label>
-      <input type="text" formControlName="shopPhoneNumber" 
-             class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
-             placeholder="08X-XXX-XXXX">
+    <h3 class="text-xl font-bold text-gray-800 border-b pb-2 mt-8">ที่อยู่คลังสินค้า (สำหรับรับ-ส่งของ)</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="md:col-span-2">
+        <label class="block text-sm font-bold text-gray-700 mb-2">ชื่อผู้ติดต่อ / ผู้ส่ง <span class="text-red-500">*</span></label>
+        <input type="text" formControlName="receiverName" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm font-bold text-gray-700 mb-2">บ้านเลขที่ / ซอย / ถนน <span class="text-red-500">*</span></label>
+        <input type="text" formControlName="addressLine" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-gray-700 mb-2">จังหวัด <span class="text-red-500">*</span></label>
+        <ng-select [items]="provinces" formControlName="province" (change)="onProvinceChange()" placeholder="พิมพ์ค้นหาจังหวัด..." class="custom-ng-select"></ng-select>
+      </div>
+      <div>
+        <label class="block text-sm font-bold text-gray-700 mb-2">เขต / อำเภอ <span class="text-red-500">*</span></label>
+        <ng-select [items]="districts" formControlName="district" (change)="onDistrictChange()" placeholder="พิมพ์ค้นหาอำเภอ..." class="custom-ng-select"></ng-select>
+      </div>
+      <div>
+        <label class="block text-sm font-bold text-gray-700 mb-2">แขวง / ตำบล <span class="text-red-500">*</span></label>
+        <ng-select [items]="subDistricts" formControlName="subDistrict" placeholder="พิมพ์ค้นหาตำบล..." class="custom-ng-select"></ng-select>
+      </div>
+      <div>
+        <label class="block text-sm font-bold text-gray-700 mb-2">รหัสไปรษณีย์ <span class="text-red-500">*</span></label>
+        <input type="text" formControlName="postalCode" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl bg-gray-50 outline-none" readonly>
+      </div>
     </div>
 
-    <button type="submit" [disabled]="shopForm.invalid"
-            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl disabled:bg-gray-400 transition">
-      เปิดร้านค้าเลย!
-    </button>
+    <div class="pt-6">
+      <button type="submit" [disabled]="shopForm.invalid || isSubmitting"
+              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black text-lg py-4 px-4 rounded-xl disabled:bg-gray-300 transition-all shadow-md">
+        {{ isSubmitting ? 'กำลังสร้างร้านค้า...' : '🚀 ยืนยันการเปิดร้านค้า' }}
+      </button>
+    </div>
   </form>
 </div>

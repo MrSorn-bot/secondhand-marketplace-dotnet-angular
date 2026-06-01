@@ -41,21 +41,35 @@ export class AccountService {
       switchMap(() => this.getUserInfo()) 
     );
   }
-
+// ในไฟล์ account.service.ts
+  updateProfile(values: any) {
+    return this.http.put(this.baseUrl + 'account/profile', values).pipe(
+      tap(() => {
+        // อัปเดต state ในหน้าเว็บทันที
+        this.currentUser.update((user) => {
+          if (user) {
+            user.fullName = values.fullName;
+            user.phoneNumber = values.phoneNumber;
+          }
+          return user;
+        });
+      })
+    );
+  }
   register(values: RegisterData) { 
     return this.http.post(this.baseUrl + 'account/register', values, { 
       responseType: 'text' 
     });
   }
 
-  getUserInfo() {
-    return this.http.get<User>(this.baseUrl + 'account/user-info').pipe(
-      map((user) => {
-        this.currentUser.set(user); 
-        return user;
-      })
-    );
-  }
+ getUserInfo() {
+  return this.http.get<User>(this.baseUrl + 'account/user-info').pipe(
+    map((user) => {
+      this.currentUser.set(user);
+      return user;
+    })
+  );
+}
 
   logout() {
     return this.http.post(this.baseUrl + 'account/logout', {}).pipe(

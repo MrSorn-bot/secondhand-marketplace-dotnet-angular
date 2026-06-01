@@ -1,193 +1,185 @@
-<div class="page-wrapper">
+<div class="min-h-screen bg-[#FDFBF6] font-sans pb-20">
 
-  <!-- ═══ HERO ═══ -->
-  <section class="hero">
-    <div class="hero__noise"></div>
-    <div class="hero__grid-lines"></div>
+  <section class="relative bg-emerald-600 pt-16 pb-24 px-6 overflow-hidden shadow-sm">
+    <div class="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMSI+PC9yZWN0Pgo8cGF0aCBkPSJNMCAwTDggOFpNOCAwTDAgOFoiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2Utb3BhY2l0eT0iMC4wNSI+PC9wYXRoPgo8L3N2Zz4=')]"></div>
+    <div class="absolute -top-20 -right-20 w-96 h-96 bg-blue-400 opacity-20 rounded-full blur-3xl"></div>
+    <div class="absolute top-40 -left-20 w-96 h-96 bg-indigo-500 opacity-20 rounded-full blur-3xl"></div>
 
-    <div class="hero__content">
-      <div class="hero__badge">
-        <span class="badge-dot"></span>
+    <div class="relative z-10 max-w-5xl mx-auto text-center">
+      
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-blue-50 text-sm font-bold mb-6">
+        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.8)]"></span>
         ซื้อ · ขาย · แลกเปลี่ยน
       </div>
 
-      <h1 class="hero__title">
-        <span class="title-line1">SecondHand</span>
-        <span class="title-line2">Market<span class="title-dot">.</span></span>
+      <h1 class="text-4xl md:text-6xl font-black text-white mb-4 tracking-tight drop-shadow-md">
+        SecondHand <span class="text-amber-300">Market.</span>
       </h1>
 
-      <p class="hero__sub">
-        ตลาดนัดดิจิทัล ของดีราคาคุ้ม<br>
-        หาเจ้าของใหม่ที่รักมันได้มากกว่า
+      <p class="text-blue-100 text-base md:text-xl max-w-2xl mx-auto mb-10 font-medium">
+        ตลาดนัดดิจิทัล ของดีราคาคุ้ม หาเจ้าของใหม่ที่รักมันได้มากกว่า
       </p>
 
-      <div class="hero__search-wrap">
-        <div class="search-icon">🔍</div>
+      <div class="relative max-w-2xl mx-auto mb-6 group">
+        <span class="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-xl group-focus-within:text-blue-500 transition-colors">🔍</span>
         <input
           type="text"
           [(ngModel)]="searchTerm"
           (input)="applyFilters()"
           placeholder="ค้นหาสินค้าที่ต้องการ..."
-          class="hero__search"
+          class="w-full pl-14 pr-24 py-4 md:py-5 rounded-full bg-white shadow-xl border-2 border-transparent focus:border-blue-400 outline-none text-gray-800 font-medium text-lg transition-all"
         >
-        <div class="search-count" *ngIf="searchTerm">
-          {{ filteredProducts.length }} รายการ
-        </div>
+        @if (searchTerm) {
+          <div class="absolute right-6 top-1/2 -translate-y-1/2 text-sm font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg">
+            {{ filteredProducts.length }} รายการ
+          </div>
+        }
       </div>
 
-      <div class="hero__tags">
-        <span class="tag">📱 มือถือ</span>
-        <span class="tag">👟 แฟชั่น</span>
-        <span class="tag">🎮 เกมส์</span>
-        <span class="tag">📚 หนังสือ</span>
-        <span class="tag">🏠 บ้านและสวน</span>
+      <div class="flex flex-wrap justify-center items-center gap-2 text-sm text-blue-100 font-medium">
+        <span>ฮิตช่วงนี้:</span>
+        <span class="px-3 py-1 bg-blue-700/50 hover:bg-blue-500 rounded-full cursor-pointer transition-colors border border-blue-500/50">📱 มือถือ</span>
+        <span class="px-3 py-1 bg-blue-700/50 hover:bg-blue-500 rounded-full cursor-pointer transition-colors border border-blue-500/50">👟 แฟชั่น</span>
+        <span class="px-3 py-1 bg-blue-700/50 hover:bg-blue-500 rounded-full cursor-pointer transition-colors border border-blue-500/50">🎮 เกมส์</span>
       </div>
-    </div>
 
-    <div class="hero__stats">
-      <div class="stat-pill">🛍️ <strong>ของมือสอง</strong> คัดสรรแล้ว</div>
-      <div class="stat-pill">🔄 <strong>แลกเปลี่ยน</strong> ได้เลย</div>
-      <div class="stat-pill">✅ <strong>เชื่อถือได้</strong> ทุกรายการ</div>
     </div>
   </section>
 
-  <!-- ═══ LOADING ═══ -->
-  @if (isLoading) {
-    <div class="loading-area">
-      <div class="loading-spinner"></div>
-      <p class="loading-text">กำลังรวบรวมของดีมาให้...</p>
+  <div class="max-w-5xl mx-auto px-6 relative z-20 -mt-8 hidden md:block mb-12">
+    <div class="bg-white rounded-2xl shadow-md border border-gray-100 p-2 flex justify-between divide-x divide-gray-100">
+      <div class="flex-1 text-center py-3 text-gray-700 text-sm"><span class="text-xl mr-2">🛍️</span> <strong>ของมือสอง</strong> คัดสรรแล้ว</div>
+      <div class="flex-1 text-center py-3 text-gray-700 text-sm"><span class="text-xl mr-2">🔄</span> <strong>แลกเปลี่ยน</strong> ได้เลย</div>
+      <div class="flex-1 text-center py-3 text-gray-700 text-sm"><span class="text-xl mr-2">✅</span> <strong>เชื่อถือได้</strong> ทุกรายการ</div>
     </div>
-  }
+  </div>
 
-  @else {
+  @if (isLoading) {
+    <div class="py-32 flex flex-col justify-center items-center">
+      <div class="animate-spin rounded-full h-14 w-14 border-4 border-gray-200 border-t-blue-600 mb-4"></div>
+      <p class="text-gray-500 font-bold tracking-wide animate-pulse">กำลังรวบรวมของดีมาให้...</p>
+    </div>
+  } @else {
 
-    <!-- ═══ CATEGORY FILTER ═══ -->
-    <section class="filter-section">
-      <div class="filter-header">
-        <h2 class="section-label">
-          <span class="label-icon">🏷️</span>
-          หมวดหมู่
-        </h2>
-        <div class="category-search-wrap">
-          <span class="csearch-icon">🔍</span>
-          <input
-            type="text"
-            [(ngModel)]="categorySearchTerm"
-            placeholder="ค้นหาหมวดหมู่..."
-            class="category-search"
-          >
+    <div class="w-full px-4 md:px-12 lg:px-16 mt-10 md:mt-0">
+      
+      <section class="bg-white rounded-3xl shadow-sm border border-gray-100 p-5 md:p-6 mb-12 flex flex-col xl:flex-row gap-6 justify-between items-start xl:items-center">
+        
+        <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center w-full xl:w-auto shrink-0">
+          <h2 class="text-lg font-black text-gray-800 flex items-center gap-2">
+            <span class="bg-amber-100 text-amber-600 w-8 h-8 rounded-lg flex items-center justify-center text-sm shadow-sm">🏷️</span> 
+            หมวดหมู่
+          </h2>
+          <div class="relative w-full sm:w-56">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
+            <input
+              type="text"
+              [(ngModel)]="categorySearchTerm"
+              placeholder="ค้นหาหมวดหมู่ย่อย..."
+              class="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-100 text-sm transition-colors"
+            >
+          </div>
         </div>
-      </div>
 
-      <div class="category-chips">
-        <button
-          (click)="toggleCategory('')"
-          class="chip"
-          [class.chip--active]="selectedCategory === ''">
-          ทั้งหมด
-        </button>
-        @for (cat of filteredCategories; track cat) {
+        <div class="flex flex-wrap gap-2 w-full xl:flex-1 xl:justify-end">
           <button
-            (click)="toggleCategory(cat)"
-            class="chip"
-            [class.chip--active]="selectedCategory === cat">
-            {{ cat }}
+            (click)="toggleCategory('')"
+            class="px-5 py-2 rounded-full text-sm font-bold transition-all duration-200"
+            [ngClass]="selectedCategory === '' ? 'bg-blue-600 text-white shadow-md scale-105' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
+            ทั้งหมด
           </button>
-        }
-        @if (filteredCategories.length === 0) {
-          <span class="no-cat-msg">ไม่พบหมวดหมู่ที่ค้นหา</span>
-        }
-      </div>
-    </section>
+          @for (cat of filteredCategories; track cat) {
+            <button
+              (click)="toggleCategory(cat)"
+              class="px-5 py-2 rounded-full text-sm font-bold transition-all duration-200"
+              [ngClass]="selectedCategory === cat ? 'bg-blue-600 text-white shadow-md scale-105' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
+              {{ cat }}
+            </button>
+          }
+        </div>
+      </section>
 
-    <!-- ═══ ALL PRODUCTS ═══ -->
-    <section class="products-section">
-      <div class="section-title-row">
-        <div class="section-title-block">
-          <h2 class="section-title">
+      <section class="mb-16">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 border-b border-gray-200/60 pb-4 gap-2">
+          <h2 class="text-2xl font-black text-gray-900 tracking-tight">
             {{ searchTerm || selectedCategory ? 'ผลการค้นหา' : 'สินค้าทั้งหมด' }}
           </h2>
-          <span class="product-count">{{ filteredProducts.length }} รายการ</span>
+          <span class="text-sm font-bold text-gray-500">พบทั้งหมด <span class="text-blue-600">{{ filteredProducts.length }}</span> รายการ</span>
         </div>
-        <div class="title-ornament"></div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4 md:gap-5">
+          @for (product of filteredProducts; track product.id) {
+            <app-product-card [product]="product" class="h-full block transition-transform duration-300 hover:-translate-y-1.5"></app-product-card>
+          }
+
+          @empty {
+            <div class="col-span-full py-20 flex flex-col items-center text-center bg-white rounded-3xl border border-dashed border-gray-300 shadow-sm">
+              <div class="text-6xl mb-4 opacity-80">📭</div>
+              <h3 class="text-xl font-bold text-gray-800 mb-2">ไม่พบสินค้าที่คุณค้นหา</h3>
+              <p class="text-gray-500 mb-6 text-sm">ลองเปลี่ยนคำค้นหา หรือเลือกหมวดหมู่ใหม่</p>
+              <button (click)="searchTerm = ''; selectedCategory = ''; categorySearchTerm = ''; applyFilters()" class="px-6 py-2.5 bg-blue-50 text-blue-700 font-bold rounded-xl border border-blue-200">ล้างการค้นหา</button>
+            </div>
+          }
+        </div>
+      </section>
+
+      <div class="flex items-center justify-center my-14 opacity-60">
+        <div class="h-px bg-gray-300 w-1/4"></div>
+        <span class="px-4 text-gray-400 font-black tracking-widest text-xs">✦ โซนพิเศษ ✦</span>
+        <div class="h-px bg-gray-300 w-1/4"></div>
       </div>
 
-      <div class="product-grid">
-        @for (product of filteredProducts; track product.id) {
-          <app-product-card [product]="product" class="h-full block"></app-product-card>
+      <div class="space-y-12">
+
+        @if (exchangeableProducts.length > 0) {
+          <section class="bg-purple-50/60 border border-purple-100/80 rounded-3xl p-6 md:p-8 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+              <div class="flex items-center gap-4">
+                <div class="w-11 h-11 bg-purple-200 text-purple-700 rounded-xl flex items-center justify-center text-xl shadow-inner">🔄</div>
+                <div>
+                  <h2 class="text-xl font-black text-gray-900 tracking-tight">เปิดรับแลกเปลี่ยน</h2>
+                  <p class="text-sm text-gray-500 font-medium mt-0.5">เจ้าของยินดีพิจารณาของแลก</p>
+                </div>
+              </div>
+              <span class="bg-purple-600 text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-md">แลกได้เลย</span>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4">
+              @for (product of exchangeableProducts; track product.id) {
+                <app-product-card [product]="product" class="h-full block transition-transform duration-300 hover:-translate-y-1.5"></app-product-card>
+              }
+            </div>
+          </section>
         }
 
-        @empty {
-          <div class="empty-state">
-            <div class="empty-icon">📭</div>
-            <h3 class="empty-title">ไม่พบสินค้าที่คุณค้นหา</h3>
-            <p class="empty-sub">ลองเปลี่ยนคำค้นหา หรือเลือกหมวดหมู่ใหม่</p>
-            <button
-              (click)="searchTerm = ''; selectedCategory = ''; categorySearchTerm = ''; applyFilters()"
-              class="btn-reset">
-              ล้างการค้นหา
-            </button>
-          </div>
+        @if (latestProducts.length > 0) {
+          <section class="bg-amber-50/60 border border-amber-100/80 rounded-3xl p-6 md:p-8 shadow-sm">
+            <div class="flex justify-between items-center mb-6">
+              <div class="flex items-center gap-4">
+                <div class="w-11 h-11 bg-amber-200 text-amber-700 rounded-xl flex items-center justify-center text-xl shadow-inner">✨</div>
+                <div>
+                  <h2 class="text-xl font-black text-gray-900 tracking-tight">อัปเดตล่าสุด</h2>
+                  <p class="text-sm text-gray-500 font-medium mt-0.5">สดๆ ร้อนๆ เพิ่งลงขายในร้าน</p>
+                </div>
+              </div>
+              <span class="bg-amber-500 text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-md">ใหม่!</span>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-4">
+              @for (product of latestProducts; track product.id) {
+                <app-product-card [product]="product" class="h-full block transition-transform duration-300 hover:-translate-y-1.5"></app-product-card>
+              }
+            </div>
+          </section>
         }
+
       </div>
-    </section>
-
-    <!-- ═══ DIVIDER ═══ -->
-    <div class="tape-divider">
-      <span class="tape-text">✦ ของดีมีเรื่องราว ✦</span>
-    </div>
-
-    <!-- ═══ SPECIAL ZONES ═══ -->
-    <div class="zones-wrapper">
-
-      @if (exchangeableProducts.length > 0) {
-        <!-- EXCHANGE ZONE -->
-        <section class="zone zone--exchange">
-          <div class="zone__header">
-            <div class="zone__title-group">
-              <div class="zone__icon-wrap zone__icon-wrap--purple">🔄</div>
-              <div>
-                <h2 class="zone__title">เปิดรับแลกเปลี่ยน</h2>
-                <p class="zone__sub">เจ้าของยินดีพิจารณาของแลก</p>
-              </div>
-            </div>
-            <div class="zone__badge zone__badge--purple">แลกได้</div>
-          </div>
-          <div class="zone__grid">
-            @for (product of exchangeableProducts; track product.id) {
-              <app-product-card [product]="product"></app-product-card>
-            }
-          </div>
-        </section>
-      }
-
-      @if (latestProducts.length > 0) {
-        <!-- LATEST ZONE -->
-        <section class="zone zone--latest">
-          <div class="zone__header">
-            <div class="zone__title-group">
-              <div class="zone__icon-wrap zone__icon-wrap--amber">✨</div>
-              <div>
-                <h2 class="zone__title">อัปเดตล่าสุด</h2>
-                <p class="zone__sub">สดๆ ร้อนๆ เพิ่งลงขาย</p>
-              </div>
-            </div>
-            <div class="zone__badge zone__badge--amber">ใหม่!</div>
-          </div>
-          <div class="zone__grid">
-            @for (product of latestProducts; track product.id) {
-              <app-product-card [product]="product"></app-product-card>
-            }
-          </div>
-        </section>
-      }
 
     </div>
-
-    <!-- ═══ FOOTER STRIP ═══ -->
-    <div class="footer-strip">
-      <span>🌿 ช็อปอย่างมีสติ ลดขยะ เพิ่มคุณค่า</span>
-    </div>
-
   }
+
+  <div class="mt-20 py-8 text-center text-gray-400 text-sm font-medium border-t border-gray-200/40 w-full">
+    <span>🌿 ช็อปอย่างมีสติ ลดขยะ เพิ่มคุณค่า ให้กับโลกใบนี้</span>
+  </div>
+
 </div>

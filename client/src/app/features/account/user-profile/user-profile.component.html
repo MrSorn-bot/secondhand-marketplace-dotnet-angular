@@ -1,0 +1,57 @@
+<div class="max-w-4xl mx-auto px-4 py-10 font-sans">
+  <h2 class="text-3xl font-black text-gray-900 mb-8">⚙️ ตั้งค่าบัญชีผู้ใช้</h2>
+
+  <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 mb-8">
+    <h3 class="text-xl font-bold text-gray-800 mb-6 border-b pb-4">ข้อมูลส่วนตัว</h3>
+    <form (ngSubmit)="saveProfile()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="block text-sm font-bold text-gray-600 mb-2">ชื่อ - นามสกุล</label>
+        <input type="text" [(ngModel)]="userInfo.fullName" name="fullName" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+      </div>
+      <div>
+        <label class="block text-sm font-bold text-gray-600 mb-2">เบอร์โทรศัพท์</label>
+        <input type="text" [(ngModel)]="userInfo.phoneNumber" name="phoneNumber" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+      </div>
+      <div class="md:col-span-2 flex justify-end mt-2">
+        <button type="submit" [disabled]="isSavingProfile" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-all disabled:opacity-50">
+          {{ isSavingProfile ? 'กำลังบันทึก...' : 'บันทึกข้อมูลส่วนตัว' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8">
+    <h3 class="text-xl font-bold text-gray-800 mb-6 border-b pb-4">📍 ที่อยู่สำหรับจัดส่ง</h3>
+    <form (ngSubmit)="saveAddress()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="md:col-span-2">
+        <label class="block text-sm font-bold text-gray-600 mb-2">ชื่อผู้รับ</label>
+        <input type="text" [(ngModel)]="address.receiverName" name="receiverName" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-sm font-bold text-gray-600 mb-2">บ้านเลขที่ / หมู่ / ซอย / ถนน</label>
+        <input type="text" [(ngModel)]="address.addressLine" name="addressLine" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-bold text-gray-600 mb-2">แขวง / ตำบล</label>
+        <input type="text" [(ngModel)]="address.subDistrict" name="subDistrict" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-bold text-gray-600 mb-2">เขต / อำเภอ</label>
+        <input type="text" [(ngModel)]="address.district" name="district" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-bold text-gray-600 mb-2">จังหวัด</label>
+        <input type="text" [(ngModel)]="address.province" name="province" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-bold text-gray-600 mb-2">รหัสไปรษณีย์</label>
+        <input type="text" [(ngModel)]="address.postalCode" name="postalCode" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+      <div class="md:col-span-2 flex justify-end mt-2">
+        <button type="submit" [disabled]="isSavingAddress" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all disabled:opacity-50">
+          {{ isSavingAddress ? 'กำลังบันทึก...' : 'บันทึกที่อยู่จัดส่ง' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

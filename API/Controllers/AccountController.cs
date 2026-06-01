@@ -48,7 +48,23 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
 
         return Ok();
     }
+    // ⭐️ เพิ่ม API สำหรับแก้ไขชื่อและเบอร์โทร (ใส่ไว้ใน AccountController)
+    [Authorize]
+    [HttpPut("profile")]
+    public async Task<ActionResult> UpdateUserProfile([FromBody] RegisterDto updateDto)
+    {
+        var user = await signInManager.UserManager.FindByEmailAsync(User.FindFirstValue(ClaimTypes.Email));
+        if (user == null) return Unauthorized();
 
+        user.FullName = updateDto.FullName;
+        user.PhoneNumber = updateDto.PhoneNumber;
+        // หมายเหตุ: ใช้ RegisterDto มารับค่าชั่วคราวได้เลย จะได้ไม่ต้องสร้าง Dto ใหม่ให้วุ่นวาย
+
+        var result = await signInManager.UserManager.UpdateAsync(user);
+        if (result.Succeeded) return Ok(new { message = "อัปเดตข้อมูลส่วนตัวสำเร็จ" });
+
+        return BadRequest("เกิดข้อผิดพลาดในการอัปเดตข้อมูล");
+    }
     [Authorize]
     [HttpPost("logout")]
     public async Task<ActionResult> Logout()
@@ -70,6 +86,7 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
 
         return Ok(new
         {
+            user.Id,
             user.FullName,
             user.Email,
             user.PhoneNumber,
