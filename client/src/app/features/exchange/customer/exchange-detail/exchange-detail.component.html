@@ -35,23 +35,29 @@
 
       <div class="grid grid-cols-1 md:grid-cols-11 gap-6 items-center mb-8">
         
-        <div class="md:col-span-5 bg-gray-50 border border-gray-100 p-5 rounded-2xl relative">
+        <a [routerLink]="['/product', request.offeredProductId]" 
+           class="md:col-span-5 bg-gray-50 border border-gray-100 p-5 rounded-2xl relative block hover:shadow-md hover:border-purple-200 transition-all cursor-pointer group">
           <span class="text-xs font-black text-purple-600 uppercase tracking-wide block mb-3">🔺 สิ่งของของคุณที่นำไปเสนอ</span>
-          <img [src]="offeredMainImg" class="w-full h-48 object-cover rounded-xl border bg-white mb-4 shadow-sm">
-          <h4 class="font-extrabold text-gray-900 text-base truncate">{{ request.offeredProductName }}</h4>
-          <p class="text-xs text-gray-500 mt-1">สภาพสินค้า: <span class="text-gray-900 font-semibold">{{ request.offeredProductCondition }}</span></p>
+          <div class="overflow-hidden rounded-xl border bg-white mb-4 shadow-sm">
+             <img [src]="offeredMainImg" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500">
+          </div>
+          <h4 class="font-extrabold text-gray-900 text-base truncate group-hover:text-purple-600 transition-colors">{{ request.offeredProductName }}</h4>
+          <p class="text-xs text-gray-500 mt-1">สภาพสินค้า: <span class="text-gray-900 font-semibold">{{ request.offeredProductCondition }}%</span></p>
           <p class="text-xs text-gray-500 mt-0.5">ราคาประเมิน: <span class="text-blue-600 font-bold">฿{{ request.offeredProductPrice | number }}</span></p>
-        </div>
+        </a>
 
         <div class="md:col-span-1 text-center font-black text-2xl text-gray-300 py-2 md:py-0">🔄</div>
 
-        <div class="md:col-span-5 bg-purple-50/30 border border-purple-100 p-5 rounded-2xl relative">
+        <a [routerLink]="['/product', request.ownerProductId]" 
+           class="md:col-span-5 bg-purple-50/30 border border-purple-100 p-5 rounded-2xl relative block hover:shadow-md hover:border-purple-300 transition-all cursor-pointer group">
           <span class="text-xs font-black text-gray-500 uppercase tracking-wide block mb-3">🔹 สินค้าของร้าน: {{ request.ownerProduct?.shopName || 'ไม่มีชื่อร้าน' }}</span>
-          <img [src]="ownerMainImg" class="w-full h-48 object-cover rounded-xl border bg-white mb-4 shadow-sm">
-          <h4 class="font-extrabold text-gray-900 text-base truncate">{{ request.ownerProductName }}</h4>
-          <p class="text-xs text-gray-500 mt-1">สภาพสินค้า: <span class="text-gray-900 font-semibold">{{ request.ownerProductCondition }}</span></p>
+          <div class="overflow-hidden rounded-xl border bg-white mb-4 shadow-sm">
+             <img [src]="ownerMainImg" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500">
+          </div>
+          <h4 class="font-extrabold text-gray-900 text-base truncate group-hover:text-purple-600 transition-colors">{{ request.ownerProductName }}</h4>
+          <p class="text-xs text-gray-500 mt-1">สภาพสินค้า: <span class="text-gray-900 font-semibold">{{ request.ownerProductCondition }}%</span></p>
           <p class="text-xs text-gray-500 mt-0.5">ราคาตลาด: <span class="text-blue-600 font-bold">฿{{ request.ownerProductPrice | number }}</span></p>
-        </div>
+        </a>
 
       </div>
 

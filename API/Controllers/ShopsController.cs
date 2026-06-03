@@ -142,6 +142,7 @@ public class ShopsController(
     [HttpGet("{id}")]
     public async Task<ActionResult<ShopDto>> GetShopById(int id)
     {
+
         var spec = new ShopByIdSpecification(id);
         var shop = await unit.Repository<Shop>().GetEntityWithSpec(spec);
 
@@ -150,7 +151,8 @@ public class ShopsController(
         return Ok(shop.ToDto());
     }
     [HttpPut]
-    public async Task<ActionResult<ShopDto>> UpdateShop(ShopCreateDto shopDto)
+    // ⭐️ 1. เพิ่ม [FromForm] ตรงนี้เพื่อให้ API รับไฟล์รูปคู่กับข้อมูลตัวอักษรได้
+    public async Task<ActionResult<ShopDto>> UpdateShop([FromForm] ShopCreateDto shopDto)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId == null) return Unauthorized();
@@ -160,10 +162,16 @@ public class ShopsController(
 
         if (shop == null) return NotFound("ไม่พบร้านค้าของคุณ");
 
-        // อัปเดตข้อมูลร้านค้า
+        // อัปเดตข้อมูลร้านค้าทั่วไป
         shop.ShopName = shopDto.ShopName;
         shop.Description = shopDto.Description;
         shop.ShopPhoneNumber = shopDto.ShopPhoneNumber;
+
+        // ⭐️ 2. เช็คว่ามีการส่งไฟล์รูปภาพใหม่มาด้วยไหม ถ้ามีให้อัปโหลดทับ
+        if (shopDto.LogoFile != null && shopDto.LogoFile.Length > 0)
+        {
+            shop.Logo = await fileUpload.UploadFile(shopDto.LogoFile, @"images\shops");
+        }
 
         // อัปเดตข้อมูลที่อยู่
         if (shopDto.ShopAddress != null)

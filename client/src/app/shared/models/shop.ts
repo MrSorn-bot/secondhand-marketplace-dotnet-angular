@@ -9,6 +9,7 @@ export interface Shop {
   status: string;
   createdAt: string | Date;
   shopAddress?: Address | null;
+  logo?: string; 
 }
 
 export interface ShopCreateData {

@@ -33,6 +33,8 @@ export class ChatlistComponent implements OnInit, OnDestroy, AfterViewChecked {
   messages: any[] = [];
   activePartnerId: string | null = null;
   activePartnerName: string = '';
+  activePartnerImageUrl: string = ''; // ⭐️ เพิ่มตัวแปรเก็บรูปโปรไฟล์คู่สนทนา
+  
   activeProductId: number | null = null;
   activeProductName: string = '';
   activeProductImage: string = '';
@@ -55,20 +57,22 @@ export class ChatlistComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.chatService.createHubConnection();
     this.chatService.messageThread$.subscribe(msgs => {
       this.messages = msgs;
-
     });
 
     this.route.queryParams.subscribe(params => {
       const partnerId = params['partnerId'];
       const partnerName = params['partnerName'];
+      const partnerImageUrl = params['partnerImageUrl']; // ⭐️ รับรูปโปรไฟล์มาด้วย (ถ้ามี)
       const productId = params['productId'];
       const exchangeId = params['exchangeId'];
       const productName = params['productName'];
       const productImage = params['productImage'];
+      
       if (partnerId && partnerName) {
         this.selectChat({
           partnerId: partnerId,
           partnerName: partnerName,
+          partnerImageUrl: partnerImageUrl || '', 
           productId: productId ? +productId : null,
           exchangeRequestId: exchangeId ? +exchangeId : null,
           productName: productName || '', 
@@ -117,10 +121,15 @@ export class ChatlistComponent implements OnInit, OnDestroy, AfterViewChecked {
   selectChat(chat: any) {
     this.activePartnerId = chat.partnerId;
     this.activePartnerName = chat.partnerName;
+    
+    // ⭐️ ดึงรูปคู่สนทนามาเก็บไว้ (เช็คชื่อตัวแปรให้ตรงกับที่ C# ส่งมาด้วยนะครับ อาจจะเป็น partnerImageUrl หรือ partnerProfileImageUrl)
+    this.activePartnerImageUrl = chat.partnerImageUrl || chat.partnerProfileImageUrl || ''; 
+    
     this.activeProductId = chat.productId;
     this.activeProductName = chat.productName;
     this.activeProductImage = chat.productImageUrl;
     this.activeExchangeId = chat.exchangeRequestId;
+    
     this.chatService.getChatMessages(chat.partnerId, chat.productId, chat.exchangeRequestId).subscribe({
       next: (msgs) => {
         this.chatService.updateMessageThread(msgs);
@@ -130,9 +139,6 @@ export class ChatlistComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
-  // ==========================================
-  // ⭐️ 1. ฟังก์ชันจัดการไฟล์รูปภาพ
-  // ==========================================
   onFileSelected(event: any) {
     const files: FileList = event.target.files;
     if (files && files.length > 0) {
@@ -159,9 +165,6 @@ export class ChatlistComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  // ==========================================
-  // ⭐️ 2. อัปเดตฟังก์ชันส่งข้อความ (รองรับรูป/แก้ไข)
-  // ==========================================
   sendMessage() {
     if (!this.activePartnerId || (this.messageContent.trim() === '' && this.selectedFiles.length === 0)) return;
 
@@ -205,9 +208,6 @@ export class ChatlistComponent implements OnInit, OnDestroy, AfterViewChecked {
     });
   }
 
-  // ==========================================
-  // ⭐️ 3. ฟังก์ชันแก้ไข / ลบข้อความ
-  // ==========================================
   editMessage(msg: any) {
     if (msg.imageUrl) {
       alert('ไม่สามารถแก้ไขข้อความที่มีรูปภาพได้');

@@ -9,7 +9,7 @@
         public decimal Price { get; set; }
         public decimal? OriginalPrice { get; set; }
 
-        public string ConditionGrade { get; set; }
+        public int ConditionGrade { get; set; }
         public string? DefectDescription { get; set; }
         public string? UsageDuration { get; set; }
 
@@ -25,6 +25,8 @@
         public string? ImageUrl { get; set; }
 
         // ดึงมาแค่ชื่อ ไม่เอามาทั้ง Object Entity
+        public int ShopId { get; set; }
+
         public string ShopName { get; set; }
         public string CategoryName { get; set; }
         public string SellerId { get; set; }

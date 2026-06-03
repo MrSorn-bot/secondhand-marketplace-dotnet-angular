@@ -14,14 +14,15 @@ import { RouterModule } from '@angular/router';
 export class ProductCardComponent {
   @Input({ required: true }) product!: Product;
 
-  getPrimaryImageUrl(imageUrl: string | null | undefined): string {
-    return ImageHelper.getPrimaryImageUrl(imageUrl);
+  // ⭐️ ดึงรูปภาพแรกสุดมาแสดงบนการ์ด
+  getPrimaryImage(imageUrl?: string): string {
+    const firstImg = imageUrl ? imageUrl.split(',')[0] : null;
+    return ImageHelper.getPrimaryImageUrl(firstImg);
   }
 
-  // ⭐️ ฟังก์ชันคำนวณเปอร์เซ็นต์ส่วนลด (เทียบกับราคามือหนึ่ง)
+  // ⭐️ คำนวณ % ส่วนลด ถ้ามีการตั้งราคาเดิม (มือหนึ่ง) ไว้
   getDiscountPercentage(): number {
-    if (!this.product.originalPrice || this.product.originalPrice <= this.product.price) return 0;
-    
+    if (!this.product?.originalPrice || this.product.originalPrice <= this.product.price) return 0;
     const discount = this.product.originalPrice - this.product.price;
     return Math.round((discount / this.product.originalPrice) * 100);
   }

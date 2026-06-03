@@ -2,18 +2,39 @@
   
   <div class="w-full px-4 md:px-12 lg:px-16 py-10">
     
-    <div class="flex items-center gap-4 mb-10">
-      <div class="p-3 bg-emerald-50 text-emerald-600 rounded-2xl shadow-sm border border-emerald-100">
-        <i class="bi bi-shop text-2xl"></i>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+      
+      <div class="flex items-center gap-4">
+        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-2xl shadow-sm border border-emerald-100 shrink-0">
+          <i class="bi bi-shop text-2xl"></i>
+        </div>
+        <div>
+          <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">ร้านค้าทั้งหมด</h2>
+          <p class="text-gray-500 mt-1 text-sm sm:text-base">ค้นหาสินค้ามือสองคุณภาพดีจากร้านค้าที่น่าเชื่อถือ</p>
+        </div>
       </div>
-      <div>
-        <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">ร้านค้าทั้งหมด</h2>
-        <p class="text-gray-500 mt-1 text-sm sm:text-base">ค้นหาสินค้ามือสองคุณภาพดีจากร้านค้าที่น่าเชื่อถือ</p>
+
+      <div class="relative w-full md:max-w-sm">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+          <i class="bi bi-search text-gray-400"></i>
+        </div>
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          placeholder="ค้นหาชื่อร้าน หรือ จังหวัด..."
+          class="w-full pl-11 pr-4 py-3 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all shadow-sm placeholder-gray-400 font-medium text-gray-700"
+        >
       </div>
+
     </div>
 
-    @if (shops.length === 0) {
-      <div class="bg-white border border-gray-200 rounded-3xl p-16 flex flex-col items-center justify-center text-center shadow-sm">
+    @if (isLoading) {
+      <div class="py-20 flex justify-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-t-emerald-600"></div>
+      </div>
+    }
+    @else if (shops.length === 0) {
+      <div class="bg-white border border-gray-200 rounded-3xl p-16 flex flex-col items-center justify-center text-center shadow-sm mt-8">
         <div class="w-24 h-24 bg-gray-50 rounded-full flex items-center justify-center mb-6 shadow-inner text-gray-400">
           <i class="bi bi-shop-window text-5xl"></i>
         </div>
@@ -21,18 +42,31 @@
         <p class="text-gray-500 max-w-md mx-auto">รอพบกับร้านค้าใหม่ๆ เร็วๆ นี้ หรือสมัครเป็นร้านค้าแรกของเราสิ!</p>
       </div>
     } 
-    
+    @else if (filteredShops.length === 0) {
+      <div class="bg-white border border-gray-200 rounded-3xl p-16 flex flex-col items-center justify-center text-center shadow-sm mt-8">
+        <div class="text-6xl mb-4 opacity-50">🔍</div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">ไม่พบร้านค้าที่คุณค้นหา</h3>
+        <p class="text-gray-500">ลองเปลี่ยนคำค้นหาเป็นชื่อร้านอื่น หรือค้นหาด้วยชื่อจังหวัดดูนะครับ</p>
+        <button (click)="searchTerm = ''" class="mt-6 px-6 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl transition-colors">
+          ล้างการค้นหา
+        </button>
+      </div>
+    }
     @else {
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
-        @for (shop of shops; track shop.id) {
+        @for (shop of filteredShops; track shop.id) {
           <div class="bg-white rounded-3xl shadow-sm hover:shadow-xl border border-gray-100 transition-all duration-300 flex flex-col h-full group overflow-hidden relative">
             
             <div class="h-16 bg-gradient-to-r from-emerald-50 to-emerald-100/50 w-full absolute top-0 left-0 -z-10"></div>
 
             <div class="p-6 pt-8 flex flex-col items-center text-center flex-grow z-10">
               
-              <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-md border border-gray-50">
-                <i class="bi bi-store text-4xl text-emerald-600"></i>
+              <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300 shadow-md border border-gray-50 overflow-hidden">
+                @if (shop.logo || shop.logo) {
+                  <img [src]="getImageUrl(shop.logo || shop.logo)" class="w-full h-full object-cover" [alt]="shop.shopName">
+                } @else {
+                  <i class="bi bi-store text-4xl text-emerald-600"></i>
+                }
               </div>
               
               <h5 class="text-xl font-bold text-gray-900 mb-2 w-full truncate px-2" [title]="shop.shopName">
@@ -65,5 +99,4 @@
       </div>
     }
   </div>
-
 </div>

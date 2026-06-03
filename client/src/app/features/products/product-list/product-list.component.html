@@ -11,29 +11,48 @@
         ของดีราคาสบายกระเป๋า หรือนำของที่คุณมีมาแลกเปลี่ยนกันได้ที่นี่
       </p>
 
-      <div class="relative group max-w-3xl mx-auto">
-        <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+      <div class="relative group max-w-3xl mx-auto text-left">
+        <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none z-10">
           <span class="text-gray-400 text-xl group-focus-within:text-emerald-500 transition-colors">🔍</span>
         </div>
+        
         <input 
           type="text" 
           [(ngModel)]="shopParams.search" 
+          (input)="onSearchInput()"
+          (focus)="onSearchInput()"
+          (blur)="hideSuggestions()"
           (keyup.enter)="onSearchOrFilterChange()" 
           placeholder="คุณกำลังค้นหาอะไรอยู่? (พิมพ์แล้วกด Enter)"
-          class="w-full pl-14 pr-6 py-4 md:py-5 rounded-full bg-white shadow-lg border-2 border-transparent focus:border-emerald-400 outline-none text-gray-800 font-medium text-lg transition-all placeholder-gray-400"
+          class="w-full pl-14 pr-32 py-4 md:py-5 rounded-full bg-white shadow-lg border-2 border-transparent focus:border-emerald-400 outline-none text-gray-800 font-medium text-lg transition-all placeholder-gray-400 relative z-10"
         >
         <button 
           (click)="onSearchOrFilterChange()"
-          class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2 md:py-3 rounded-full font-bold transition-colors shadow-md">
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2 md:py-3 rounded-full font-bold transition-colors shadow-md z-10">
           ค้นหา
         </button>
+
+        @if (showSuggestions) {
+          <div class="absolute w-full mt-2 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden animate-fade-in-up">
+            <ul class="py-2 m-0 list-none">
+              @for (name of productNameSuggestions; track name) {
+                <li 
+                  (click)="selectSuggestion(name)"
+                  class="px-6 py-3 hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer text-gray-700 font-medium transition-colors flex items-center gap-3">
+                  <span class="text-gray-400 text-sm">🔍</span>
+                  {{ name }}
+                </li>
+              }
+            </ul>
+          </div>
+        }
       </div>
     </div>
   </section>
 
   <div class="w-full px-4 md:px-12 lg:px-16 relative z-20 -mt-14">
     
-    <div class="bg-white rounded-3xl shadow-md border border-gray-100/50 p-5 md:p-6 mb-10 flex flex-col xl:flex-row gap-6 justify-between items-start xl:items-center">
+    <div class="bg-white rounded-3xl shadow-md border border-gray-100/50 p-5 md:p-6 mb-4 flex flex-col xl:flex-row gap-6 justify-between items-start xl:items-center">
       
       <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center w-full xl:w-auto shrink-0">
         <h2 class="text-lg font-black text-gray-800 flex items-center gap-2">
@@ -43,28 +62,25 @@
         
         <div class="relative w-full sm:w-56">
           <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">🔍</span>
-          <input
-            type="text"
-            [(ngModel)]="categorySearchTerm"
-            placeholder="ค้นหาหมวดหมู่ย่อย..."
-            class="w-full pl-9 pr-4 py-2 bg-gray-50 hover:bg-gray-100 focus:bg-white border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-100 text-sm transition-colors"
-          >
+          <input type="text" [(ngModel)]="categorySearchTerm" placeholder="ค้นหาหมวดหมู่ย่อย..."
+            class="w-full pl-9 pr-4 py-2 bg-gray-50 hover:bg-gray-100 focus:bg-white border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-100 text-sm transition-colors">
         </div>
+
+        <button (click)="showAdvancedFilter = !showAdvancedFilter" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-sm transition-all flex items-center gap-2">
+          <i class="bi bi-sliders"></i> ตัวกรองเพิ่มเติม
+          <i class="bi" [ngClass]="showAdvancedFilter ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+        </button>
       </div>
 
-      <div class="flex flex-wrap gap-2 w-full xl:flex-1 xl:justify-end">
-        <button
-          (click)="toggleCategory('')"
-          class="px-5 py-2 rounded-full text-sm font-bold transition-all duration-200"
-          [ngClass]="shopParams.category === '' ? 'bg-emerald-600 text-white shadow-md scale-105' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'">
+      <div class="flex gap-2 w-full overflow-x-auto pb-2 scrollbar-hide xl:flex-1 xl:max-w-2xl xl:justify-end whitespace-nowrap">
+        <button (click)="toggleCategory(0)" class="px-5 py-2 rounded-full text-sm font-bold transition-all duration-200 shrink-0"
+          [ngClass]="shopParams.categoryId === 0 ? 'bg-emerald-600 text-white shadow-md scale-105' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'">
           ทั้งหมด
         </button>
-        @for (cat of filteredCategories; track cat) {
-          <button
-            (click)="toggleCategory(cat)"
-            class="px-5 py-2 rounded-full text-sm font-bold transition-all duration-200"
-            [ngClass]="shopParams.category === cat ? 'bg-emerald-600 text-white shadow-md scale-105' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'">
-            {{ cat }}
+        @for (cat of filteredCategories; track cat.id) {
+          <button (click)="toggleCategory(cat.id)" class="px-5 py-2 rounded-full text-sm font-bold transition-all duration-200 shrink-0"
+            [ngClass]="shopParams.categoryId === cat.id ? 'bg-emerald-600 text-white shadow-md scale-105' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'">
+            {{ cat.categoryName }}
           </button>
         }
         @if (filteredCategories.length === 0) {
@@ -72,6 +88,76 @@
         }
       </div>
     </div>
+
+    @if (showAdvancedFilter) {
+      <div class="bg-white rounded-3xl shadow-sm border border-gray-200 p-6 mb-8 animate-fade-in-up">
+        <h3 class="font-bold text-gray-800 mb-4 border-b pb-2"><i class="bi bi-funnel-fill text-emerald-600 mr-2"></i> ตัวกรองแบบละเอียด</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+          
+          <div>
+            <label class="block text-sm font-bold text-gray-600 mb-2">จังหวัด (ที่ตั้งร้าน)</label>
+            <select [(ngModel)]="shopParams.province" class="w-full px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 text-sm cursor-pointer transition-colors">
+              <option value="">ทุกจังหวัดทั่วประเทศ</option>
+              @for (prov of provinces; track prov) {
+                <option [value]="prov">{{ prov }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-gray-600 mb-2">ช่วงราคา (บาท)</label>
+            <div class="flex items-center gap-2">
+              <input type="number" [(ngModel)]="shopParams.minPrice" placeholder="ต่ำสุด" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 text-sm">
+              <span class="text-gray-400">-</span>
+              <input type="number" [(ngModel)]="shopParams.maxPrice" placeholder="สูงสุด" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 text-sm">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-gray-600 mb-2">สภาพสินค้า (ขั้นต่ำ %)</label>
+            <input type="number" [(ngModel)]="shopParams.minCondition" placeholder="เช่น 80, 90" min="0" max="100" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 text-sm">
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-gray-600 mb-2">ระยะเวลาที่ใช้งานมา</label>
+            <select [(ngModel)]="shopParams.usageDuration" class="w-full px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-100 text-sm cursor-pointer transition-colors">
+              @for (dur of usageDurations; track dur.value) {
+                <option [value]="dur.value">{{ dur.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-gray-600 mb-2">ตัวเลือกเพิ่มเติม</label>
+            <div class="space-y-2 mt-2">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" [(ngModel)]="shopParams.isExchangeable" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                <span class="text-sm text-gray-700">🔄 ยินดีรับแลกเปลี่ยน</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" [(ngModel)]="shopParams.hasWarranty" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                <span class="text-sm text-gray-700">🛡️ ยังมีประกันเหลือ</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" [(ngModel)]="shopParams.hasBox" class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+                <span class="text-sm text-gray-700">📦 อุปกรณ์ครบกล่อง</span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
+          <button (click)="resetFilters()" class="px-5 py-2 text-gray-600 bg-gray-100 hover:bg-gray-200 font-bold rounded-xl text-sm transition-colors">
+            ล้างตัวกรอง
+          </button>
+          <button (click)="onSearchOrFilterChange()" class="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-md transition-colors">
+            ใช้งานตัวกรอง
+          </button>
+        </div>
+      </div>
+    }
 
     @if (isLoading) {
       <div class="py-32 flex flex-col justify-center items-center">
@@ -82,7 +168,7 @@
       
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-2">
         <h2 class="text-2xl font-black text-gray-900 tracking-tight">
-          {{ shopParams.search || shopParams.category ? 'ผลลัพธ์การค้นหา' : 'รายการสินค้าทั้งหมด' }}
+          {{ shopParams.search || shopParams.categoryId > 0 || shopParams.minPrice || shopParams.province ? 'ผลลัพธ์การค้นหา' : 'รายการสินค้าทั้งหมด' }}
         </h2>
         <span class="text-sm font-bold text-gray-500">
           พบทั้งหมด <span class="text-emerald-600">{{ totalItems }}</span> รายการ
@@ -100,7 +186,7 @@
             <h3 class="text-2xl font-black text-gray-800 mb-2">ไม่พบสินค้าที่คุณค้นหา</h3>
             <p class="text-gray-500 mb-8 max-w-md">ลองเปลี่ยนคำค้นหาให้กว้างขึ้น หรือยกเลิกการกรองหมวดหมู่ดูนะครับ เผื่อจะเจอของที่ถูกใจ</p>
             <button
-              (click)="shopParams.search = ''; shopParams.category = ''; onSearchOrFilterChange()"
+              (click)="resetFilters()"
               class="px-8 py-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl transition-colors flex items-center gap-2 border border-emerald-200">
               <i class="bi bi-arrow-counterclockwise"></i> ล้างการค้นหาทั้งหมด
             </button>

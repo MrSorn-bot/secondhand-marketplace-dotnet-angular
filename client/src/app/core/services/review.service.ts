@@ -20,31 +20,49 @@ export class ReviewService {
   }
 
   // ==========================================
-  // 2. [READ] ดึงรีวิว 1 รายการ (เผื่อเอาไว้โชว์ตอนจะกดแก้ไข)
+  // 2. [READ] ดึงรีวิว 1 รายการ
   // ==========================================
   getReview(id: number): Observable<Review> {
     return this.http.get<Review>(this.baseUrl + id);
   }
 
   // ==========================================
-  // 3. [CREATE] สร้างรีวิวใหม่ (ใช้ FormData เพราะมีอัปโหลดไฟล์)
+  // 3. [CREATE] ฟังก์ชันใหม่ ยืดหยุ่นรองรับทั้งรีวิว "สินค้า" และ "ร้านค้า"
+  // ==========================================
+  addReview(data: any): Observable<Review> {
+    const formData = new FormData();
+    
+    // ⭐️ เช็คว่าเป็นการรีวิวร้านค้า (มี shopId) หรือ รีวิวสินค้า (มี productId)
+    if (data.shopId) {
+      formData.append('shopId', data.shopId.toString());
+    }
+    if (data.productId) {
+      formData.append('productId', data.productId.toString());
+    }
+    
+    formData.append('rating', data.rating.toString());
+    
+    if (data.comment) {
+      formData.append('comment', data.comment);
+    }
+    
+    if (data.image) {
+      formData.append('image', data.image, data.image.name);
+    }
+
+    return this.http.post<Review>(this.baseUrl, formData);
+  }
+
+  // ==========================================
+  // (ฟังก์ชันเดิม เก็บไว้เผื่อหน้าอื่นในโปรเจกต์ยังเรียกใช้อยู่ครับ จะได้ไม่ Error)
   // ==========================================
   createReview(productId: number, rating: number, comment?: string, image?: File): Observable<Review> {
     const formData = new FormData();
-    
-    // ⭐️ ชื่อ Key ('productId', 'rating', 'image') ต้องตรงกับตัวแปรใน C# ReviewCreateDto เป๊ะๆ
     formData.append('productId', productId.toString());
     formData.append('rating', rating.toString());
-    
-    if (comment) {
-      formData.append('comment', comment);
-    }
-    
-    if (image) {
-      formData.append('image', image, image.name);
-    }
+    if (comment) formData.append('comment', comment);
+    if (image) formData.append('image', image, image.name);
 
-    // ยิง POST โดยส่ง formData ไปตรงๆ ไม่ต้องกำหนด Content-Type เดี๋ยว Angular จัดการให้เอง
     return this.http.post<Review>(this.baseUrl, formData);
   }
 
@@ -53,17 +71,10 @@ export class ReviewService {
   // ==========================================
   updateReview(id: number, rating: number, comment?: string, image?: File): Observable<Review> {
     const formData = new FormData();
-    
-    // Update ไม่ต้องส่ง ProductId ไปแล้ว ส่งแค่สิ่งที่แก้
     formData.append('rating', rating.toString());
     
-    if (comment) {
-      formData.append('comment', comment);
-    }
-    
-    if (image) {
-      formData.append('image', image, image.name);
-    }
+    if (comment) formData.append('comment', comment);
+    if (image) formData.append('image', image, image.name);
 
     return this.http.put<Review>(this.baseUrl + id, formData);
   }

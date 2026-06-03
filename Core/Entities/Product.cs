@@ -20,7 +20,7 @@ public class Product : BaseEntity
     // ❌ ลบ Condition ออกไปเลย เพราะแพลตฟอร์มนี้ไม่มีของมือหนึ่ง
 
     // ⭐️ เกรดสภาพสินค้า เช่น "สภาพนางฟ้า 99%", "ดี 80%", "พอใช้ มีรอยตก"
-    public string ConditionGrade { get; set; }
+    public int ConditionGrade { get; set; }
 
     // ⭐️ รายละเอียดตำหนิ (ใส่ ? เผื่อกรณีของสภาพ 100% ไม่มีตำหนิ)
     public string? DefectDescription { get; set; }

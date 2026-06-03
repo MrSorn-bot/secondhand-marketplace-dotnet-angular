@@ -9,3 +9,10 @@ export interface Address {
   postalCode: string;
   isDefault: boolean;
 }
+
+export interface ThaiAddress {
+  province: string;
+  district: string;    // อำเภอ/เขต
+  subDistrict: string; // ตำบล/แขวง
+  zipCode: string;     // รหัสไปรษณีย์
+}

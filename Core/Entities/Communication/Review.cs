@@ -12,8 +12,9 @@ namespace Core.Entities.Communication
         public int ShopId { get; set; }
         public Shop Shop { get; set; }
 
-        public int ProductId { get; set; }
-        public Product Product { get; set; }
+        // ในไฟล์ Review.cs
+        public int? ProductId { get; set; } // ⭐️ เติม ? เพื่อบอกว่าเป็นค่าว่างได้ (สำหรับรีวิวร้านค้า)
+        public Product? Product { get; set; }
 
 
         public string UserId { get; set; }

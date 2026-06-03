@@ -1,15 +1,18 @@
 ﻿using API.DTOs;
 using API.Extensions;
 using Core.Entities;
+using Core.Interface;
+using Core.Interfaces; // ⭐️ อย่าลืม using IFileUpload
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
 using System.Security.Claims;
-using System.Linq; // ⭐️ เพิ่ม Linq สำหรับจัดการ List
 
 namespace API.Controllers;
 
-public class AccountController(SignInManager<AppUser> signInManager) : BaseApiController
+// ⭐️ 1. ฉีด IFileUpload เข้ามาใน Constructor
+public class AccountController(SignInManager<AppUser> signInManager, IFileUpload fileUpload) : BaseApiController
 {
     [HttpPost("register")]
     public async Task<ActionResult> Register(RegisterDto registerDto)
@@ -30,7 +33,6 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
             {
                 ModelState.AddModelError(error.Code, error.Description);
             }
-
             return ValidationProblem();
         }
 
@@ -42,29 +44,43 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
             {
                 ModelState.AddModelError(error.Code, error.Description);
             }
-
             return ValidationProblem();
         }
 
         return Ok();
     }
-    // ⭐️ เพิ่ม API สำหรับแก้ไขชื่อและเบอร์โทร (ใส่ไว้ใน AccountController)
+
     [Authorize]
     [HttpPut("profile")]
-    public async Task<ActionResult> UpdateUserProfile([FromBody] RegisterDto updateDto)
+    // ⭐️ 2. เปลี่ยนมารับค่าด้วย [FromForm] และใช้ UserProfileUpdateDto
+    public async Task<ActionResult> UpdateUserProfile([FromForm] UserProfileUpdateDto updateDto)
     {
         var user = await signInManager.UserManager.FindByEmailAsync(User.FindFirstValue(ClaimTypes.Email));
         if (user == null) return Unauthorized();
 
         user.FullName = updateDto.FullName;
         user.PhoneNumber = updateDto.PhoneNumber;
-        // หมายเหตุ: ใช้ RegisterDto มารับค่าชั่วคราวได้เลย จะได้ไม่ต้องสร้าง Dto ใหม่ให้วุ่นวาย
+
+        // ⭐️ 3. เช็คและอัปโหลดรูปลงโฟลเดอร์ images/users
+        if (updateDto.ProfilePicture != null && updateDto.ProfilePicture.Length > 0)
+        {
+            user.ProfilePictureUrl = await fileUpload.UploadFile(updateDto.ProfilePicture, @"images\users");
+        }
 
         var result = await signInManager.UserManager.UpdateAsync(user);
-        if (result.Succeeded) return Ok(new { message = "อัปเดตข้อมูลส่วนตัวสำเร็จ" });
+        if (result.Succeeded)
+        {
+            // ส่ง URL รูปกลับไปให้หน้าบ้านอัปเดต UI ได้ทันที
+            return Ok(new
+            {
+                message = "อัปเดตข้อมูลส่วนตัวสำเร็จ",
+                profilePictureUrl = user.ProfilePictureUrl
+            });
+        }
 
         return BadRequest("เกิดข้อผิดพลาดในการอัปเดตข้อมูล");
     }
+
     [Authorize]
     [HttpPost("logout")]
     public async Task<ActionResult> Logout()
@@ -79,7 +95,6 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
         if (User.Identity?.IsAuthenticated == false) return NoContent();
 
         var user = await signInManager.UserManager.GetUserByEmailWithAddress(User);
-
         if (user == null) return Unauthorized();
 
         var roles = await signInManager.UserManager.GetRolesAsync(user);
@@ -91,7 +106,7 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
             user.Email,
             user.PhoneNumber,
             user.Status,
-            // ⭐️ วนลูปแปลง Address แต่ละตัวใน List ให้เป็น Dto
+            user.ProfilePictureUrl, // ⭐️ 4. ส่ง URL รูปโปรไฟล์กลับไปให้ Angular ด้วย
             Addresses = user.Addresses?.Select(a => a.ToDto()).ToList(),
             Roles = roles
         });
@@ -113,24 +128,17 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
         var user = await signInManager.UserManager.GetUserByEmailWithAddress(User);
         if (user == null) return Unauthorized();
 
-        // 1. ถ้า User ยังไม่เคยมีที่อยู่เลย (List เป็น null) ให้สร้าง List เปล่ารอไว้ก่อน
         user.Addresses ??= new List<Address>();
-
-        // 2. ค้นหาว่ามีที่อยู่นี้ในระบบหรือยัง (หาจาก Id ที่ส่งมา)
         var existingAddress = user.Addresses.FirstOrDefault(a => a.Id == addressDto.Id && addressDto.Id != 0);
 
         if (existingAddress == null)
         {
-            // 3. กรณีไม่เจอ (หรือ Id เป็น 0) แปลว่า "สร้างที่อยู่ใหม่"
             var newAddress = addressDto.ToEntity();
-            user.Addresses.Add(newAddress); // จับยัดลง List
-
-            // ชี้ตัวแปรให้ตรงกัน เพื่อเตรียม Return ค่ากลับไป
+            user.Addresses.Add(newAddress);
             existingAddress = newAddress;
         }
         else
         {
-            // 4. กรณีเจอ แปลว่า "อัปเดตที่อยู่เดิม"
             existingAddress.UpdateFromDto(addressDto);
         }
 
@@ -138,7 +146,6 @@ public class AccountController(SignInManager<AppUser> signInManager) : BaseApiCo
 
         if (!result.Succeeded) return BadRequest("เกิดข้อผิดพลาดในการบันทึกที่อยู่");
 
-        // 5. ส่งเฉพาะที่อยู่ที่เพิ่งทำรายการเสร็จกลับไปให้หน้าบ้าน
         return Ok(existingAddress.ToDto());
     }
 }

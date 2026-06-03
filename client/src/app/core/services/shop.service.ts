@@ -22,15 +22,19 @@ export class ShopService {
     );
   }
 
-  createShop(data: ShopCreateData) {
+  // ⭐️ แก้ให้รับ FormData ได้
+  createShop(data: FormData | any) {
     return this.http.post<Shop>(this.baseUrl + 'shops', data).pipe(
       tap(shop => this.currentShop.set(shop))  
     );
   }
-autoCreateShop() {
+
+  autoCreateShop() {
     return this.http.post<any>(this.baseUrl + 'shops/auto-create', {});
   }
-  updateShop(data: ShopCreateData) {
+
+  // ⭐️ แก้ให้รับ FormData ได้
+  updateShop(data: FormData | any) {
     return this.http.put<Shop>(this.baseUrl + 'shops', data).pipe(
       tap(shop => this.currentShop.set(shop))
     );
@@ -47,10 +51,11 @@ autoCreateShop() {
   getCategories() {
     return this.http.get<Category[]>(this.baseUrl + 'categories');
   }
+
   getShopById(id: number) {
     return this.http.get<Shop>(this.baseUrl + 'shops/' + id);
   }
-  // ใน shop.service.ts
+
   getShops() {
     return this.http.get<Shop[]>(this.baseUrl + 'shops');
   }

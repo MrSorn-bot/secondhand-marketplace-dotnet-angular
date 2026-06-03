@@ -1,67 +1,82 @@
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer group h-full transform hover:-translate-y-1">
-          
-  <div class="relative h-56 bg-gray-50 overflow-hidden">
-    <img [src]="getPrimaryImageUrl(product.imageUrl)" alt="{{ product.name }}" 
-         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+<a [routerLink]="['/product', product.id]" 
+   class="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col overflow-hidden h-full relative cursor-pointer block">
+  
+  <div class="relative aspect-square w-full bg-gray-50 overflow-hidden shrink-0">
+    <img [src]="getPrimaryImage(product.imageUrl)" 
+         [alt]="product.name" 
+         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+         onerror="this.src='/assets/images/placeholder.png'">
     
-    <div class="absolute top-3 right-3">
-      <span class="px-3 py-1 text-xs font-semibold rounded-full shadow-sm bg-white/90 text-blue-700 backdrop-blur-sm border border-blue-100 flex items-center gap-1">
-        ⭐ {{ product.conditionGrade || 'ไม่ระบุสภาพ' }}
-      </span>
-    </div>
+    @if (product.status !== 0 || product.quantity <= 0) {
+      <div class="absolute inset-0 bg-white/60 backdrop-blur-[2px] flex items-center justify-center z-20">
+        <span class="px-4 py-2 bg-gray-900 text-white font-black text-sm rounded-full tracking-wider shadow-lg rotate-[-12deg]">
+          ขายแล้ว
+        </span>
+      </div>
+    }
+
+    @if (product.conditionGrade) {
+      <div class="absolute top-2 left-2 z-10">
+        <span class="px-2 py-1 bg-white/90 backdrop-blur-sm text-blue-700 text-[10px] font-black rounded-lg shadow-sm border border-blue-100 flex items-center gap-1">
+          ✨ {{ product.conditionGrade }}
+        </span>
+      </div>
+    }
 
     @if (product.exchangeAvailable) {
-    <div class="absolute top-3 left-3">
-      <span class="px-3 py-1 text-xs font-bold rounded-full shadow-sm bg-purple-600 text-white flex items-center gap-1">
-        🔄 รับแลก
-      </span>
-    </div>
+      <div class="absolute top-2 right-2 z-10" title="ยินดีรับแลกเปลี่ยน">
+        <span class="w-7 h-7 bg-purple-600 text-white rounded-full flex items-center justify-center shadow-md text-sm border-2 border-white">
+          🔄
+        </span>
+      </div>
     }
   </div>
 
-  <div class="p-5 flex flex-col flex-grow">
+  <div class="p-3.5 flex flex-col flex-grow">
     
-    <div class="flex justify-between items-start mb-1.5">
-      <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">
+    <div class="flex justify-between items-center mb-1.5">
+      <span class="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md truncate max-w-[60%]">
         {{ product.categoryName || 'ทั่วไป' }}
       </span>
-      
-      @if (product.defectDescription) {
-        <span class="text-[10px] font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded border border-red-100" 
-              title="{{product.defectDescription}}">
-          มีตำหนิ
+      <span class="text-[10px] text-gray-400 flex items-center gap-0.5 truncate">
+        <i class="bi bi-geo-alt-fill text-gray-300"></i> {{ product.shopProvince || 'ไม่ระบุ' }}
+      </span>
+    </div>
+
+    <h3 class="text-sm font-bold text-gray-800 line-clamp-2 mb-2 group-hover:text-blue-600 transition-colors leading-snug">
+      {{ product.name }}
+    </h3>
+
+    <div class="flex flex-wrap gap-1.5 mb-2 mt-auto">
+      @if (product.isAccessoriesComplete) {
+        <span class="text-[10px] font-semibold text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded flex items-center gap-1">
+          📦 ครบกล่อง
+        </span>
+      }
+      @if (product.hasWarranty) {
+        <span class="text-[10px] font-semibold text-green-600 bg-green-50 px-1.5 py-0.5 rounded flex items-center gap-1">
+          🛡️ มีประกัน
         </span>
       }
     </div>
-    
-    <h3 class="text-lg font-bold text-gray-800 line-clamp-2 mb-3 group-hover:text-blue-600 transition-colors">
-      {{ product.name }}
-    </h3>
-    
-    <div class="mt-auto pt-3 border-t border-gray-50">
-      
-      <div class="flex items-end justify-between mb-4">
-        <div>
-          @if (product.originalPrice && product.originalPrice > product.price) {
-            <div class="flex items-center gap-2 mb-0.5">
-              <span class="text-xs text-gray-400 line-through decoration-gray-300">฿{{ product.originalPrice | number }}</span>
-              <span class="text-xs font-bold text-red-500">-{{ getDiscountPercentage() }}%</span>
-            </div>
-          }
-          
-          <span class="text-2xl font-black text-blue-600 leading-none block">฿{{ product.price | number }}</span>
+
+    <div class="mt-1">
+      @if (product.originalPrice && product.originalPrice > product.price) {
+        <div class="flex items-center gap-1.5 mb-0.5">
+          <span class="text-[10px] text-gray-400 line-through">฿{{ product.originalPrice | number }}</span>
+          <span class="text-[9px] font-bold text-red-500 bg-red-50 px-1 rounded">-{{ getDiscountPercentage() }}%</span>
         </div>
+      }
+      <div class="flex items-end justify-between">
+        <span class="text-lg font-black text-blue-600 leading-none">฿{{ product.price | number }}</span>
         
-        <span class="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1.5 rounded-lg border border-gray-200">
-          เหลือ {{ product.quantity }}
-        </span>
+        @if (product.averageRating > 0) {
+          <span class="text-[10px] font-bold text-amber-500 flex items-center gap-0.5">
+            ⭐ {{ product.averageRating | number:'1.1-1' }}
+          </span>
+        }
       </div>
-      
-      <button [routerLink]="['/product', product.id]" 
-              class="w-full py-2.5 bg-white hover:bg-blue-600 text-blue-600 hover:text-white border-2 border-blue-100 hover:border-blue-600 font-bold rounded-xl transition-all duration-300 shadow-sm flex justify-center items-center gap-2">
-        ดูรายละเอียดสินค้า
-      </button>
     </div>
+
   </div>
-  
-</div>
+</a>
