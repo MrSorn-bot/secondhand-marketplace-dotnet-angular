@@ -10,12 +10,16 @@ namespace Core.Interface.Specifications
 {
     public class ReviewsWithUserSpecification : BaseSpecification<Review>
     {
-        // ใช้สำหรับดึงรีวิวทั้งหมดของสินค้านั้นๆ (เรียงจากใหม่สุดไปเก่าสุด)
-        public ReviewsWithUserSpecification(int productId) : base(x => x.ProductId == productId)
+        // ⭐️ เพิ่ม parameter "type" เพื่อแยกการค้นหา
+        public ReviewsWithUserSpecification(int id, string type)
+            : base(x =>
+                (type == "product" && x.ProductId == id) ||
+                (type == "shop" && x.ShopId == id && x.ProductId == null)
+            )
         {
             AddInclude(x => x.User);
+            AddInclude(x => x.Product); // โหลด Product เผื่อไว้ (ถ้ารีวิวร้านค้า ค่านี้จะเป็น null อัตโนมัติ)
             AddOrderByDescending(x => x.CreatedAt);
-            AddInclude(x => x.Product);
         }
     }
 }

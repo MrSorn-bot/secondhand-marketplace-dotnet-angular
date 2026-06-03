@@ -6,16 +6,25 @@ namespace Core.Specifications;
 
 public class ProductWithCategoryAndShopSpecification : BaseSpecification<Product>
 {
-    // คอนสตรักเตอร์ 1: สำหรับหน้าแสดงรายการสินค้า (ดึงหลายชิ้น)
     public ProductWithCategoryAndShopSpecification(ProductSpecParams productParams)
         : base(x =>
             (string.IsNullOrEmpty(productParams.Search) || x.Name.ToLower().Contains(productParams.Search)) &&
             (!productParams.CategoryId.HasValue || x.CategoryId == productParams.CategoryId) &&
             (!productParams.ShopId.HasValue || x.ShopId == productParams.ShopId) &&
+        // แทรกเข้าไปใน base(x => ...)
+        // ⭐️ สังเกตว่าไม่มีเครื่องหมาย ! หน้า string.IsNullOrEmpty แล้วนะครับ
+(string.IsNullOrEmpty(productParams.Province) || x.Shop.ShopAddress.Province.Contains(productParams.Province)) &&
+            // ⭐️ เพิ่มเงื่อนไขการกรองขั้นสูงตรงนี้
+            (!productParams.MinPrice.HasValue || x.Price >= productParams.MinPrice) &&
+            (!productParams.MaxPrice.HasValue || x.Price <= productParams.MaxPrice) &&
+            (string.IsNullOrEmpty(productParams.UsageDuration) || x.UsageDuration == productParams.UsageDuration) &&
 
-            // ⭐️ แก้ไขบรรทัดนี้: 
-            // ถ้ามี ShopId (ดูหน้าร้าน/คนขายจัดการ) -> โชว์ทุกอย่างที่ไม่ใช่ Inactive
-            // ถ้าไม่มี ShopId (ดูหน้ารวม) -> โชว์เฉพาะ Active เท่านั้น
+            // หมายเหตุ: เช็คชื่อ Property ของ Entity Product ให้ตรงด้วยนะครับ
+            // สมมติว่าใน Product entity ใช้ชื่อ ExchangeAvailable และ IsAccessoriesComplete
+            (!productParams.IsExchangeable || x.ExchangeAvailable == true) &&
+            (!productParams.HasWarranty || x.HasWarranty == true) &&
+            (!productParams.HasBox || x.IsAccessoriesComplete == true) &&
+
             (productParams.ShopId.HasValue ? x.Status != ProductStatus.Inactive : x.Status == ProductStatus.Active)
         )
     {
@@ -46,9 +55,8 @@ public class ProductWithCategoryAndShopSpecification : BaseSpecification<Product
         }
     }
 
-    // คอนสตรักเตอร์ 2: สำหรับหน้าดูรายละเอียดสินค้า (ดึงชิ้นเดียว)
     public ProductWithCategoryAndShopSpecification(int id)
-          : base(x => x.Id == id) // ⭐️ ค้นหาด้วย ID ไม่ต้องดักสถานะ ปล่อยไว้แบบนี้ดีแล้วครับ
+          : base(x => x.Id == id)
     {
         AddInclude(x => x.Category);
         AddInclude(x => x.Shop);

@@ -16,7 +16,7 @@
         public string ProductImageUrl { get; set; }
 
         // ⭐️ [สำคัญสำหรับมือสอง] บันทึกหลักฐานสภาพสินค้า ณ วันที่ซื้อ
-        public string ConditionGrade { get; set; }
+        public int ConditionGrade { get; set; }
         public string? DefectDescription { get; set; }
 
         // ----------------------------------------------------

@@ -1,6 +1,7 @@
 import { Review } from "./Review";
 
 export interface Product {
+  
   id: number;
   name: string;
   description?: string;
@@ -8,7 +9,7 @@ export interface Product {
   
   // ⭐️ เพิ่มฟิลด์ใหม่สำหรับมือสอง
   originalPrice?: number;
-  conditionGrade: string; 
+  conditionGrade: number; 
   defectDescription?: string;
   usageDuration?: string;
   isAccessoriesComplete: boolean;
@@ -16,11 +17,11 @@ export interface Product {
   warrantyExpiryDate?: Date;
   exchangeAvailable: boolean;
   exchangePreference?: string;
-
  status: number | string; 
   categoryId?: number;
   quantity: number  ;
   imageUrl?: string;
+  shopId: number;
   shopName: string;
   categoryName: string;
   sellerId: string;
@@ -28,6 +29,7 @@ export interface Product {
   averageRating: number;
   totalReviews: number;
   reviews?: Review[];
+  
 }
 
 export enum ProductStatus {

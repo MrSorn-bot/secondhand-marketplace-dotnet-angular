@@ -23,7 +23,7 @@ namespace API.DTOs.CreateDtos
 
         // ⭐️ เกรดสภาพสินค้า (บังคับกรอก เพราะเป็นหัวใจของของมือสอง)
         [Required(ErrorMessage = "กรุณาระบุสภาพสินค้า เช่น 95%, มีรอยขีดข่วน")]
-        public string ConditionGrade { get; set; }
+        public int ConditionGrade { get; set; }
 
         // ⭐️ รายละเอียดตำหนิ ระยะเวลาใช้งาน
         public string? DefectDescription { get; set; }

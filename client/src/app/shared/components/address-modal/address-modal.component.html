@@ -1,85 +1,68 @@
 @if (isOpen) {
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
+<div class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm p-4 animate-fade-in">
+  <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl overflow-hidden transform transition-all">
     
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden max-h-[90vh] flex flex-col transform transition-all">
-      
-      <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-        <h3 class="text-xl font-bold text-gray-900">
-          {{ addressData ? 'แก้ไขที่อยู่จัดส่ง' : 'เพิ่มที่อยู่จัดส่งใหม่' }}
-        </h3>
-        <button (click)="close.emit()" class="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-200 transition">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-      </div>
+    <div class="px-8 py-5 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+      <h3 class="text-xl font-black text-gray-800 flex items-center gap-2">
+        <svg class="w-6 h-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        {{ addressData ? 'แก้ไขที่อยู่จัดส่ง' : 'เพิ่มที่อยู่จัดส่งใหม่' }}
+      </h3>
+      <button type="button" (click)="onClose()" class="text-gray-400 hover:text-red-500 transition-colors p-2 bg-white rounded-full hover:bg-red-50 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
 
-     <form [formGroup]="addressForm" (ngSubmit)="onSubmit()" class="p-6 overflow-y-auto space-y-4 flex-grow">
+    <form (ngSubmit)="onSubmit()" class="p-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">ชื่อ-นามสกุล ผู้รับ</label>
-            <input type="text" formControlName="receiverName" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition" placeholder="เช่น คุณศรราม คงที่">
-            @if (addressForm.get('receiverName')?.touched && addressForm.get('receiverName')?.invalid) {
-              <p class="text-red-500 text-xs mt-1">กรุณาระบุชื่อผู้รับ</p>
-            }
-          </div>
+        <div class="md:col-span-1">
+          <label class="block text-sm font-bold text-gray-700 mb-2">ชื่อผู้รับ <span class="text-red-500">*</span></label>
+          <input type="text" [(ngModel)]="formData.receiverName" name="receiverName" required class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        
+        <div class="md:col-span-1">
+          <label class="block text-sm font-bold text-gray-700 mb-2">เบอร์โทรศัพท์ <span class="text-red-500">*</span></label>
+          <input type="text" [(ngModel)]="formData.phoneNumber" name="phoneNumber" required class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
 
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">เบอร์โทรศัพท์</label>
-            <input type="text" formControlName="phoneNumber" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition" placeholder="เช่น 0801234567">
-            @if (addressForm.get('phoneNumber')?.touched && addressForm.get('phoneNumber')?.invalid) {
-              <p class="text-red-500 text-xs mt-1">กรุณาระบุเบอร์โทรศัพท์ให้ถูกต้อง</p>
-            }
-          </div>
+        <div class="md:col-span-2">
+          <label class="block text-sm font-bold text-gray-700 mb-2">บ้านเลขที่ / หมู่ / ซอย / ถนน <span class="text-red-500">*</span></label>
+          <input type="text" [(ngModel)]="formData.addressLine" name="addressLine" required class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
         </div>
 
         <div>
-          <label class="block text-sm font-semibold text-gray-700 mb-1">ที่อยู่ (บ้านเลขที่, หมู่บ้าน, ซอย, ถนน)</label>
-          <textarea formControlName="addressLine" rows="2" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition resize-none" placeholder="เช่น 123 ถนนแสงชูโต"></textarea>
-          @if (addressForm.get('addressLine')?.touched && addressForm.get('addressLine')?.invalid) {
-            <p class="text-red-500 text-xs mt-1">กรุณาระบุรายละเอียดที่อยู่</p>
-          }
+          <label class="block text-sm font-bold text-gray-700 mb-2">จังหวัด <span class="text-red-500">*</span></label>
+          <ng-select [items]="provinces" [(ngModel)]="formData.province" name="province" required (change)="onProvinceChange()" placeholder="พิมพ์ค้นหาจังหวัด..." class="custom-ng-select"></ng-select>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-2">เขต / อำเภอ <span class="text-red-500">*</span></label>
+          <ng-select [items]="districts" [(ngModel)]="formData.district" name="district" required (change)="onDistrictChange()" placeholder="พิมพ์ค้นหาอำเภอ..." class="custom-ng-select"></ng-select>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-2">แขวง / ตำบล <span class="text-red-500">*</span></label>
+          <ng-select [items]="subDistricts" [(ngModel)]="formData.subDistrict" name="subDistrict" required (change)="onSubDistrictChange()" placeholder="พิมพ์ค้นหาตำบล..." class="custom-ng-select"></ng-select>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-bold text-gray-700 mb-2">รหัสไปรษณีย์</label>
+          <input type="text" [(ngModel)]="formData.postalCode" name="postalCode" readonly class="w-full px-4 py-2.5 rounded-xl bg-gray-100 border border-gray-200 outline-none text-gray-500 font-bold">
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">ตำบล / แขวง</label>
-            <input type="text" formControlName="subDistrict" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition" placeholder="เช่น ท่ามะขาม">
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">อำเภอ / เขต</label>
-            <input type="text" formControlName="district" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition" placeholder="เช่น เมือง">
-          </div>
-        </div>
+      </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">จังหวัด</label>
-            <input type="text" formControlName="province" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition" placeholder="เช่น กาญจนบุรี">
-          </div>
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-1">รหัสไปรษณีย์</label>
-            <input type="text" formControlName="postalCode" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition" placeholder="เช่น 71000">
-            @if (addressForm.get('postalCode')?.touched && addressForm.get('postalCode')?.invalid) {
-              <p class="text-red-500 text-xs mt-1">รหัสไปรษณีย์ไม่ถูกต้อง</p>
-            }
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 pt-2">
-          <input type="checkbox" id="isDefault" formControlName="isDefault" class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
-          <label for="isDefault" class="text-sm font-medium text-gray-700 select-none cursor-pointer">ตั้งเป็นที่อยู่จัดส่งหลัก</label>
-        </div>
-
-        <div class="pt-4 border-t border-gray-100 flex justify-end gap-3 bg-white sticky bottom-0">
-          <button type="button" (click)="close.emit()" class="px-5 py-2.5 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition">
-            ยกเลิก
-          </button>
-          <button type="submit" class="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 shadow-md shadow-blue-200 transition">
-            บันทึกข้อมูล
-          </button>
-        </div>
-
-      </form>
-    </div>
+      <div class="mt-10 pt-6 border-t border-gray-100 flex justify-end gap-4">
+        <button type="button" (click)="onClose()" class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors">
+          ยกเลิก
+        </button>
+        <button type="submit" [disabled]="!formData.receiverName || !formData.phoneNumber || !formData.province || !formData.district || !formData.subDistrict" 
+                class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+          💾 บันทึกที่อยู่
+        </button>
+      </div>
+    </form>
+    
   </div>
+</div>
 }

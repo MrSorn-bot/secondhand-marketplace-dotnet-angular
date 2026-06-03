@@ -6,7 +6,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { ShopService } from '../../../core/services/shop.service';
 import { AccountService } from '../../../core/services/account.service';
 // ⭐️ 1. Import AddressService และ Interface
-import { AddressService, ThaiAddress } from '../../../core/services/address.service'; 
+import { AddressService } from '../../../core/services/address.service'; 
+import { ThaiAddress } from '../../../shared/models/Address';
+
 
 @Component({
   selector: 'app-create-shop',
@@ -101,10 +103,11 @@ export class CreateShopComponent implements OnInit {
              a.district === selectedDist && 
              a.subDistrict === selectedSubDist
       );
-      if (match) {
-        // ใส่รหัสไปรษณีย์ให้อัตโนมัติ ผู้ใช้ไม่ต้องพิมพ์เอง!
-        this.shopForm.patchValue({ postalCode: match.zipcode });
-      }
+     // ในฟังก์ชัน onSubDistrictChange()
+  if (match) {
+    // ⭐️ เปลี่ยนจาก match.zipcode เป็น match.zipCode (ตัว C พิมพ์ใหญ่)
+    this.shopForm.patchValue({ postalCode: match.zipCode });
+  }
     } else {
       this.shopForm.patchValue({ postalCode: '' });
     }

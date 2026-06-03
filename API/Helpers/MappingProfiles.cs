@@ -91,6 +91,7 @@ public class MappingProfiles : Profile
                 s.Messages.Count(m => !m.IsRead)));
 
         CreateMap<Review, ReviewDto>()
-            .ForMember(d => d.ReviewerName, o => o.MapFrom(s => s.User.FullName)); // ดึงชื่อจากตาราง User
+            .ForMember(d => d.ReviewerName, o => o.MapFrom(s => s.User.FullName)) // ดึงชื่อจากตาราง User
+        .ForMember(d => d.ReviewerAvatarUrl, o => o.MapFrom(s => s.User.ProfilePictureUrl));
     }
 }

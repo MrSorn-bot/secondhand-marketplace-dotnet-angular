@@ -1,86 +1,91 @@
-<header class="bg-white shadow-sm border-b border-gray-200 h-16 flex items-center justify-between px-6 sticky top-0 z-50">
-
-  <div class="flex items-center gap-2">
-    <span class="text-2xl">♻️</span>
-    <a routerLink="/" class="text-xl font-bold text-blue-600 tracking-wide">
-      SecondHand Shop
+<header class="bg-white/90 backdrop-blur-md shadow-sm border-b border-gray-100 h-20 flex items-center justify-between px-6 md:px-10 sticky top-0 z-50 transition-all">
+  
+  <div class="flex items-center gap-3">
+    <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-md transform transition-transform hover:rotate-12">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3" />
+      </svg>
+    </div>
+    <a routerLink="/" class="text-3xl font-black text-gray-900 tracking-tight hover:text-blue-600 transition-colors">
+      SecondHand<span class="text-blue-600">Shop</span>
     </a>
   </div>
 
-  <a routerLink="/products" class="text-xl font-bold text-blue-600 tracking-wide">
-    สินค้าทั้งหมด
-  </a>
-  <a routerLink="/shops" class="text-xl font-bold text-blue-600 tracking-wide">
-    ร้านค้าทั้งหมด
-  </a>
-  <div class="flex items-center gap-4">
-
+  <nav class="hidden md:flex items-center gap-8">
+    <a routerLink="/products" routerLinkActive="text-blue-600 font-bold" [routerLinkActiveOptions]="{exact:true}" class="text-lg text-gray-600 font-medium hover:text-blue-600 transition-colors">สินค้าทั้งหมด</a>
+    <a routerLink="/shops" routerLinkActive="text-blue-600 font-bold" class="text-lg text-gray-600 font-medium hover:text-blue-600 transition-colors">ร้านค้าทั้งหมด</a>
+    
     @if (accountService.currentUser()) {
-      <a routerLink="/chat" class="relative p-2 text-gray-600 hover:text-blue-600 transition-colors" title="ข้อความ">
+      <a routerLink="/orders" routerLinkActive="text-blue-600 font-bold" class="text-lg text-gray-600 font-medium hover:text-blue-600 transition-colors">คำสั่งซื้อ</a>
+      <a routerLink="/exchange" routerLinkActive="text-purple-600 font-bold" class="flex items-center gap-1.5 text-lg text-gray-600 font-medium hover:text-purple-600 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+        แลกเปลี่ยน
+      </a>
+    }
+  </nav>
+
+  <div class="flex items-center gap-3 md:gap-5">
+    @if (accountService.currentUser()) {
+      <a routerLink="/chat" class="relative p-2.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all" title="ข้อความ">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
         </svg>
       </a>
 
-      <a routerLink="/cart" class="relative p-2 text-gray-600 hover:text-blue-600 transition-colors">
+      <a routerLink="/cart" class="relative p-2.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
         @if (itemCount() > 0) {
-          <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold rounded-full h-5 w-5 flex items-center justify-center border-2 border-white shadow-sm">
+          <span class="absolute top-0 right-0 bg-red-500 text-white text-[12px] font-bold rounded-full h-5 w-5 flex items-center justify-center border-2 border-white shadow-sm transform translate-x-1/4 -translate-y-1/4">
             {{ itemCount() }}
           </span>
         }
       </a>
-    }
 
-    @if (accountService.currentUser()) {
-      <a routerLink="/orders" class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2 flex items-center gap-1 transition-colors">
-        คำสั่งซื้อ
-      </a>
-    }
-    
+      <div class="h-8 w-px bg-gray-200 hidden sm:block mx-2"></div>
 
-    @if (accountService.currentUser()) {
-      <a routerLink="/exchange" routerLinkActive="bg-purple-50 text-purple-600 font-bold" 
-         class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-50 rounded-xl transition-colors">
-        <span class="text-xl">🔄</span>
-        <span>ข้อเสนอแลกเปลี่ยน</span>
-      </a>
-    }
-
-    @if (accountService.currentUser()) {
-      @if (accountService.isSeller()) {
-        <a routerLink="/seller-dashboard" class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2 flex items-center gap-1 transition-colors">
-          ร้านค้าของฉัน
-        </a>
-      } @else {
-        <a routerLink="/create-shop" class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2 flex items-center gap-1 transition-colors">
-          เปิดร้านค้าฟรี
-        </a>
-      }
-    }
-
-    <div class="h-5 w-px bg-gray-300 hidden sm:block"></div>
-    @if (accountService.currentUser()) {
-      <a routerLink="/account/profile" class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2 flex items-center gap-1 transition-colors">
-        โปรไฟล์ของฉัน
-      </a>
-    }
-    @if (accountService.currentUser()) {
       <div class="flex items-center gap-4">
-        <span class="text-gray-600 text-sm">
-          สวัสดี, <strong class="text-gray-900">{{ accountService.currentUser()?.fullName }}</strong>
-        </span>
-        <button (click)="logout()" class="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
-          ออกจากระบบ
-        </button>
+        @if (accountService.isSeller()) {
+          <a routerLink="/seller-dashboard" class="hidden md:flex items-center gap-1.5 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-base font-bold rounded-xl transition-colors shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            ร้านค้าของฉัน
+          </a>
+        } @else {
+          <a routerLink="/create-shop" class="hidden md:flex items-center gap-1.5 px-4 py-2.5 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 text-base font-bold rounded-xl transition-colors">
+            เปิดร้านค้าฟรี
+          </a>
+        }
+
+        <div class="group relative">
+          <a routerLink="/account/profile" class="flex items-center gap-3 pl-2 pr-4 py-1.5 border border-gray-200 rounded-full hover:shadow-md transition-all cursor-pointer bg-white">
+            <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-lg overflow-hidden border border-gray-100">
+              @if (accountService.currentUser()?.profilePictureUrl) {
+                <img [src]="getImageUrl(accountService.currentUser()?.profilePictureUrl)" class="w-full h-full object-cover">
+              } @else {
+                {{ accountService.currentUser()?.fullName?.charAt(0) || 'U' }}
+              }
+            </div>
+            <span class="text-base font-bold text-gray-700 hidden sm:block">{{ accountService.currentUser()?.fullName }}</span>
+          </a>
+          
+          <div class="absolute right-0 mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right">
+            <div class="p-2">
+              <a routerLink="/account/profile" class="block px-4 py-2 text-base text-gray-700 hover:bg-gray-50 rounded-lg">โปรไฟล์ของฉัน</a>
+              <button (click)="logout()" class="w-full text-left px-4 py-2 text-base text-red-600 font-bold hover:bg-red-50 rounded-lg transition-colors mt-1">
+                ออกจากระบบ
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     } @else {
-      <a routerLink="/account/login" class="text-gray-600 hover:text-blue-600 font-medium px-3 py-2">เข้าสู่ระบบ</a>
-      <a routerLink="/account/register" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm">
-        สมัครสมาชิก
-      </a>
+      <div class="flex items-center gap-3">
+        <a routerLink="/account/login" class="text-lg text-gray-600 font-bold hover:text-blue-600 px-3 py-2 transition-colors">เข้าสู่ระบบ</a>
+        <a routerLink="/account/register" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-bold text-lg transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+          สมัครสมาชิกฟรี
+        </a>
+      </div>
     }
   </div>
 </header>

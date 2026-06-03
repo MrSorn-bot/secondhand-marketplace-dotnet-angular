@@ -1,61 +1,157 @@
-import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Address } from '../../models/Address';
+import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select'; // ⭐️ 1. Import NgSelectModule
+import { AddressService } from '../../../core/services/address.service';
+import { ThaiAddress } from '../../../shared/models/Address';
+import { Address } from '../../../shared/models/user'; 
 
 @Component({
   selector: 'app-address-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, NgSelectModule], // ⭐️ 2. ใส่ใน imports
   templateUrl: './address-modal.component.html'
 })
 export class AddressModalComponent implements OnInit, OnChanges {
-  private fb = inject(FormBuilder);
-
-  // 1. รับค่าการควบคุมจากหน้าต่างแม่
   @Input() isOpen = false;
-  @Input() addressData: Address | null = null; // ถ้าส่งมาแสดงว่าเป็นโหมด "แก้ไข" ถ้าเป็น null คือ "สร้างใหม่"
-
-  // 2. ส่งสัญญาณกลับเมื่อกดบันทึกหรือปิด
+  @Input() addressData: Address | null = null;
   @Output() close = new EventEmitter<void>();
-  @Output() save = new EventEmitter<any>();
+  @Output() save = new EventEmitter<Address>();
 
-  addressForm!: FormGroup;
+  private addressService = inject(AddressService);
+
+  formData: Address = {
+    id: 0,
+    receiverName: '',
+    phoneNumber: '',
+    addressLine: '',
+    subDistrict: null as any,
+    district: null as any,
+    province: null as any,
+    postalCode: '',
+    isDefault: true
+  };
+
+  // ⭐️ 3. ตัวแปรสำหรับ Dropdown
+  allAddresses: ThaiAddress[] = [];
+  provinces: string[] = [];
+  districts: string[] = [];
+  subDistricts: string[] = [];
 
   ngOnInit() {
-    this.initForm();
+    // โหลดข้อมูลที่อยู่ประเทศไทย
+    this.addressService.getThaiAddresses().subscribe({
+      next: (data) => {
+        this.allAddresses = data;
+        this.provinces = [...new Set(data.map(item => item.province))].sort();
+        
+        // ถ้าเปิดมาพร้อมกับมีข้อมูลเดิม ให้เซ็ต Dropdown ทันที
+        if (this.addressData && this.isOpen) {
+          this.setupAddressDropdowns();
+        }
+      }
+    });
   }
 
-  // คอยดักจับการเปลี่ยนแปลงเวลาหน้าต่างแม่ส่งข้อมูล Address ตัวใหม่มาให้แก้ไข
+  // ⭐️ 4. อัปเดตข้อมูลเมื่อเปิด Modal
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['addressData'] && this.addressForm) {
+    if (changes['isOpen'] && this.isOpen) {
       if (this.addressData) {
-        this.addressForm.patchValue(this.addressData);
+        // กรณีแก้ไขที่อยู่เดิม
+        this.formData = { ...this.addressData };
+        if (this.allAddresses.length > 0) {
+          this.setupAddressDropdowns();
+        }
       } else {
-        this.addressForm.reset({ id: 0, isDefault: false });
+        // กรณีเพิ่มที่อยู่ใหม่ (เคลียร์ค่า)
+        this.formData = {
+          id: 0,
+          receiverName: '',
+          phoneNumber: '',
+          addressLine: '',
+          subDistrict: null as any,
+          district: null as any,
+          province: null as any,
+          postalCode: '',
+          isDefault: true
+        };
+        this.districts = [];
+        this.subDistricts = [];
       }
     }
   }
 
-  initForm() {
-    this.addressForm = this.fb.group({
-      id: [0],
-      receiverName: ['', Validators.required],
-      phoneNumber: ['', [Validators.required, Validators.pattern('^[0-9]{9,10}$')]],
-      addressLine: ['', Validators.required],
-      subDistrict: ['', Validators.required],
-      district: ['', Validators.required],
-      province: ['', Validators.required],
-      postalCode: ['', [Validators.required, Validators.pattern('^[0-9]{5}$')]],
-      isDefault: [false]
-    });
+  // ==========================================
+  // ⭐️ 5. ลอจิกจัดการ Dropdown (เหมือนหน้า Profile)
+  // ==========================================
+  setupAddressDropdowns() {
+    const prov = this.formData.province;
+    const dist = this.formData.district;
+
+    if (prov) {
+      const filteredDist = this.allAddresses.filter(a => a.province === prov);
+      this.districts = [...new Set(filteredDist.map(a => a.district))].sort();
+    }
+    if (dist) {
+      const filteredSub = this.allAddresses.filter(a => a.province === prov && a.district === dist);
+      this.subDistricts = [...new Set(filteredSub.map(a => a.subDistrict))].sort();
+    }
   }
 
-  onSubmit() {
-    if (this.addressForm.valid) {
-      this.save.emit(this.addressForm.value); // ส่งข้อมูลที่กรอกเรียบร้อยกลับไปให้หน้าแม่ดำเนินการต่อ
-    } else {
-      this.addressForm.markAllAsTouched(); // ไฮไลท์สีแดงตรงช่องที่กรอกไม่ครบ
+  onProvinceChange() {
+    this.formData.district = null as any;
+    this.formData.subDistrict = null as any;
+    this.formData.postalCode = '';
+    this.districts = [];
+    this.subDistricts = [];
+
+    const selectedProv = this.formData.province;
+    if (selectedProv) {
+      const filtered = this.allAddresses.filter(a => a.province === selectedProv);
+      this.districts = [...new Set(filtered.map(a => a.district))].sort();
     }
+  }
+
+  onDistrictChange() {
+    this.formData.subDistrict = null as any;
+    this.formData.postalCode = '';
+    this.subDistricts = [];
+
+    const selectedProv = this.formData.province;
+    const selectedDist = this.formData.district;
+
+    if (selectedDist) {
+      const filtered = this.allAddresses.filter(a => a.province === selectedProv && a.district === selectedDist);
+      this.subDistricts = [...new Set(filtered.map(a => a.subDistrict))].sort();
+    }
+  }
+
+  onSubDistrictChange() {
+    const selectedProv = this.formData.province;
+    const selectedDist = this.formData.district;
+    const selectedSub = this.formData.subDistrict;
+
+    if (selectedSub) {
+      const match = this.allAddresses.find(a => 
+        a.province === selectedProv && 
+        a.district === selectedDist && 
+        a.subDistrict === selectedSub
+      );
+      if (match) {
+        this.formData.postalCode = match.zipCode; 
+      }
+    } else {
+      this.formData.postalCode = '';
+    }
+  }
+
+  // ==========================================
+  onSubmit() {
+    if (!this.formData.receiverName || !this.formData.phoneNumber || !this.formData.province) return;
+    this.save.emit(this.formData);
+  }
+
+  onClose() {
+    this.close.emit();
   }
 }

@@ -4,6 +4,21 @@
   <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-8 mb-8">
     <h3 class="text-xl font-bold text-gray-800 mb-6 border-b pb-4">ข้อมูลส่วนตัว</h3>
     <form (ngSubmit)="saveProfile()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      
+      <div class="md:col-span-2 flex flex-col items-center justify-center p-6 border-2 border-dashed border-gray-300 rounded-2xl bg-gray-50 hover:bg-gray-100 transition-colors">
+        <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-lg mb-4 bg-gray-200 flex items-center justify-center">
+          @if (profilePreview) {
+            <img [src]="profilePreview" class="w-full h-full object-cover">
+          } @else {
+            <span class="text-4xl text-gray-400">👤</span>
+          }
+        </div>
+        <label class="px-6 py-2.5 bg-white border border-gray-200 text-gray-700 font-bold rounded-full cursor-pointer hover:bg-gray-50 shadow-sm transition">
+          + เปลี่ยนรูปโปรไฟล์
+          <input type="file" class="hidden" accept="image/*" (change)="onFileSelected($event)">
+        </label>
+      </div>
+
       <div>
         <label class="block text-sm font-bold text-gray-600 mb-2">ชื่อ - นามสกุล</label>
         <input type="text" [(ngModel)]="userInfo.fullName" name="fullName" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
@@ -31,22 +46,24 @@
         <label class="block text-sm font-bold text-gray-600 mb-2">บ้านเลขที่ / หมู่ / ซอย / ถนน</label>
         <input type="text" [(ngModel)]="address.addressLine" name="addressLine" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
       </div>
+
       <div>
-        <label class="block text-sm font-bold text-gray-600 mb-2">แขวง / ตำบล</label>
-        <input type="text" [(ngModel)]="address.subDistrict" name="subDistrict" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+        <label class="block text-sm font-bold text-gray-600 mb-2">จังหวัด</label>
+        <ng-select [items]="provinces" [(ngModel)]="address.province" name="province" (change)="onProvinceChange()" placeholder="พิมพ์ค้นหาจังหวัด..." class="custom-ng-select"></ng-select>
       </div>
       <div>
         <label class="block text-sm font-bold text-gray-600 mb-2">เขต / อำเภอ</label>
-        <input type="text" [(ngModel)]="address.district" name="district" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+        <ng-select [items]="districts" [(ngModel)]="address.district" name="district" (change)="onDistrictChange()" placeholder="พิมพ์ค้นหาอำเภอ..." class="custom-ng-select"></ng-select>
       </div>
       <div>
-        <label class="block text-sm font-bold text-gray-600 mb-2">จังหวัด</label>
-        <input type="text" [(ngModel)]="address.province" name="province" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+        <label class="block text-sm font-bold text-gray-600 mb-2">แขวง / ตำบล</label>
+        <ng-select [items]="subDistricts" [(ngModel)]="address.subDistrict" name="subDistrict" (change)="onSubDistrictChange()" placeholder="พิมพ์ค้นหาตำบล..." class="custom-ng-select"></ng-select>
       </div>
       <div>
         <label class="block text-sm font-bold text-gray-600 mb-2">รหัสไปรษณีย์</label>
-        <input type="text" [(ngModel)]="address.postalCode" name="postalCode" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+        <input type="text" [(ngModel)]="address.postalCode" name="postalCode" readonly class="w-full px-4 py-2.5 rounded-xl bg-gray-100 border border-gray-200 outline-none">
       </div>
+
       <div class="md:col-span-2 flex justify-end mt-2">
         <button type="submit" [disabled]="isSavingAddress" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all disabled:opacity-50">
           {{ isSavingAddress ? 'กำลังบันทึก...' : 'บันทึกที่อยู่จัดส่ง' }}

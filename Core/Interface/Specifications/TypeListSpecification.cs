@@ -2,15 +2,13 @@
 
 namespace Core.Specifications
 {
-    // แนะนำให้เปลี่ยนชื่อ Class ให้ตรงกับความหมายใหม่ครับ
-    public class ConditionGradeListSpecification : BaseSpecification<Product, string>
+    public class ConditionGradeListSpecification : BaseSpecification<Product, int> // ⭐️ เปลี่ยนจาก string เป็น int
     {
         public ConditionGradeListSpecification()
         {
-            // ⭐️ เปลี่ยนจาก Condition เป็น ConditionGrade
             AddSelect(x => x.ConditionGrade);
 
-            // คัดให้เหลือแค่เกรดที่ไม่ซ้ำกันเอาไปทำตัวกรอง (เช่น "99%", "90%", "มีรอยขีดข่วน")
+            // คัดให้เหลือแค่ตัวเลขเกรดที่ไม่ซ้ำกันเอาไปทำตัวกรอง (เช่น 100, 95, 90)
             ApplyDistinct();
         }
     }

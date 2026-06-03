@@ -14,7 +14,7 @@ export interface CartItem {
   imageUrl: string;
   
   // ⭐️ สิ่งที่แก้ไข: ลบ condition เดิมทิ้ง แล้วใช้ 2 ตัวนี้แทน
-  conditionGrade: string;
+  conditionGrade: number;
   defectDescription?: string;
   
   quantity: number;

@@ -32,7 +32,6 @@ export class ManageProductComponent implements OnInit {
   selectedFiles: File[] = [];
   imagePreviews: string[] = [];
 
-  // ⭐️ ตัวแปรสำหรับรับค่าระยะเวลาการใช้งาน
   usageYears: number | null = null;
   usageMonths: number | null = null;
   usageDays: number | null = null;
@@ -42,7 +41,7 @@ export class ManageProductComponent implements OnInit {
     description: '',
     price: null as number | null,
     originalPrice: null as number | null, 
-    conditionGrade: '100', 
+    conditionGrade: 100, // ⭐️ 1. เปลี่ยนเป็น number (100) แทน '100'
     defectDescription: '', 
     usageDuration: '', 
     isAccessoriesComplete: false, 
@@ -129,11 +128,9 @@ export class ManageProductComponent implements OnInit {
     }
   }
 
-  // ⭐️ ฟังก์ชันอัปเดตข้อความระยะเวลาใช้งาน (เรียกตอนพิมพ์ช่อง วัน/เดือน/ปี)
   updateUsageDuration() {
     let durationStr = '';
     
-    // รวมข้อความเฉพาะค่าที่ถูกต้อง (ปล่อยให้พิมพ์เกินเพื่อโชว์กรอบแดงใน HTML)
     if (this.usageYears && this.usageYears > 0) durationStr += `${this.usageYears} ปี `;
     if (this.usageMonths && this.usageMonths > 0) durationStr += `${this.usageMonths} เดือน `;
     if (this.usageDays && this.usageDays > 0) durationStr += `${this.usageDays} วัน`;
@@ -145,17 +142,12 @@ export class ManageProductComponent implements OnInit {
     this.editingProductId = product.id;
     const matchedCategory = this.categories.find(c => c.categoryName === product.categoryName);
 
-    let cleanCondition = '100';
-    if (product.conditionGrade) {
-      cleanCondition = product.conditionGrade.replace(/[^0-9]/g, '');
-    }
-
     this.productForm = {
       name: product.name,
       description: product.description || '',
       price: product.price,
       originalPrice: product.originalPrice || null,
-      conditionGrade: cleanCondition || '100', 
+      conditionGrade: product.conditionGrade || 100, // ⭐️ 2. ใช้ค่าเป็น number เพียวๆ เลย
       defectDescription: product.defectDescription || '',
       usageDuration: product.usageDuration || '',
       isAccessoriesComplete: product.isAccessoriesComplete || false,
@@ -204,14 +196,13 @@ export class ManageProductComponent implements OnInit {
     const files: FileList = event.target.files;
 
     if (files && files.length > 0) {
-      // ⭐️ ดักจับจำนวนรูป ถ้าเลือกเกิน 10 รูป ให้แจ้งเตือนและยกเลิก
       if (files.length > 10) {
         alert('❌ ไม่สามารถอัปโหลดได้! กรุณาเลือกรูปภาพไม่เกิน 10 รูปครับ');
-        event.target.value = ''; // เคลียร์ค่าที่เลือกมา
+        event.target.value = ''; 
         this.selectedFiles = [];
         this.imagePreviews = [];
         this.cdr.detectChanges();
-        return; // หยุดการทำงาน
+        return; 
       }
 
       this.selectedFiles = Array.from(files);
@@ -254,7 +245,9 @@ export class ManageProductComponent implements OnInit {
       alert('กรุณาเลือกหมวดหมู่สินค้าครับ');
       return;
     }
-    if (!this.productForm.conditionGrade || this.productForm.conditionGrade.toString().trim() === '') {
+    
+    // ⭐️ 3. ตรวจสอบเงื่อนไขตัวเลข
+    if (this.productForm.conditionGrade === null || this.productForm.conditionGrade === undefined) {
       alert('กรุณาระบุสภาพสินค้าครับ');
       return;
     }
@@ -332,7 +325,7 @@ export class ManageProductComponent implements OnInit {
       description: '',
       price: null,
       originalPrice: null,
-      conditionGrade: '100', 
+      conditionGrade: 100, // ⭐️ 4. รีเซ็ตเป็นค่า 100
       defectDescription: '',
       usageDuration: '',
       isAccessoriesComplete: false,

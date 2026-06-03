@@ -42,7 +42,8 @@
                                 {{ product.quantity }} ชิ้น
                             </span>
                         </td>
-                        <td class="px-6 py-4 text-center">{{ product.conditionGrade }}%</td>
+                        
+                        <td class="px-6 py-4 text-center font-bold text-gray-800">{{ product.conditionGrade }}%</td>
                         
                         <td class="px-6 py-4 text-center">
                             <span class="px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap"
@@ -155,7 +156,8 @@
                     <div>
                         <div class="flex justify-between items-center mb-2">
                             <label class="block text-sm font-semibold text-gray-700">สภาพ/เกรด *</label>
-                            <span class="text-xl font-black text-blue-600">{{ productForm.conditionGrade || 100 }}%</span>
+                            
+                            <span class="text-xl font-black text-blue-600">{{ productForm.conditionGrade }}%</span>
                         </div>
                         <input type="range" min="0" max="100" step="1"
                             class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer accent-blue-600 mb-1"
@@ -317,7 +319,7 @@
                     {{ returnUrl ? '🔙 ยกเลิกและกลับหน้าเดิม' : 'ยกเลิก' }}
                 </button>
                 
-                <button type="submit" [disabled]="!form.valid || !productForm.categoryId || !productForm.conditionGrade"
+                <button type="submit" [disabled]="!form.valid || !productForm.categoryId || productForm.conditionGrade === null || productForm.conditionGrade === undefined"
                     class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed shadow-sm">
                     {{ editingProductId ? '💾 บันทึกการแก้ไข' : '💾 ลงขายสินค้าชิ้นนี้' }}
                 </button>

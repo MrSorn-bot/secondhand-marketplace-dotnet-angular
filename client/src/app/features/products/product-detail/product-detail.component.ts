@@ -11,7 +11,6 @@ import { ShopService } from '../../../core/services/shop.service';
 import { Product } from '../../../shared/models/Product';
 import { ImageHelper } from '../../../shared/helper/image.helper';
 
-
 @Component({
   selector: 'app-product-detail',
   standalone: true,
@@ -42,6 +41,9 @@ export class ProductDetailComponent implements OnInit {
   isSubmittingExchange = false;
   isMyProduct = false;
 
+  // ⭐️ 1. เพิ่มตัวแปรเก็บข้อมูลร้านค้า
+  shopInfo: any;
+
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
@@ -59,13 +61,27 @@ export class ProductDetailComponent implements OnInit {
       next: (res) => {
         try {
           this.product = res;
+          console.log('ข้อมูลที่ API ส่งมา:', this.product);  
           this.setupGallery(this.product?.imageUrl); 
+
+          // ⭐️ 2. ดึงข้อมูลร้านค้าเพิ่มเติมเพื่อเอาที่อยู่แบบละเอียดและโลโก้
+       if (this.product?.shopId) {
+          this.shopService.getShopById(this.product.shopId).subscribe({
+            next: (shop) => {
+              this.shopInfo = shop;
+              this.cdr.detectChanges();
+            },
+            error: (err) => console.warn('ไม่สามารถโหลดข้อมูลร้านค้าได้:', err)
+          });
+        }
+
+        // ⭐️ แก้ไข: ปิดโหลดดิ้งทันทีเมื่อโหลดสินค้าเสร็จ
+        this.isLoading = false;
           
           const user = this.accountService.currentUser();
           this.isMyProduct = false; 
           
           if (user && this.accountService.isSeller()) {
-            // ⭐️ ดึงข้อมูลร้านแบบเงียบๆ และเช็คเฉพาะ shopName ตามโครงสร้าง Model
             this.shopService.getMyShop().subscribe({
               next: (shop: any) => {
                 if (shop && shop.shopName && this.product?.shopName === shop.shopName) {
@@ -76,7 +92,6 @@ export class ProductDetailComponent implements OnInit {
                 this.cdr.detectChanges();
               },
               error: () => {
-                // ลูกค้าทั่วไป (ไม่มีร้าน) จะลงที่นี่ ให้ปล่อยผ่านโชว์ปุ่มซื้อได้เลย
                 this.isMyProduct = false;
                 this.isLoading = false;
                 this.cdr.detectChanges();
@@ -99,6 +114,16 @@ export class ProductDetailComponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+// ฟังก์ชันคำนวณ % ราคาที่เพิ่มขึ้น (กรณีขายแพงกว่าของเดิม)
+  getMarkupPercentage(): number {
+    if (!this.product?.originalPrice || this.product.price <= this.product.originalPrice) return 0;
+    const markup = this.product.price - this.product.originalPrice;
+    return Math.round((markup / this.product.originalPrice) * 100);
+  }
+  // ⭐️ 3. ฟังก์ชันดึงรูปโลโก้ร้าน
+  getImageUrl(url: string | null | undefined): string {
+    return ImageHelper.getPrimaryImageUrl(url);
   }
 
   setupGallery(imageUrlStr: string | null | undefined) {
@@ -247,8 +272,8 @@ export class ProductDetailComponent implements OnInit {
     });
     
   }
+  
   openChat() {
-    // 1. เช็คว่าล็อกอินหรือยัง ถ้ายังให้เด้งไปหน้า Login พร้อมแนบ returnUrl ไปด้วย
     if (!this.accountService.currentUser()) {
       this.router.navigate(['/account/login'], { 
         queryParams: { returnUrl: this.router.url } 
@@ -256,7 +281,6 @@ export class ProductDetailComponent implements OnInit {
       return;  
     }
 
-    // 2. ถ้าล็อกอินแล้ว ให้เด้งไปหน้าแชทพร้อมส่งพารามิเตอร์ไป
     if (this.product) {
       this.router.navigate(['/chat'], {
         queryParams: {

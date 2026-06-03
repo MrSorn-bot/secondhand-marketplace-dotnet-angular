@@ -24,7 +24,7 @@ namespace API.DTOs
         public string ProductName { get; set; }
         public string ProductImageUrl { get; set; }
 
-        public string ConditionGrade { get; set; }
+        public int ConditionGrade { get; set; }
 
         // ⭐️ ขาดตัวนี้ครับ! เพิ่มเข้ามาเพื่อให้ใบเสร็จโชว์ตำหนิได้
         public string? DefectDescription { get; set; }

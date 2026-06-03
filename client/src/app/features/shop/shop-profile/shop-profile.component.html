@@ -1,134 +1,311 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-fade-in font-sans">
   
-  <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 sm:p-8 mb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative overflow-hidden">
-    <div class="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full -translate-y-32 translate-x-32 opacity-50 z-0"></div>
+  <div class="relative bg-gradient-to-r from-blue-600 to-indigo-700 rounded-[2rem] p-8 sm:p-10 mb-12 shadow-lg shadow-blue-900/20 overflow-hidden text-white mt-4">
+    <div class="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-white opacity-10 blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/4 w-40 h-40 rounded-full bg-blue-400 opacity-20 blur-2xl"></div>
 
-    <div class="flex items-center gap-5 z-10 w-full sm:w-auto">
-      <div class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 bg-blue-600 text-white rounded-full flex items-center justify-center text-4xl shadow-md border-4 border-blue-50">
-        <i class="bi bi-shop"></i>
+    <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6">
+      
+      <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 w-full sm:w-auto text-center sm:text-left">
+        <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 bg-white text-blue-600 rounded-full flex items-center justify-center text-4xl shadow-xl border-4 border-white/30 overflow-hidden">
+          @if (shopInfo?.logo || shopInfo?.logoUrl) {
+            <img [src]="getImageUrl(shopInfo?.logo || shopInfo?.logoUrl)" class="w-full h-full object-cover bg-white" [alt]="shopInfo?.shopName">
+          } @else {
+            <span class="text-5xl">🏪</span>
+          }
+        </div>
+
+        <div class="pt-2">
+          <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-bold tracking-wider mb-3 border border-white/30">
+            OFFICIAL SHOP
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-black mb-2 tracking-tight">{{ shopInfo?.shopName || 'กำลังโหลดข้อมูลร้าน...' }}</h1>
+          <p class="text-blue-100 flex items-center justify-center sm:justify-start gap-2 font-medium text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-rose-400" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" /></svg>
+            {{ shopInfo?.shopAddress?.province || 'ไม่ระบุจังหวัด' }}
+          </p>
+        </div>
       </div>
-      <div>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-1">{{ shopInfo?.shopName || 'กำลังโหลดข้อมูลร้าน...' }}</h1>
-        <p class="text-gray-500 flex items-center gap-2 font-medium">
-          <i class="bi bi-geo-alt-fill text-rose-500"></i>
-          {{ shopInfo?.shopAddress?.province || 'ไม่ระบุจังหวัด' }}
-        </p>
-      </div>
+
+      <button (click)="openShopModal()" class="w-full sm:w-auto px-6 py-3 bg-white/10 hover:bg-white text-white hover:text-blue-700 font-bold rounded-xl border border-white/30 hover:border-white transition-all backdrop-blur-sm flex items-center justify-center gap-2 shrink-0 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+        ข้อมูลร้านค้า
+      </button>
     </div>
-
-    <button (click)="openShopModal()" class="z-10 w-full sm:w-auto px-6 py-3 bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold rounded-xl border border-blue-200 transition-all flex items-center justify-center gap-2">
-      <i class="bi bi-info-circle-fill"></i> ข้อมูลร้านค้าโดยละเอียด
-    </button>
   </div>
 
-  <div class="mb-12">
-    <div class="flex items-center gap-3 mb-6">
-      <h3 class="text-2xl font-bold text-gray-900">รีวิวจากผู้ซื้อ</h3>
-      <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1">
-        <i class="bi bi-star-fill"></i> {{ shopReviews.length }} รีวิว
-      </span>
-    </div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
     
-    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-2 sm:p-6">
-      <app-review-list [reviews]="shopReviews"></app-review-list>
-    </div>
-  </div>
-
-  <div>
-    <h3 class="text-2xl font-bold text-gray-900 mb-6">
-      <i class="bi bi-box-seam me-2 text-blue-600"></i>สินค้าทั้งหมดจากร้านนี้
-    </h3>
-
-    @if (shopProducts.length === 0) {
-      <div class="bg-gray-50 rounded-3xl border border-gray-200 py-16 text-center">
-        <i class="bi bi-inboxes text-5xl text-gray-400 mb-4 block"></i>
-        <h4 class="text-lg font-bold text-gray-600">ยังไม่มีสินค้า</h4>
-        <p class="text-gray-500">ร้านค้านี้ยังไม่ได้ลงขายสินค้าใดๆ ในขณะนี้</p>
+    <div class="lg:col-span-4 flex flex-col gap-6">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+          <span class="text-2xl">⭐</span> รีวิวจากผู้ซื้อ
+        </h3>
       </div>
-    } @else {
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-        @for (product of shopProducts; track product.id) {
-          
-          <app-product-card [product]="product"></app-product-card>
-          
-        }
-      </div>
-    }
-  </div>
-
-  @if (isShopModalOpen) {
-    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm px-4 animate-fade-in">
-      <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all">
+      
+      <div class="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 flex flex-col gap-4">
         
-        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-          <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
-            <i class="bi bi-shop text-blue-600"></i> ข้อมูลร้านค้า
+        <div class="flex items-center gap-4 pb-4 border-b border-gray-100">
+          <div class="text-4xl font-black text-gray-900">{{ averageRating | number:'1.1-1' }}</div>
+          <div>
+            <div class="flex text-amber-400 mb-1">
+              @for (star of [1,2,3,4,5]; track star) {
+                <svg class="w-5 h-5" [ngClass]="star <= averageRating ? 'text-amber-400' : 'text-gray-200'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+              }
+            </div>
+            <p class="text-xs text-gray-500 font-medium">จากทั้งหมด {{ shopReviews.length }} รีวิว</p>
+          </div>
+        </div>
+
+        @if (shopReviews.length === 0) {
+          <div class="py-8 text-center">
+            <span class="text-4xl block mb-2 opacity-50">💭</span>
+            <p class="text-sm text-gray-500 font-medium">ยังไม่มีรีวิวสำหรับร้านค้านี้</p>
+          </div>
+        } @else {
+          <div class="flex flex-col divide-y divide-gray-100">
+            @for (review of previewReviews; track review.id) {
+              <div class="flex gap-4 py-4">
+                
+<div class="w-10 h-10 shrink-0 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-black text-sm overflow-hidden border border-gray-200">
+  @if (review.reviewerAvatarUrl) {
+    <img [src]="getImageUrl(review.reviewerAvatarUrl)" class="w-full h-full object-cover">
+  } @else {
+    {{ (review.reviewerName || 'U').charAt(0) | uppercase }}
+  }
+</div>
+                
+                <div class="flex-1 min-w-0">
+                  <div class="flex justify-between items-start mb-1">
+                    <div>
+                      <h4 class="text-[13px] font-bold text-gray-900 truncate">{{ review.reviewerName || 'ผู้ใช้งาน' }}</h4>
+                      
+                      <div class="flex items-center gap-0.5 mt-0.5">
+                        @for (star of [1,2,3,4,5]; track star) {
+                          <svg class="w-3.5 h-3.5" [ngClass]="star <= review.rating ? 'text-amber-400' : 'text-gray-200'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                          </svg>
+                        }
+                      </div>
+                    </div>
+                    <span class="text-[10px] text-gray-400 font-medium whitespace-nowrap">{{ review.createdAt | date:'dd/MM/yy' }}</span>
+                  </div>
+                  <p class="text-sm text-gray-600 mt-1 break-words line-clamp-2 leading-relaxed">{{ review.comment || 'ไม่ได้แสดงความคิดเห็น' }}</p>
+                </div>
+
+              </div>
+            }
+          </div>
+        }
+
+        <button (click)="openReviewModal()" class="w-full py-3 mt-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-xl border border-blue-200 transition-colors flex items-center justify-center gap-2">
+          ดูรีวิวทั้งหมด / เขียนรีวิว
+        </button>
+      </div>
+    </div>
+
+    <div class="lg:col-span-8 flex flex-col gap-6">
+      <div class="flex items-center gap-3">
+        <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+          <span class="text-2xl">📦</span> สินค้าทั้งหมดจากร้านนี้
+        </h3>
+      </div>
+
+      @if (shopProducts.length === 0) {
+        <div class="bg-white rounded-3xl shadow-sm border border-gray-100 py-24 text-center flex flex-col items-center justify-center">
+          <span class="text-6xl mb-4 opacity-50">📭</span>
+          <h4 class="text-xl font-black text-gray-800 mb-2">ยังไม่มีสินค้า</h4>
+          <p class="text-gray-500 text-sm">ร้านค้านี้ยังไม่ได้ลงขายสินค้าใดๆ ในขณะนี้</p>
+        </div>
+      } @else {
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          @for (product of shopProducts; track product.id) {
+            <app-product-card [product]="product"></app-product-card>
+          }
+        </div>
+      }
+    </div>
+
+  </div>
+
+  @if (isReviewModalOpen) {
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm px-4 animate-fade-in">
+      <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-3xl overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
+        
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50 shrink-0">
+          <h3 class="text-lg font-black text-gray-800 flex items-center gap-2">
+            <span class="text-amber-500">⭐</span> รีวิวร้านค้า ({{ shopReviews.length }})
           </h3>
-          <button (click)="closeShopModal()" class="text-gray-400 hover:text-gray-600 transition-colors p-1 bg-white rounded-full hover:bg-gray-200">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+          <button (click)="closeReviewModal()" class="text-gray-400 hover:text-rose-500 transition-colors p-2 bg-white rounded-full hover:bg-rose-50 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
 
-        <div class="p-6 space-y-5">
-          <div class="flex flex-col items-center text-center pb-4 border-b border-gray-100">
-            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-3xl mb-3">
-              <i class="bi bi-shop"></i>
+        <div class="p-6 overflow-y-auto custom-scrollbar">
+          
+          <div class="mb-8 pb-8 border-b border-gray-100">
+            <h4 class="text-base font-bold text-gray-800 mb-4">เขียนรีวิวให้ร้านค้านี้</h4>
+            
+            @if (accountService.currentUser()) {
+              <div class="bg-gray-50 p-5 rounded-2xl border border-gray-200">
+                <div class="mb-4">
+                  <label class="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">ให้คะแนนความพึงพอใจ <span class="text-red-500">*</span></label>
+                  <div class="flex gap-1">
+                    @for (star of [1, 2, 3, 4, 5]; track star) {
+                      <svg class="w-8 h-8 cursor-pointer transition-all duration-200 hover:scale-110" 
+                        [ngClass]="star <= (hoverRating || rating) ? 'text-amber-400 drop-shadow-sm' : 'text-gray-300'"
+                        (mouseenter)="hoverRating = star" (mouseleave)="hoverRating = 0" (click)="setRating(star)"
+                        xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                      </svg>
+                    }
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label class="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">ข้อความรีวิว (ไม่บังคับ)</label>
+                  <textarea [(ngModel)]="reviewComment" rows="3" placeholder="ประทับใจบริการ หรือคุณภาพสินค้าอย่างไรบ้าง..."
+                            class="w-full px-4 py-3 bg-white rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none resize-none transition-all text-sm"></textarea>
+                </div>
+
+                <button (click)="submitReview($event)" [disabled]="isSubmittingReview || rating === 0" 
+                        class="w-full sm:w-auto px-8 py-3 bg-gray-900 hover:bg-black text-white font-bold rounded-xl shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                  @if (isSubmittingReview) {
+                    <span class="animate-spin text-lg">⏳</span> กำลังส่ง...
+                  } @else {
+                    ส่งรีวิว
+                  }
+                </button>
+              </div>
+            } @else {
+              <div class="bg-blue-50 p-5 rounded-2xl border border-blue-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                <div>
+                  <p class="font-bold text-blue-900 mb-1 text-sm">อยากบอกความรู้สึกให้ร้านค้านี้รู้ไหม?</p>
+                  <p class="text-xs text-blue-700">เข้าสู่ระบบเพื่อเขียนรีวิวและให้คะแนนร้านค้านี้</p>
+                </div>
+                <button (click)="goToLogin()" class="px-6 py-2 bg-blue-600 text-white font-bold rounded-xl shadow-sm hover:bg-blue-700 transition-colors text-sm whitespace-nowrap">
+                  เข้าสู่ระบบ
+                </button>
+              </div>
+            }
+          </div>
+
+          <div class="space-y-0">
+            <h4 class="text-base font-bold text-gray-800 mb-4">รีวิวทั้งหมด ({{ shopReviews.length }})</h4>
+            
+            @if (shopReviews.length === 0) {
+              <div class="text-center py-10 bg-gray-50 rounded-2xl border border-gray-100">
+                <span class="text-4xl block mb-2 opacity-50">💭</span>
+                <p class="text-sm text-gray-500 font-medium">ยังไม่มีรีวิวสำหรับร้านค้านี้</p>
+              </div>
+            } @else {
+              <div class="border border-gray-100 rounded-2xl bg-white overflow-hidden divide-y divide-gray-100 shadow-sm">
+                @for (review of shopReviews; track review.id) {
+                  <div class="flex gap-4 p-5 hover:bg-gray-50 transition-colors">
+                    
+                    <div class="w-12 h-12 shrink-0 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-black text-lg">
+                      {{ (review.reviewerName || 'U').charAt(0) | uppercase }}
+                    </div>
+                    
+                    <div class="flex-1 min-w-0">
+                      <div class="flex justify-between items-start mb-2">
+                        <div>
+                          <h4 class="text-sm sm:text-base font-bold text-gray-900 truncate">{{ review.reviewerName || 'ผู้ใช้งาน' }}</h4>
+                          <div class="flex items-center gap-1 mt-1">
+                            @for (star of [1,2,3,4,5]; track star) {
+                              <svg class="w-4 h-4" [ngClass]="star <= review.rating ? 'text-amber-400' : 'text-gray-200'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                              </svg>
+                            }
+                          </div>
+                        </div>
+                        <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-md font-medium whitespace-nowrap">{{ review.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+                      </div>
+                      
+                      <p class="text-sm text-gray-700 mt-2 leading-relaxed break-words">{{ review.comment || 'ให้คะแนนโดยไม่ได้แสดงความคิดเห็น' }}</p>
+                    </div>
+
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (isShopModalOpen) {
+    <div class="fixed inset-0 z-[100] flex items-center justify-center bg-gray-900/60 backdrop-blur-sm px-4 animate-fade-in">
+      <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
+        
+        <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+          <h3 class="text-lg font-black text-gray-800 flex items-center gap-2">
+            <span class="text-blue-600">ℹ️</span> ข้อมูลร้านค้า
+          </h3>
+          <button (click)="closeShopModal()" class="text-gray-400 hover:text-rose-500 transition-colors p-2 bg-white rounded-full hover:bg-rose-50 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <div class="flex flex-col items-center text-center pb-6 border-b border-gray-100 border-dashed">
+            <div class="w-20 h-20 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mb-3 overflow-hidden shadow-sm border-2 border-white ring-1 ring-gray-100">
+              @if (shopInfo?.logo || shopInfo?.logoUrl) {
+                <img [src]="getImageUrl(shopInfo?.logo || shopInfo?.logoUrl)" class="w-full h-full object-cover">
+              } @else {
+                🏪
+              }
             </div>
-            <h4 class="text-xl font-bold text-gray-900">{{ shopInfo?.shopName }}</h4>
-            <span class="text-xs font-semibold px-2 py-1 bg-green-100 text-green-700 rounded-full mt-2">
-              สถานะ: {{ shopInfo?.status === 'Active' ? 'เปิดให้บริการ' : shopInfo?.status }}
+            <h4 class="text-xl font-black text-gray-900">{{ shopInfo?.shopName }}</h4>
+            <span class="text-xs font-bold px-3 py-1 bg-green-50 text-green-600 rounded-full mt-2 border border-green-100">
+              🟢 {{ shopInfo?.status === 'Active' ? 'เปิดให้บริการ' : shopInfo?.status }}
             </span>
           </div>
 
-          <div class="space-y-3 text-sm">
+          <div class="space-y-4 text-sm px-2">
             <div class="flex items-start gap-3">
-              <i class="bi bi-info-square-fill text-gray-400 text-lg mt-0.5"></i>
+              <span class="text-gray-400 text-lg mt-0.5 leading-none">📝</span>
               <div>
-                <p class="text-gray-500 font-semibold mb-0.5">คำอธิบายร้านค้า</p>
-                <p class="text-gray-800">{{ shopInfo?.description || 'ไม่มีคำอธิบาย' }}</p>
+                <p class="text-gray-500 font-bold mb-0.5 text-[11px] uppercase tracking-wider">คำอธิบายร้านค้า</p>
+                <p class="text-gray-800 font-medium">{{ shopInfo?.description || 'ไม่มีคำอธิบาย' }}</p>
               </div>
             </div>
 
             <div class="flex items-start gap-3">
-              <i class="bi bi-telephone-fill text-gray-400 text-lg mt-0.5"></i>
+              <span class="text-gray-400 text-lg mt-0.5 leading-none">📞</span>
               <div>
-                <p class="text-gray-500 font-semibold mb-0.5">เบอร์โทรศัพท์ติดต่อ</p>
-                <p class="text-gray-800">{{ shopInfo?.shopPhoneNumber || 'ไม่ได้ระบุเบอร์โทรศัพท์' }}</p>
+                <p class="text-gray-500 font-bold mb-0.5 text-[11px] uppercase tracking-wider">ติดต่อ</p>
+                <p class="text-gray-800 font-medium">{{ shopInfo?.shopPhoneNumber || 'ไม่ได้ระบุเบอร์โทรศัพท์' }}</p>
               </div>
             </div>
 
             <div class="flex items-start gap-3">
-              <i class="bi bi-geo-alt-fill text-gray-400 text-lg mt-0.5"></i>
+              <span class="text-gray-400 text-lg mt-0.5 leading-none">📍</span>
               <div>
-                <p class="text-gray-500 font-semibold mb-0.5">ที่ตั้งร้านค้า (คลังสินค้า)</p>
-                <p class="text-gray-800">
+                <p class="text-gray-500 font-bold mb-0.5 text-[11px] uppercase tracking-wider">คลังสินค้า</p>
+                <p class="text-gray-800 font-medium leading-relaxed">
                   {{ shopInfo?.shopAddress?.addressLine || '' }} 
-                  ต.{{ shopInfo?.shopAddress?.subDistrict || '-' }} 
-                  อ.{{ shopInfo?.shopAddress?.district || '-' }} <br>
-                  จ.{{ shopInfo?.shopAddress?.province || '-' }} 
+                  <span *ngIf="shopInfo?.shopAddress?.subDistrict">ต.{{ shopInfo?.shopAddress?.subDistrict }}</span> 
+                  <span *ngIf="shopInfo?.shopAddress?.district">อ.{{ shopInfo?.shopAddress?.district }}</span> <br>
+                  <span *ngIf="shopInfo?.shopAddress?.province">จ.{{ shopInfo?.shopAddress?.province }}</span> 
                   {{ shopInfo?.shopAddress?.postalCode || '' }}
                 </p>
               </div>
             </div>
 
             <div class="flex items-start gap-3">
-              <i class="bi bi-calendar-check-fill text-gray-400 text-lg mt-0.5"></i>
+              <span class="text-gray-400 text-lg mt-0.5 leading-none">📅</span>
               <div>
-                <p class="text-gray-500 font-semibold mb-0.5">วันที่เปิดร้าน</p>
-                <p class="text-gray-800">{{ shopInfo?.createdAt | date:'dd/MM/yyyy' }}</p>
+                <p class="text-gray-500 font-bold mb-0.5 text-[11px] uppercase tracking-wider">วันที่เปิดร้าน</p>
+                <p class="text-gray-800 font-medium">{{ shopInfo?.createdAt | date:'dd/MM/yyyy' }}</p>
               </div>
             </div>
           </div>
         </div>
-
-        <div class="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end">
-          <button (click)="closeShopModal()" class="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold rounded-xl transition-colors">
-            ปิดหน้าต่าง
-          </button>
-        </div>
-
       </div>
     </div>
   }

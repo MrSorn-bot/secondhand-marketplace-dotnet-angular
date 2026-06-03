@@ -16,7 +16,7 @@ export interface OrderItem {
   productImageUrl: string;
   
   // ⭐️ สิ่งที่แก้ไข: เพิ่ม 2 ตัวนี้เพื่อเก็บภาพจำสภาพสินค้าลงใบเสร็จ
-  conditionGrade: string;
+  conditionGrade: number;
   defectDescription?: string;
   
   price: number;
