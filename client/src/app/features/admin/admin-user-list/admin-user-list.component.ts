@@ -13,9 +13,15 @@ export class AdminUserListComponent implements OnInit {
   private adminService = inject(AdminService);
   private toastr = inject(ToastrService);
 
-  users: any[] = [];
+  // ⭐️ 1. เพิ่มตัวแปรสำหรับระบบค้นหา
+  allUsers: any[] = []; // เก็บข้อมูลต้นฉบับทั้งหมด
+  filteredUsers: any[] = []; // เก็บข้อมูลที่ถูกกรองแล้ว (เอาไปแสดงในตาราง)
+  
+  searchTerm: string = '';
+  statusFilter: string = 'All'; // 'All', 'Active', 'Suspended'
+
   isLoading = true;
-  isToggling: { [key: string]: boolean } = {}; // เอาไว้ทำ loading ตอนกดปุ่มแบนทีละคน
+  isToggling: { [key: string]: boolean } = {}; 
 
   ngOnInit(): void {
     this.loadUsers();
@@ -25,7 +31,9 @@ export class AdminUserListComponent implements OnInit {
     this.isLoading = true;
     this.adminService.getUsers().subscribe({
       next: (res) => {
-        this.users = res;
+        // ⭐️ 2. เก็บข้อมูลลงทั้ง 2 ตัวแปร
+        this.allUsers = res;
+        this.filteredUsers = [...this.allUsers]; 
         this.isLoading = false;
       },
       error: (err) => {
@@ -36,8 +44,41 @@ export class AdminUserListComponent implements OnInit {
     });
   }
 
+  // ⭐️ 3. ฟังก์ชันประมวลผลการค้นหาและการกรอง
+  applyFilters() {
+    let temp = this.allUsers;
+
+    // กรองข้อความค้นหา (Search)
+    if (this.searchTerm) {
+      const term = this.searchTerm.toLowerCase();
+      temp = temp.filter(u => 
+        u.fullName.toLowerCase().includes(term) || 
+        u.email.toLowerCase().includes(term)
+      );
+    }
+
+    // กรองสถานะ (Filter)
+    if (this.statusFilter !== 'All') {
+      temp = temp.filter(u => u.status === this.statusFilter);
+    }
+
+    this.filteredUsers = temp;
+  }
+
+  // รับค่าเวลาพิมพ์ช่องค้นหา
+  onSearch(event: any) {
+    this.searchTerm = event.target.value;
+    this.applyFilters();
+  }
+
+  // รับค่าเวลาเลือก Dropdown สถานะ
+  onFilterChange(event: any) {
+    this.statusFilter = event.target.value;
+    this.applyFilters();
+  }
+
   toggleStatus(user: any) {
-    const action = user.status === 0 ? 'ระงับการใช้งาน' : 'ปลดระงับ (เลิกแบน)';
+    const action = user.status === 'Active' ? 'ระงับการใช้งาน' : 'ปลดระงับ (เลิกแบน)';
     if (!confirm(`คุณแน่ใจหรือไม่ว่าต้องการ ${action} ผู้ใช้นี้ (${user.email})?`)) {
       return;
     }
@@ -48,8 +89,11 @@ export class AdminUserListComponent implements OnInit {
       next: (res: any) => {
         this.toastr.success(res.message || `เปลี่ยนสถานะผู้ใช้สำเร็จ`, 'สำเร็จ');
         
-        // อัปเดตสถานะในตารางทันทีโดยไม่ต้องรีเฟรชหน้า
-        user.status = user.status === 0 ? 1 : 0; 
+        user.status = user.status === 'Active' ? 'Suspended' : 'Active'; 
+        
+        // ⭐️ 4. สั่งให้รันฟังก์ชันกรองใหม่ เผื่อแอดมินกำลังเลือกดูเฉพาะคนโดนแบนอยู่
+        this.applyFilters(); 
+
         this.isToggling[user.id] = false;
       },
       error: (err) => {

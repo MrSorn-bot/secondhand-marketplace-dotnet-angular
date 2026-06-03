@@ -46,12 +46,20 @@
       <div class="h-8 w-px bg-gray-200 hidden sm:block mx-2"></div>
 
       <div class="flex items-center gap-4">
-        @if (accountService.isSeller()) {
+        
+        @if (accountService.isAdmin()) {
+          <a routerLink="/admin" class="hidden md:flex items-center gap-1.5 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-base font-bold rounded-xl transition-colors shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+            จัดการระบบ (Admin)
+          </a>
+        } 
+        @else if (accountService.isSeller()) {
           <a routerLink="/seller-dashboard" class="hidden md:flex items-center gap-1.5 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-base font-bold rounded-xl transition-colors shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
             ร้านค้าของฉัน
           </a>
-        } @else {
+        } 
+        @else {
           <a routerLink="/create-shop" class="hidden md:flex items-center gap-1.5 px-4 py-2.5 border-2 border-blue-600 text-blue-600 hover:bg-blue-50 text-base font-bold rounded-xl transition-colors">
             เปิดร้านค้าฟรี
           </a>
@@ -72,6 +80,11 @@
           <div class="absolute right-0 mt-2 w-48 bg-white border border-gray-100 rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right">
             <div class="p-2">
               <a routerLink="/account/profile" class="block px-4 py-2 text-base text-gray-700 hover:bg-gray-50 rounded-lg">โปรไฟล์ของฉัน</a>
+              
+              @if (accountService.isAdmin()) {
+                <a routerLink="/admin" class="block px-4 py-2 text-base font-bold text-red-600 hover:bg-red-50 rounded-lg">🛡️ แผงควบคุม (Admin)</a>
+              }
+
               <button (click)="logout()" class="w-full text-left px-4 py-2 text-base text-red-600 font-bold hover:bg-red-50 rounded-lg transition-colors mt-1">
                 ออกจากระบบ
               </button>

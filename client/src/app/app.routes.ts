@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
+import { sellerGuard } from './core/guards/seller-guard';
+import { adminGuard } from './core/guards/admin-guard';
+// ⭐️ 1. อย่าลืม Import Guard ตัวใหม่เข้ามา (เช็ค path ให้ตรงกับโฟลเดอร์ของคุณนะครับ)
 
 export const routes: Routes = [
   { 
@@ -37,38 +40,38 @@ export const routes: Routes = [
   { 
     path: 'create-shop', 
     loadComponent: () => import('./features/shop/create-shop/create-shop.component').then(m => m.CreateShopComponent),
-    canActivate: [authGuard] 
+    canActivate: [authGuard] // ⭐️ ปล่อยไว้แค่ auth เพราะ User ธรรมดาต้องเข้ามาสมัครได้
   },
   { 
     path: 'seller-dashboard', 
     loadComponent: () => import('./features/shop/seller-dashboard/seller-dashboard.component').then(m => m.SellerDashboardComponent),
-    canActivate: [authGuard] 
+    canActivate: [authGuard, sellerGuard] // ⭐️ ซ้อน Seller Guard
   },
   { 
     path: 'seller-dashboard/settings', 
     loadComponent: () => import('./features/shop/shop-settings/shop-settings.component').then(m => m.ShopSettingsComponent),
     title: 'ตั้งค่าร้านค้า - SecondHand Shop',
-    canActivate: [authGuard] 
+    canActivate: [authGuard, sellerGuard] // ⭐️ ซ้อน Seller Guard
   },
   { 
     path: 'seller-dashboard/products', 
     loadComponent: () => import('./features/shop/seller-dashboard/manage-product/manage-product.component').then(m => m.ManageProductComponent),
-    canActivate: [authGuard] 
+    canActivate: [authGuard, sellerGuard] // ⭐️ ซ้อน Seller Guard
   },
   { 
     path: 'seller-dashboard/orders', 
     loadComponent: () => import('./features/orders/seller/order-list/order-list.component').then(m => m.OrderListComponent),
-    canActivate: [authGuard] 
+    canActivate: [authGuard, sellerGuard] // ⭐️ ซ้อน Seller Guard
   },
   { 
     path: 'seller-dashboard/scan', 
     loadComponent: () => import('./features/orders/seller/scan-shipment/scan-shipment.component').then(m => m.ScanShipmentComponent),
-    canActivate: [authGuard] 
+    canActivate: [authGuard, sellerGuard] // ⭐️ ซ้อน Seller Guard
   },
   { 
     path: 'seller-dashboard/exchange/detail/:id', 
     loadComponent: () => import('./features/exchange/seller/exchange-detail/exchange-detail.component').then(m => m.ExchangeDetailComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard, sellerGuard] // ⭐️ ซ้อน Seller Guard
   },
   // ==========================================
 
@@ -126,22 +129,34 @@ export const routes: Routes = [
     title: 'ร้านค้าทั้งหมด - SecondHand Shop'
   },
   { 
-  path: 'products', 
-  loadComponent: () => import('./features/products/product-list/product-list.component').then(m => m.ProductListComponent),
-  title: 'สินค้าทั้งหมด - SecondHand Shop'
-},
+    path: 'products', 
+    loadComponent: () => import('./features/products/product-list/product-list.component').then(m => m.ProductListComponent),
+    title: 'สินค้าทั้งหมด - SecondHand Shop'
+  },
 
-{ 
+  // ==========================================
+  // 🛡️ โซนผู้ดูแลระบบ (Admin)
+  // ==========================================
+  { 
     path: 'admin', 
     loadComponent: () => import('./features/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
-    title: 'แผงควบคุมผู้ดูแลระบบ'
-    // อย่าลืมใส่ AdminGuard ป้องกันคนอื่นเข้าด้วยนะครับ
+    title: 'แผงควบคุมผู้ดูแลระบบ',
+    canActivate: [authGuard, adminGuard] // ⭐️ ซ้อน Admin Guard
   },
   { 
-    path: 'admin/users', // ⭐️ เพิ่มบรรทัดนี้
+    path: 'admin/users',
     loadComponent: () => import('./features/admin/admin-user-list/admin-user-list.component').then(m => m.AdminUserListComponent),
-    title: 'จัดการผู้ใช้งาน - Admin'
+    title: 'จัดการผู้ใช้งาน - Admin',
+    canActivate: [authGuard, adminGuard] // ⭐️ ซ้อน Admin Guard
   },
+  { 
+    path: 'admin/shops', 
+    loadComponent: () => import('./features/admin/admin-shop-list/admin-shop-list.component').then(m => m.AdminShopListComponent),
+    title: 'จัดการร้านค้า - Admin',
+    canActivate: [authGuard, adminGuard] // ⭐️ ซ้อน Admin Guard
+  },
+  // ==========================================
+
   // หน้า Error หรือหาไม่เจอ
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ];
