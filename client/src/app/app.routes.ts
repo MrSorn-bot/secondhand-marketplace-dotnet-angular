@@ -130,6 +130,18 @@ export const routes: Routes = [
   loadComponent: () => import('./features/products/product-list/product-list.component').then(m => m.ProductListComponent),
   title: 'สินค้าทั้งหมด - SecondHand Shop'
 },
+
+{ 
+    path: 'admin', 
+    loadComponent: () => import('./features/admin/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+    title: 'แผงควบคุมผู้ดูแลระบบ'
+    // อย่าลืมใส่ AdminGuard ป้องกันคนอื่นเข้าด้วยนะครับ
+  },
+  { 
+    path: 'admin/users', // ⭐️ เพิ่มบรรทัดนี้
+    loadComponent: () => import('./features/admin/admin-user-list/admin-user-list.component').then(m => m.AdminUserListComponent),
+    title: 'จัดการผู้ใช้งาน - Admin'
+  },
   // หน้า Error หรือหาไม่เจอ
   { path: '**', redirectTo: '', pathMatch: 'full' },
 ];

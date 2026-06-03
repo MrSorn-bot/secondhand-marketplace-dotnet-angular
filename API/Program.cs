@@ -4,13 +4,14 @@ global using Infrastructure.Data;
 global using Microsoft.EntityFrameworkCore;
 using API.Helpers;
 using API.Middleware;
+using API.Services;
+using API.SignalR;
 using Core.Interface;
 using Core.Interfaces;
 using Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
-using API.SignalR;
 using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,7 +32,8 @@ builder.Services.AddAuthentication();
 builder.Services.AddAuthorization();
 builder.Services.AddIdentityApiEndpoints<AppUser>()
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<StoreContext>();
+    .AddEntityFrameworkStores<StoreContext>()
+    .AddSignInManager<CustomSignInManager>(); // ⭐️ เพิ่มบรรทัดนี้ต่อท้ายเข้าไปครับ
 builder.Services.AddSignalR();
 
 builder.Services.AddAutoMapper(config =>

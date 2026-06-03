@@ -22,12 +22,13 @@
 
     <div class="lg:col-span-2 space-y-4">
       @for (item of cartService.cart()?.cartItems; track item.id) {
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row items-start sm:items-center gap-6 relative hover:shadow-md transition-shadow">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col sm:flex-row items-start sm:items-center gap-6 relative transition-all"
+           [ngClass]="isItemOutOfStock(item) ? 'opacity-60 grayscale' : 'hover:shadow-md'">
 
         <div class="w-full sm:w-32 h-32 flex-shrink-0 bg-gray-50 rounded-xl overflow-hidden border border-gray-100 relative">
           <img [src]="getImageUrl(item.imageUrl)" [alt]="item.productName" class="w-full h-full object-cover">
 
-          @if (item.quantityInStock === 1) {
+         @if (item.quantityInStock === 1 && !isItemOutOfStock(item)) {
           <div class="absolute bottom-0 inset-x-0 bg-orange-500 text-white text-[10px] font-bold text-center py-1">
             ชิ้นสุดท้าย!
           </div>
@@ -55,6 +56,12 @@
           @if (item.defectDescription) {
           <p class="text-xs text-red-500 mt-2 bg-red-50/50 p-2 rounded-lg border border-red-50 border-dashed">
             <span class="font-bold">ตำหนิ:</span> {{ item.defectDescription }}
+          </p>
+          }
+
+          @if (isItemOutOfStock(item)) {
+          <p class="text-sm text-red-600 mt-2 bg-red-100 p-2 rounded-lg border border-red-200 font-bold flex items-center gap-1">
+            ⚠️ สินค้านี้ถูกขายไปแล้ว กรุณาลบออก
           </p>
           }
         </div>
@@ -115,14 +122,27 @@
         <span class="text-3xl font-black text-blue-600">฿{{ getTotalPrice() | number }}</span>
       </div>
 
-      <button [routerLink]="getTotalPrice() >= 10 ? '/checkout' : null"
-        [disabled]="getTotalPrice() < 10"
-        [ngClass]="getTotalPrice() < 10 ? 'bg-gray-400 cursor-not-allowed shadow-none' : 'bg-green-500 hover:bg-green-600 shadow-green-200 hover:-translate-y-1'"
+      <button 
+        (click)="proceedToCheckout()"
+        [disabled]="getTotalPrice() < 10 || hasOutOfStockItems()"
+        [ngClass]="(getTotalPrice() < 10 || hasOutOfStockItems()) ? 'bg-gray-400 cursor-not-allowed shadow-none' : 'bg-green-500 hover:bg-green-600 shadow-green-200 hover:-translate-y-1'"
         class="w-full py-4 text-white font-bold text-lg rounded-xl shadow-lg transition-transform transform flex items-center justify-center gap-2">
-        💳 ดำเนินการชำระเงิน
+        
+        @if (hasOutOfStockItems()) {
+          ⚠️ กรุณาลบสินค้าที่หมดสต็อก
+        } @else {
+          💳 ดำเนินการชำระเงิน
+        }
+
       </button>
 
-      @if (getTotalPrice() < 10) {
+      @if (hasOutOfStockItems()) {
+        <div class="mt-4 p-3 bg-red-50 border border-red-100 rounded-xl text-center animate-pulse">
+            <p class="text-xs text-red-600 font-bold">
+                ⚠️ มีสินค้าบางรายการถูกขายไปแล้ว<br>กรุณาลบออกจากตะกร้าก่อนดำเนินการต่อ
+            </p>
+        </div>
+      } @else if (getTotalPrice() < 10) {
         <div class="mt-4 p-3 bg-red-50 border border-red-100 rounded-xl text-center animate-pulse">
             <p class="text-xs text-red-600 font-bold">
                 ⚠️ ยอดชำระเงินขั้นต่ำคือ 10 บาท<br>กรุณาเพิ่มสินค้าลงตะกร้าก่อนครับ
@@ -131,7 +151,7 @@
       }
 
       <div class="mt-4 flex items-center justify-center gap-2 text-xs text-gray-400">
-        🔒 ระบบชำระเงินปลอดภัย 100%
+         ระบบชำระเงินปลอดภัย 100%
       </div>
     </div>
 

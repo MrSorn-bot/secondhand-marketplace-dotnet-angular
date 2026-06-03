@@ -13,7 +13,7 @@ public static class ShopMappingExtensions
             ShopName = shop.ShopName,
             Description = shop.Description,
             Logo = shop.Logo,
-            Status = shop.Status,
+            Status = shop.Status.ToString(),
             ShopPhoneNumber = shop.ShopPhoneNumber,
             CreatedAt = shop.CreatedAt,
             // ถ้ามีที่อยู่ ให้แปลง Address เป็น AddressDto ด้วย
