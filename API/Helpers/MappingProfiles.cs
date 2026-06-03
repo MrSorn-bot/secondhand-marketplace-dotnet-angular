@@ -44,6 +44,7 @@ public class MappingProfiles : Profile
             .ForMember(d => d.QuantityInStock, o => o.MapFrom(s => s.Product.Quantity))
             .ForMember(d => d.ImageUrl, o => o.MapFrom(s =>
                 string.IsNullOrEmpty(s.Product.ImageUrl) ? "" : s.Product.ImageUrl.Split(',', StringSplitOptions.None)[0]));
+        
 
         // 4. แปลง Order -> OrderDto
         CreateMap<OrderShippingAddress, OrderShippingAddressDto>().ReverseMap();

@@ -5,6 +5,7 @@ using Core.Entities.Communication;
 using Core.Entities.Enum;
 using Core.Entities.OrderAggregate;
 using Core.Interfaces;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +17,8 @@ namespace API.Controllers;
 [Authorize(Roles = "Admin")]
 public class AdminController(
     UserManager<AppUser> userManager,
-    IUnitOfWork unit) : BaseApiController
+    IUnitOfWork unit  ,
+    IPaymentService paymentService) : BaseApiController
 {
 
     // ==========================================
@@ -32,7 +34,7 @@ public class AdminController(
             u.Id,
             u.FullName,
             u.Email,
-            u.Status // ⭐️ โชว์สถานะ Active / Suspended
+            Status = u.Status.ToString() // ⭐️ โชว์สถานะ Active / Suspended
         }));
     }
 
@@ -42,23 +44,31 @@ public class AdminController(
         var user = await userManager.FindByIdAsync(id);
         if (user == null) return NotFound("ไม่พบผู้ใช้งานนี้");
 
-        // 1. สลับสถานะ (ถ้า Active ให้เป็น Suspended, ถ้า Suspended ให้กลับมา Active)
         user.Status = user.Status == UserStatus.Active
             ? UserStatus.Suspended
             : UserStatus.Active;
 
-        // 2. ใน AdminController ตอนกดแบน (เตะออกทุกอุปกรณ์)
         await userManager.UpdateSecurityStampAsync(user);
-
-        // ==========================================
-        // ⭐️ 3. สิ่งที่ต้องเพิ่ม: บันทึกสถานะที่เปลี่ยนไปลง Database
-        // ==========================================
         await userManager.UpdateAsync(user);
 
-        // 4. กฎเหล็ก: ถ้าถูกระงับ ต้องกวาดล้างธุรกรรมที่เกี่ยวข้องทั้งหมด
         if (user.Status == UserStatus.Suspended)
         {
             await CascadeSuspendUserActivities(user.Id, user.Email!);
+        }
+        else
+        {
+            // ==========================================
+            // ⭐️ เพิ่ม else: ถ้าปลดแบน User ให้ปลดแบนร้านค้าให้ด้วย
+            // ==========================================
+            var allShops = await unit.Repository<Shop>().ListAllAsync();
+            var userShop = allShops.FirstOrDefault(s => s.UserId == user.Id);
+
+            if (userShop != null && userShop.Status == ShopStatus.Suspended)
+            {
+                userShop.Status = ShopStatus.Active;
+                unit.Repository<Shop>().Update(userShop);
+                await unit.Complete();
+            }
         }
 
         return Ok(new { message = $"เปลี่ยนสถานะผู้ใช้เป็น {user.Status} เรียบร้อยแล้ว" });
@@ -77,7 +87,7 @@ public class AdminController(
             s.Id,
             s.ShopName,
             s.UserId,
-            s.Status
+            Status = s.Status.ToString()
         }));
     }
 
@@ -87,7 +97,12 @@ public class AdminController(
         var shop = await unit.Repository<Shop>().GetByIdAsync(id);
         if (shop == null) return NotFound("ไม่พบร้านค้านี้");
 
-        shop.Status = (string)(object)shop.Status == "Active" ? ShopStatus.Suspended : ShopStatus.Active;
+        // ==========================================
+        // ⭐️ แก้ไขบรรทัดนี้: เทียบ Enum ตรงๆ ได้เลยครับ
+        // ==========================================
+        shop.Status = shop.Status == ShopStatus.Active
+            ? ShopStatus.Suspended
+            : ShopStatus.Active;
 
         unit.Repository<Shop>().Update(shop);
 
@@ -97,9 +112,9 @@ public class AdminController(
         }
 
         if (await unit.Complete()) return Ok(new { message = $"เปลี่ยนสถานะร้านค้าเป็น {shop.Status} เรียบร้อยแล้ว" });
+
         return BadRequest("เกิดข้อผิดพลาดในการเปลี่ยนสถานะร้านค้า");
     }
-
     // ==========================================
     // 3. ระบบรายงานส่วนกลาง (Dashboard / Reports)
     // ==========================================
@@ -173,6 +188,37 @@ public class AdminController(
         {
             exchange.Status = ExchangeStatus.Cancelled;
             unit.Repository<ExchangeRequest>().Update(exchange);
+        }
+        // =======================================================
+        // ⭐️ 3. (ลอจิกใหม่) จัดการคำสั่งซื้อที่โอนเงินแล้ว แต่ร้านยังไม่ส่งของ
+        // =======================================================
+        var allOrders = await unit.Repository<Order>().ListAllAsync();
+
+        // หาออเดอร์ของร้านนี้ ที่สถานะคือ PaymentReceived (จ่ายแล้ว) หรือ Processing (กำลังแพ็ค)
+        var affectedOrders = allOrders.Where(o =>
+            o.ShopId == shopId &&
+            (o.Status == OrderStatus.PaymentReceived || o.Status == OrderStatus.Processing)
+        );
+
+        foreach (var order in affectedOrders)
+        {
+            // 3.1 สั่งคืนเงินผ่าน Payment Gateway (Stripe/จำลอง) ทันที
+            if (!string.IsNullOrEmpty(order.PaymentIntentId))
+            {
+                try
+                {
+                    await paymentService.RefundPayment(order.PaymentIntentId);
+                }
+                catch (Exception ex)
+                {
+                    // ถ้า Refund พลาด (เช่น เงินยังไม่เข้า หรือ API พัง) ให้ log ไว้
+                    Console.WriteLine($"แจ้งเตือน: ไม่สามารถคืนเงินออเดอร์ {order.Id} ได้ - {ex.Message}");
+                }
+            }
+
+            // 3.2 เปลี่ยนสถานะออเดอร์เป็น "ยกเลิก" หรือ "คืนเงินแล้ว"
+            order.Status = OrderStatus.Refunded;
+            unit.Repository<Order>().Update(order);
         }
     }
 }

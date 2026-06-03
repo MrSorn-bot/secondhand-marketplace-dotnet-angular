@@ -3,8 +3,12 @@
 
   <div class="flex flex-1 overflow-hidden">
     
-    @if (accountService.hasSidebarAccess() && router.url.includes('/seller-dashboard')) {
+    @if (currentUrl().includes('/seller-dashboard')) {
       <app-sidebar class="hidden md:block transition-all duration-300"></app-sidebar> 
+    }
+
+    @if (currentUrl().includes('/admin')) {
+      <app-admin-sidebar class="hidden md:block transition-all duration-300"></app-admin-sidebar> 
     }
     
     <main class="flex-1 overflow-y-auto p-6 bg-blue-100 text-gray-800">
