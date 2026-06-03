@@ -1,10 +1,28 @@
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans animate-fade-in">
+<div class="print:hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans animate-fade-in">
   
-  <div class="mb-8 flex items-center justify-between">
+  <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
       <h1 class="text-3xl font-black text-gray-900 tracking-tight">ภาพรวมระบบ (Admin Dashboard)</h1>
       <p class="text-gray-500 mt-2 font-medium">สรุปข้อมูลสถิติการใช้งานทั้งหมดในระบบ SecondHand Shop</p>
     </div>
+    
+    <button (click)="printDashboard()" class="bg-gray-900 hover:bg-gray-800 text-white px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 transition-colors shadow-sm">
+      <i class="bi bi-printer text-lg"></i> พิมพ์รายงาน PDF
+    </button>
+  </div>
+
+  <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 mb-8 flex flex-wrap items-end gap-4">
+    <div>
+      <label class="block text-sm font-bold text-gray-700 mb-1">ตั้งแต่วันที่</label>
+      <input type="date" [(ngModel)]="startDate" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+    </div>
+    <div>
+      <label class="block text-sm font-bold text-gray-700 mb-1">ถึงวันที่</label>
+      <input type="date" [(ngModel)]="endDate" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+    </div>
+    <button (click)="loadStats()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-bold transition-colors">
+      กรองข้อมูล
+    </button>
   </div>
 
   @if (isLoading) {
@@ -18,55 +36,54 @@
         <div class="absolute -right-6 -top-6 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl"></div>
         <div class="relative z-10">
           <p class="text-blue-100 font-bold mb-1">ยอดขายรวมทั้งระบบ (บาท)</p>
-          <h3 class="text-4xl font-black tracking-tighter">฿{{ stats.totalSalesVolume | number }}</h3>
+          <h3 class="text-4xl font-black tracking-tighter">฿{{ (stats.totalSalesVolume || 0) | number }}</h3>
         </div>
-        <div class="mt-4 flex items-center text-sm font-medium text-blue-200">
-          <i class="bi bi-cash-stack mr-2 text-xl"></i> ยอดจากคำสั่งซื้อที่เสร็จสมบูรณ์
+      </div>
+
+      <div class="bg-gradient-to-br from-rose-500 to-rose-600 rounded-3xl p-6 text-white shadow-lg shadow-rose-500/30 relative overflow-hidden transition-transform hover:-translate-y-1">
+        <div class="relative z-10">
+          <p class="text-rose-100 font-bold mb-1">ยอดคืนเงินรวม (Refund)</p>
+          <h3 class="text-4xl font-black tracking-tighter">฿{{ (stats.totalRefunds || 0) | number }}</h3>
         </div>
       </div>
 
       <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden transition-transform hover:-translate-y-1">
-        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
-          🛒
-        </div>
         <p class="text-gray-500 font-bold text-sm mb-1">จำนวนคำสั่งซื้อทั้งหมด</p>
-        <h3 class="text-3xl font-black text-gray-900">{{ stats.totalOrders | number }} <span class="text-lg text-gray-400 font-medium">รายการ</span></h3>
+        <h3 class="text-3xl font-black text-gray-900">{{ (stats.totalOrders || 0) | number }} <span class="text-lg text-gray-400 font-medium">รายการ</span></h3>
       </div>
 
       <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden transition-transform hover:-translate-y-1">
-        <div class="w-12 h-12 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
-          🤝
-        </div>
+        <p class="text-gray-500 font-bold text-sm mb-1">ร้านค้าเปิดใหม่ (ในช่วงนี้)</p>
+        <h3 class="text-3xl font-black text-gray-900">+{{ (stats.newShops || 0) | number }} <span class="text-lg text-gray-400 font-medium">ร้าน</span></h3>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden transition-transform hover:-translate-y-1">
+        <p class="text-gray-500 font-bold text-sm mb-1">ผู้ใช้สมัครใหม่ (ในช่วงนี้)</p>
+        <h3 class="text-3xl font-black text-gray-900">+{{ (stats.newUsers || 0) | number }} <span class="text-lg text-gray-400 font-medium">คน</span></h3>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden transition-transform hover:-translate-y-1">
         <p class="text-gray-500 font-bold text-sm mb-1">การแลกเปลี่ยนที่สำเร็จ</p>
-        <h3 class="text-3xl font-black text-gray-900">{{ stats.successfulExchanges | number }} <span class="text-lg text-gray-400 font-medium">ครั้ง</span></h3>
+        <h3 class="text-3xl font-black text-gray-900">{{ (stats.successfulExchanges || 0) | number }} <span class="text-lg text-gray-400 font-medium">ครั้ง</span></h3>
       </div>
 
       <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden transition-transform hover:-translate-y-1">
-        <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
-          🔄
-        </div>
         <p class="text-gray-500 font-bold text-sm mb-1">ข้อเสนอแลกเปลี่ยนทั้งหมด</p>
-        <h3 class="text-3xl font-black text-gray-900">{{ stats.totalExchanges | number }} <span class="text-lg text-gray-400 font-medium">รายการ</span></h3>
+        <h3 class="text-3xl font-black text-gray-900">{{ (stats.totalExchanges || 0) | number }} <span class="text-lg text-gray-400 font-medium">รายการ</span></h3>
       </div>
-
     </div>
 
     <h3 class="text-xl font-bold text-gray-900 mt-12 mb-6 border-b border-gray-100 pb-2">จัดการระบบส่วนกลาง</h3>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <a routerLink="/admin/users" class="flex items-center gap-4 bg-white border border-gray-200 p-5 rounded-2xl hover:border-blue-400 hover:shadow-md transition-all group">
-        <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-          👥
-        </div>
+        <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">👥</div>
         <div>
           <h4 class="font-bold text-gray-900 text-lg">จัดการผู้ใช้งาน</h4>
           <p class="text-sm text-gray-500">ดูรายชื่อผู้ใช้งาน และระงับบัญชี (Ban)</p>
         </div>
       </a>
-
       <a routerLink="/admin/shops" class="flex items-center gap-4 bg-white border border-gray-200 p-5 rounded-2xl hover:border-purple-400 hover:shadow-md transition-all group">
-        <div class="w-14 h-14 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
-          🏪
-        </div>
+        <div class="w-14 h-14 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">🏪</div>
         <div>
           <h4 class="font-bold text-gray-900 text-lg">จัดการร้านค้า</h4>
           <p class="text-sm text-gray-500">ตรวจสอบร้านค้า และระงับการขาย</p>
@@ -75,3 +92,68 @@
     </div>
   }
 </div>
+
+@if (stats) {
+<div class="hidden print:block w-full bg-white text-black font-sans px-8 py-10">
+  
+  <div class="text-center border-b-2 border-black pb-6 mb-8">
+    <h1 class="text-2xl font-bold mb-2">SecondHand Shop (ระบบจัดการร้านค้ามือสอง)</h1>
+    <h2 class="text-xl font-semibold">รายงานสรุปผลการดำเนินงานระบบ (Admin Dashboard)</h2>
+    <p class="mt-3 text-gray-800 text-lg">
+      ข้อมูลตั้งแต่วันที่ <strong>{{ startDate | date:'dd/MM/yyyy' }}</strong> ถึง <strong>{{ endDate | date:'dd/MM/yyyy' }}</strong>
+    </p>
+  </div>
+
+  <table class="w-full border-collapse border border-gray-400 text-left text-lg">
+    <thead>
+      <tr class="bg-gray-100">
+        <th class="border border-gray-400 px-6 py-3 font-bold w-2/3">หัวข้อสถิติ (Statistics)</th>
+        <th class="border border-gray-400 px-6 py-3 font-bold text-right w-1/3">จำนวน / ยอดรวม</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="border border-gray-400 px-6 py-4 font-semibold">ยอดขายรวมทั้งระบบ</td>
+        <td class="border border-gray-400 px-6 py-4 text-right font-bold text-xl">฿ {{ (stats.totalSalesVolume || 0) | number }}</td>
+      </tr>
+      <tr>
+        <td class="border border-gray-400 px-6 py-4 font-semibold">ยอดคืนเงินรวม (Refund)</td>
+        <td class="border border-gray-400 px-6 py-4 text-right font-bold text-xl">฿ {{ (stats.totalRefunds || 0) | number }}</td>
+      </tr>
+      <tr class="bg-gray-50">
+        <td class="border border-gray-400 px-6 py-4">จำนวนคำสั่งซื้อทั้งหมด</td>
+        <td class="border border-gray-400 px-6 py-4 text-right">{{ (stats.totalOrders || 0) | number }} รายการ</td>
+      </tr>
+      <tr>
+        <td class="border border-gray-400 px-6 py-4">จำนวนการเปิดร้านค้าใหม่</td>
+        <td class="border border-gray-400 px-6 py-4 text-right">{{ (stats.newShops || 0) | number }} ร้าน</td>
+      </tr>
+      <tr class="bg-gray-50">
+        <td class="border border-gray-400 px-6 py-4">จำนวนผู้ใช้งานสมัครใหม่</td>
+        <td class="border border-gray-400 px-6 py-4 text-right">{{ (stats.newUsers || 0) | number }} คน</td>
+      </tr>
+      <tr>
+        <td class="border border-gray-400 px-6 py-4">ข้อเสนอแลกเปลี่ยนสินค้าทั้งหมด</td>
+        <td class="border border-gray-400 px-6 py-4 text-right">{{ (stats.totalExchanges || 0) | number }} รายการ</td>
+      </tr>
+      <tr class="bg-gray-50">
+        <td class="border border-gray-400 px-6 py-4">การแลกเปลี่ยนที่สำเร็จ</td>
+        <td class="border border-gray-400 px-6 py-4 text-right">{{ (stats.successfulExchanges || 0) | number }} ครั้ง</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="mt-20 flex justify-between items-end">
+    <div class="text-sm text-gray-600">
+      <p>เอกสารสร้างโดยระบบอัตโนมัติ (Automated Report)</p>
+      <p>พิมพ์เมื่อ: {{ currentPrintDate | date:'dd/MM/yyyy เวลา HH:mm น.' }}</p>
+    </div>
+    <div class="text-center px-10">
+      <p class="mb-8">ลงชื่อ.......................................................</p>
+      <p class="font-semibold">( ผู้จัดทำรายงาน / ผู้ดูแลระบบ )</p>
+      <p class="mt-2">วันที่ ..... / ..... / .......</p>
+    </div>
+  </div>
+
+</div>
+}

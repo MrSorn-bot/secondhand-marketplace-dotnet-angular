@@ -155,22 +155,53 @@ public class AdminController(
     // 3. ระบบรายงานส่วนกลาง (Dashboard / Reports)
     // ==========================================
 
+    // ==========================================
+    // 3. ระบบรายงานส่วนกลาง (Dashboard / Reports)
+    // ==========================================
+
     [HttpGet("dashboard-stats")]
-    public async Task<ActionResult> GetDashboardStats()
+    // ✅ 1. เพิ่มการรับค่า startDate และ endDate
+    public async Task<ActionResult<DashboardStatsDto>> GetDashboardStats([FromQuery] DateTime? startDate, [FromQuery] DateTime? endDate)
     {
-        // สรุปยอดตามที่ผู้ใช้บริการต้องการ 
+        // 2. กำหนดช่วงเวลา (ถ้าไม่ส่งมา ให้ใช้ 30 วันย้อนหลังเป็นค่าเริ่มต้น)
+        var start = startDate ?? DateTime.UtcNow.AddDays(-30);
+        var end = endDate ?? DateTime.UtcNow;
+
         var allOrders = await unit.Repository<Order>().ListAllAsync();
         var allExchanges = await unit.Repository<ExchangeRequest>().ListAllAsync();
+        var allShops = await unit.Repository<Shop>().ListAllAsync();
+        var allUsers = await userManager.Users.ToListAsync();
 
-        var totalSalesVolume = allOrders.Where(o => o.Status == OrderStatus.Completed).Sum(o => o.TotalAmount);
-        var totalExchangesCompleted = allExchanges.Count(e => e.Status == ExchangeStatus.Completed);
+        // 3. กรองข้อมูลเฉพาะออเดอร์ที่อยู่ในช่วงวันที่เลือก
+        // ⚠️ หมายเหตุ: ตรง o.OrderDate คุณอาจจะต้องเปลี่ยนเป็นชื่อฟิลด์วันที่ใน Entity ของคุณ (เช่น o.CreatedAt)
+        var ordersInRange = allOrders.Where(o => o.CreatedAt >= start && o.CreatedAt <= end).ToList();
 
-        return Ok(new
+        var totalSalesVolume = ordersInRange.Where(o => o.Status == OrderStatus.Completed).Sum(o => o.TotalAmount);
+
+        // ✅ 4. หาข้อมูลยอดคืนเงิน (หาจากออเดอร์ในระยะเวลาที่เลือก และสถานะเป็น Refunded)
+        var totalRefunds = ordersInRange.Where(o => o.Status == OrderStatus.Refunded).Sum(o => o.TotalAmount);
+
+        // 5. กรองการแลกเปลี่ยน
+        // ⚠️ หมายเหตุ: เปลี่ยน e.CreatedAt เป็นชื่อฟิลด์เก็บเวลาของคุณถ้าจำเป็น
+        var exchangesInRange = allExchanges.Where(e => e.CreatedAt >= start && e.CreatedAt <= end).ToList();
+        var totalExchangesCompleted = exchangesInRange.Count(e => e.Status == ExchangeStatus.Completed);
+
+        // ✅ 6. นับจำนวนร้านค้าและผู้ใช้ใหม่
+        var newShopsCount = allShops.Count(s => s.CreatedAt >= start && s.CreatedAt <= end);
+        var newUsersCount = allUsers.Count(u => u.CreatedAt >= start && u.CreatedAt <= end);
+
+        // ✅ 7. คืนค่ากลับไปเป็น DTO ให้ตรงกับที่ Angular รอรับ
+        return Ok(new DashboardStatsDto
         {
-            TotalOrders = allOrders.Count,
+            TotalOrders = ordersInRange.Count,
             TotalSalesVolume = totalSalesVolume,
-            TotalExchanges = allExchanges.Count,
-            SuccessfulExchanges = totalExchangesCompleted
+            TotalExchanges = exchangesInRange.Count,
+            SuccessfulExchanges = totalExchangesCompleted,
+
+            // ข้อมูลใหม่ 3 ตัว
+            TotalRefunds = totalRefunds,
+            NewShops = newShopsCount,
+            NewUsers = newUsersCount
         });
     }
 
