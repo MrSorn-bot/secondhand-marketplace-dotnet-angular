@@ -28,7 +28,13 @@ export class AdminService {
   getShops() {
     return this.http.get<any[]>(this.baseUrl + 'admin/shops');
   }
-
+getUserById(id: string) {
+    // 1. เปลี่ยนจาก 'admin/users/' เป็น 'Admin/users/' 
+    // 2. แอบแนบ { withCredentials: true } ไปด้วย เพื่อให้มันส่ง Cookie ยืนยันตัวตนว่าเราเป็นแอดมิน
+    return this.http.get<any>(this.baseUrl + 'Admin/users/' + id, { 
+      withCredentials: true 
+    });
+  }
   // 5. สลับสถานะร้านค้า (ระงับ <-> ใช้งานปกติ)
   toggleShopStatus(shopId: number) {
     return this.http.post(this.baseUrl + `admin/shops/${shopId}/toggle-status`, {});

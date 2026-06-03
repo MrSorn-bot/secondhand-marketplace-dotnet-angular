@@ -2,11 +2,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { AdminService } from '../../../core/services/admin.service';
-
+import { RouterModule } from '@angular/router';
 @Component({
   selector: 'app-admin-user-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './admin-user-list.component.html'
 })
 export class AdminUserListComponent implements OnInit {

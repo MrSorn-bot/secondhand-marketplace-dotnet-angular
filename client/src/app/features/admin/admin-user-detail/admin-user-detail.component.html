@@ -1,0 +1,85 @@
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans">
+  
+  <div class="mb-8">
+    <button routerLink="/admin/users" class="flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600 font-medium transition-colors">
+      <i class="bi bi-arrow-left"></i> กลับไปหน้ารายชื่อผู้ใช้งาน
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex justify-center items-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-4 border-blue-600"></div>
+    </div>
+  } @else if (user()) {
+    <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+      
+      <div class="p-8 bg-gradient-to-r from-gray-50 to-gray-100/50 border-b border-gray-100 flex flex-col sm:flex-row items-center gap-6">
+        <div class="w-24 h-24 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold text-3xl overflow-hidden border-4 border-white shadow-sm">
+          @if (user().profilePictureUrl) {
+            <img [src]="getImageUrl(user().profilePictureUrl)" class="w-full h-full object-cover">
+          } @else {
+            {{ user().fullName.charAt(0) | uppercase }}
+          }
+        </div>
+        <div class="text-center sm:text-left flex-1">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+            <h1 class="text-2xl font-black text-gray-900 tracking-tight">{{ user().fullName }}</h1>
+            <span class="px-3 py-1 text-xs font-bold rounded-full border"
+                  [ngClass]="user().status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200'">
+              {{ user().status === 'Active' ? '🟢 ใช้งานปกติ' : '🚫 ถูกระงับ' }}
+            </span>
+          </div>
+          <p class="text-gray-500 mt-1 font-medium">รหัสผู้ใช้: <span class="font-mono text-xs">{{ user().id }}</span></p>
+        </div>
+      </div>
+
+      <div class="p-8 space-y-6">
+        <h3 class="text-lg font-bold text-gray-900 border-b pb-2">📋 ข้อมูลบัญชีทั่วไป</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="text-sm font-bold text-gray-400 block mb-1">อีเมลผู้ใช้งาน</label>
+            <p class="text-gray-800 font-semibold text-base">{{ user().email }}</p>
+          </div>
+          <div>
+            <label class="text-sm font-bold text-gray-400 block mb-1">เบอร์โทรศัพท์</label>
+            <p class="text-gray-800 font-semibold text-base">{{ user().phoneNumber || 'ไม่ได้ระบุไว้' }}</p>
+          </div>
+          <div>
+            <label class="text-sm font-bold text-gray-400 block mb-1">สิทธิ์การใช้งาน (Roles)</label>
+            <div class="flex gap-2 mt-1">
+              @for (role of user().roles; track role) {
+                <span class="bg-blue-50 text-blue-700 border border-blue-100 text-xs font-bold px-2.5 py-1 rounded-lg">
+                  {{ role }}
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <h3 class="text-lg font-bold text-gray-900 border-b pb-2 pt-6">📍 รายการที่อยู่จัดส่ง</h3>
+        @if (user().addresses && user().addresses.length > 0) {
+          <div class="space-y-4">
+            @for (addr of user().addresses; track addr.id) {
+              <div class="border border-gray-100 rounded-2xl p-4 hover:border-gray-200 transition-all bg-gray-50/30">
+                <div class="flex justify-between items-start">
+                  <p class="font-bold text-gray-800 text-base">
+                    {{ addr.receiverName }} <span class="text-gray-400 font-normal text-sm">({{ addr.phoneNumber }})</span>
+                  </p>
+                  @if (addr.isDefault) {
+                    <span class="bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold px-2 py-0.5 rounded-full">ที่อยู่เริ่มต้น</span>
+                  }
+                </div>
+                <p class="text-gray-600 text-sm mt-1">
+                  {{ addr.addressLine }} ต.{{ addr.subDistrict }} อ.{{ addr.district }} จ.{{ addr.province }} {{ addr.postalCode }}
+                </p>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="text-gray-400 text-sm italic">ผู้ใช้รายนี้ยังไม่ได้เพิ่มที่อยู่ในระบบ</p>
+        }
+      </div>
+
+    </div>
+  }
+</div>

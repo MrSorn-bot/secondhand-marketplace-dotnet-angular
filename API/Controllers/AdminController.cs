@@ -77,7 +77,43 @@ public class AdminController(
     // ==========================================
     // 2. ระบบจัดการร้านค้า (Shop Management)
     // ==========================================
+    // ==========================================
+    // ⭐️ เพิ่มระบบดึงข้อมูลรายละเอียดผู้ใช้รายคน (Admin)
+    // ==========================================
+    [HttpGet("users/{id}")]
+    public async Task<ActionResult> GetUserById(string id)
+    {
+        // ค้นหาผู้ใช้พร้อมกับดึงข้อมูลที่อยู่ (Addresses) ออกมาด้วย
+        var user = await userManager.Users
+            .Include(u => u.Addresses)
+            .FirstOrDefaultAsync(u => u.Id == id);
 
+        if (user == null) return NotFound("ไม่พบข้อมูลผู้ใช้งานนี้ในระบบ");
+
+        var roles = await userManager.GetRolesAsync(user);
+
+        return Ok(new
+        {
+            user.Id,
+            user.FullName,
+            user.Email,
+            user.PhoneNumber,
+            user.ProfilePictureUrl,
+            Status = user.Status.ToString(),
+            Roles = roles,
+            Addresses = user.Addresses?.Select(a => new {
+                a.Id,
+                a.ReceiverName,
+                a.PhoneNumber,
+                a.AddressLine,
+                a.SubDistrict,
+                a.District,
+                a.Province,
+                a.PostalCode,
+                a.IsDefault
+            }).ToList()
+        });
+    }
     [HttpGet("shops")]
     public async Task<ActionResult> GetShops()
     {
