@@ -149,12 +149,20 @@ export const routes: Routes = [
     title: 'จัดการผู้ใช้งาน - Admin',
     canActivate: [authGuard, adminGuard] // ⭐️ ซ้อน Admin Guard
   },
+  // ⭐️ เพิ่มอันนี้เข้าไป
+  { 
+    path: 'admin/users/:id',
+    loadComponent: () => import('./features/admin/admin-user-detail/admin-user-detail.component').then(m => m.AdminUserDetailComponent),
+    title: 'รายละเอียดผู้ใช้งาน - Admin',
+    canActivate: [authGuard, adminGuard]
+  },
   { 
     path: 'admin/shops', 
     loadComponent: () => import('./features/admin/admin-shop-list/admin-shop-list.component').then(m => m.AdminShopListComponent),
     title: 'จัดการร้านค้า - Admin',
     canActivate: [authGuard, adminGuard] // ⭐️ ซ้อน Admin Guard
   },
+
   // ==========================================
 
   // หน้า Error หรือหาไม่เจอ
