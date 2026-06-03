@@ -1,8 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router'; 
 import { FormsModule } from '@angular/forms'; 
 import { ToastrService } from 'ngx-toastr'; 
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator'; // ⭐️ Import Paginator
 import { Review } from '../../../shared/models/Review';
 import { Product } from '../../../shared/models/Product'; 
 import { ReviewService } from '../../../core/services/review.service';
@@ -17,7 +18,7 @@ import { ImageHelper } from '../../../shared/helper/image.helper';
   standalone: true,
   templateUrl: './shop-profile.component.html',
   styleUrls: ['./shop-profile.component.scss'],
-  imports: [CommonModule, RouterModule, FormsModule, ProductCardComponent] 
+  imports: [CommonModule, RouterModule, FormsModule, ProductCardComponent, MatPaginatorModule] // ⭐️ ใส่ MatPaginatorModule
 })
 export class ShopProfileComponent implements OnInit {
   private route = inject(ActivatedRoute);
@@ -27,12 +28,14 @@ export class ShopProfileComponent implements OnInit {
   private productService = inject(ProductService);
   public accountService = inject(AccountService); 
   private toastr = inject(ToastrService); 
+  private cdr = inject(ChangeDetectorRef); // ⭐️ เพิ่ม ChangeDetectorRef ไว้สั่งอัปเดตหน้าจอ
 
   shopId!: number;
   shopInfo: any; 
   shopProducts: Product[] = []; 
   shopReviews: Review[] = []; 
 
+  isLoading = true; // ⭐️ ตัวแปรโหลดดิ้งกันบั๊กจอขาว
   isShopModalOpen = false;
   isReviewModalOpen = false; 
 
@@ -41,32 +44,78 @@ export class ShopProfileComponent implements OnInit {
   reviewComment: string = '';
   isSubmittingReview = false;
 
+  // ⭐️ ตัวแปรสำหรับ Pagination สินค้าของร้าน
+  totalItems = 0;
+  pageSizeOptions = [12, 24, 48];
+  shopParams = {
+    pageIndex: 1,
+    pageSize: 12,
+    shopId: 0
+  };
+
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.shopId = +id;
-      this.loadShopData();
-    }
+    // ⭐️ ใช้ subscribe แก้บั๊กค้างตอนมาจากหน้า Product Detail
+    this.route.paramMap.subscribe(params => {
+      const id = params.get('id');
+      if (id && id !== 'undefined') {
+        this.shopId = +id;
+        this.shopParams.shopId = this.shopId;
+        this.loadShopData();
+      } else {
+        this.isLoading = false;
+      }
+    });
   }
 
   loadShopData() {
+    this.isLoading = true;
+
+    // 1. ดึงข้อมูลร้านค้า
+    this.shopService.getShopById(this.shopId).subscribe({
+      next: (res) => {
+        this.shopInfo = res;
+        this.isLoading = false; // ปิดโหลดดิ้งเมื่อข้อมูลร้านมา
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error("โหลดข้อมูลร้านพลาด:", err);
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      }
+    });
+
+    // 2. ดึงรีวิวร้านค้า
     this.reviewService.getReviewsForShop(this.shopId).subscribe({
       next: (reviews) => {
-        // เรียงให้รีวิวล่าสุดอยู่บนสุด
         this.shopReviews = reviews.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        this.cdr.detectChanges();
       },
       error: (err) => console.log(err)
     });
 
-    this.shopService.getShopById(this.shopId).subscribe({
-      next: (res) => this.shopInfo = res,
-      error: (err) => console.log(err)
-    });
+    // 3. ดึงสินค้าแบบแบ่งหน้า
+    this.loadProducts();
+  }
 
-    this.productService.getProducts(this.shopId).subscribe({
-      next: (res) => this.shopProducts = res.data, 
+  // ⭐️ ฟังก์ชันดึงสินค้าแบบ Pagination
+  loadProducts() {
+    this.productService.getProducts(this.shopParams).subscribe({
+      next: (res: any) => {
+        this.shopProducts = res.data;
+        this.totalItems = res.count;
+        this.shopParams.pageIndex = res.pageIndex;
+        this.shopParams.pageSize = res.pageSize;
+        this.cdr.detectChanges();
+      },
       error: (err) => console.log(err)
     });
+  }
+
+  // ⭐️ ฟังก์ชันรับค่าเมื่อเปลี่ยนหน้า
+  handlePageEvent(event: PageEvent) {
+    this.shopParams.pageIndex = event.pageIndex + 1; 
+    this.shopParams.pageSize = event.pageSize;
+    this.loadProducts(); // โหลดข้อมูลหน้าถัดไป
   }
 
   get previewReviews(): Review[] {
@@ -106,7 +155,8 @@ export class ShopProfileComponent implements OnInit {
   setRating(star: number) {
     this.rating = star;
   }
-submitReview(event: Event) {
+
+  submitReview(event: Event) {
     event.preventDefault(); 
 
     if (this.rating === 0) {
@@ -127,27 +177,17 @@ submitReview(event: Event) {
       next: (newReview: Review) => {
         this.toastr.success('ขอบคุณสำหรับคำติชมครับ!', 'ส่งรีวิวสำเร็จ');
         
-        // ⭐️ นำข้อมูล User ปัจจุบันมาแสดงผลทันที (ชื่อ + รูปโปรไฟล์)
         const currentUser = this.accountService.currentUser();
         if (currentUser) {
-          
-          // 1. จัดการชื่อคนรีวิว
           if (!newReview.reviewerName) {
-            newReview.reviewerName = currentUser.fullName || currentUser.fullName || currentUser.email || 'ผู้ใช้งาน';
+            newReview.reviewerName = currentUser.fullName || currentUser.email || 'ผู้ใช้งาน';
           }
-
-          // 2. จัดการรูปโปรไฟล์ (เช็คให้ตรงกับชื่อตัวแปรใน User Model ของคุณศรราม)
-          // เช่น ถ้าใน User Model ใช้ชื่อ profilePictureUrl ก็แก้เป็น currentUser.profilePictureUrl
           if (!newReview.reviewerAvatarUrl && currentUser.profilePictureUrl) {
-            newReview.reviewerAvatarUrl = currentUser.profilePictureUrl;
+            newReview.reviewerAvatarUrl = currentUser.profilePictureUrl || '';
           }
-
         }
 
-        // ดันรีวิวใหม่ขึ้นไปอยู่บนสุดของรายการ
         this.shopReviews.unshift(newReview);
-        
-        // เคลียร์ค่าในฟอร์ม
         this.rating = 0;
         this.reviewComment = '';
         this.isSubmittingReview = false;
@@ -158,6 +198,7 @@ submitReview(event: Event) {
       }
     });
   }
+
   goToLogin() {
     this.router.navigate(['/account/login'], { queryParams: { returnUrl: this.router.url } });
   }

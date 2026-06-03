@@ -108,10 +108,15 @@ export class StripeService {
     if (result.error) throw new Error(result.error.message);
 
     if (stripe) {  
+      // ✅ 1. สร้าง URL แบบไดนามิกสำหรับ return_url
+      // โดยดึง URL ปัจจุบัน (หน้า checkout) ตัด parameter ออก (ถ้ามี) แล้วต่อด้วย /success
+      const currentUrl = window.location.href.split('?')[0].replace(/\/$/, '');
+      const successUrl = `${currentUrl}/success`;
+
       return await stripe.confirmPayment({
         elements: elements, 
         confirmParams: {
-          return_url: 'https://localhost:4200/checkout/success'
+          return_url: successUrl // ✅ ใช้ตัวแปร successUrl แทนการ fix เป็น localhost
         },
         redirect: 'always',
       });
@@ -119,11 +124,10 @@ export class StripeService {
       throw new Error('ไม่สามารถโหลดระบบชำระเงินได้');
     }
   }
-  createOrUpdatePaymentIntent() {
-    // ⭐️ ปรับ URL ให้ตรงกับ API ใหม่ของเราที่ใช้ Token (ไม่ต้องส่ง id แล้ว)
-    return this.http.post<Cart>(this.baseUrl + 'payments/create-payment-intent', {}).pipe(
+ createOrUpdatePaymentIntent() {
+    
+    return this.http.post<Cart>(`${this.baseUrl}payments/create-payment-intent`, {}).pipe(
       map((cart) => {
-        // ⭐️ เปลี่ยนเป็น syntax ของ Signal
         this.cartService.cart.set(cart); 
         return cart;
       })

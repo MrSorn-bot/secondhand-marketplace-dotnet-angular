@@ -23,11 +23,11 @@
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
-     "architect": {
+         "architect": {
   "build": {
     "builder": "@angular/build:application",
     "options": {
-     
+      "baseHref": "/cs67/angular/s16/SecondHandShop/",
       "outputPath": {
         "base": "../API/wwwroot/myshop",
         "browser": ""
