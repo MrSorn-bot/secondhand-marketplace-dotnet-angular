@@ -49,7 +49,7 @@ builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped< PdfService>();
 
 var app = builder.Build();
-
+app.UsePathBase("/cs67/angular/s16/SecondHandShop");
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -57,14 +57,14 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors(x => x
     .AllowAnyHeader()
     .AllowAnyMethod()
     .AllowCredentials()
-   // .WithOrigins("http://localhost:4200", "https://localhost:4200", "http://10.103.0.17"));
-.WithOrigins("http://localhost:4200", "https://localhost:4200"));
+  .WithOrigins("http://localhost:4200", "https://localhost:4200", "http://10.103.0.17"));
+//.WithOrigins("http://localhost:4200", "https://localhost:4200"));
 
 
 app.UseAuthentication();

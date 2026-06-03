@@ -28,51 +28,59 @@ public class StoreContextSeed
 
         try
         {
-            // ⭐️ 1. ดึง Path หลักด้วยวิธีของคุณศรราม
-            var path = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-
-          
             if (!context.ThaiAddresses.Any())
             {
-                // ⭐️ อ่านไฟล์จาก Path เดียวกัน
-                var addressData = await File.ReadAllTextAsync(path + @"/Data/SeedData/raw_database.json", Encoding.UTF8);
+                // ⭐️ เปลี่ยนวิธีหา Path ใหม่ ให้มันหาจากโฟลเดอร์ที่แอปกำลังรันอยู่ ณ วินาทีนั้น (ใช้ได้ทั้ง Local และบนเซิร์ฟเวอร์)
+                var basePath = AppContext.BaseDirectory;
+                var path = Path.Combine(basePath, "Data", "SeedData", "raw_database.json");
 
-                // ใช้ Class ชั่วคราวรับค่า (รับค่าเสร็จค่อยแปลงลง DB)
-                var rawAddresses = JsonSerializer.Deserialize<List<RawAddressDto>>(addressData);
-
-                if (rawAddresses != null)
+                if (File.Exists(path))
                 {
-                    var thaiAddresses = new List<ThaiAddress>();
+                    var addressData = await File.ReadAllTextAsync(path, Encoding.Unicode);
 
-                    foreach (var item in rawAddresses)
+                    var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+                    var rawAddresses = JsonSerializer.Deserialize<List<RawAddressDto>>(addressData, options);
+
+                    if (rawAddresses != null && rawAddresses.Count > 0)
                     {
-                        var isBkk = item.province == "กรุงเทพมหานคร";
+                        var thaiAddresses = new List<ThaiAddress>();
 
-                        var formattedDistrict = item.amphoe;
-                        if (!string.IsNullOrEmpty(formattedDistrict) &&
-                            !formattedDistrict.StartsWith("เขต") && !formattedDistrict.StartsWith("อำเภอ") && !formattedDistrict.StartsWith("กิ่งอำเภอ"))
+                        foreach (var item in rawAddresses)
                         {
-                            formattedDistrict = (isBkk ? "เขต" : "อำเภอ") + formattedDistrict;
+                            var isBkk = item.province == "กรุงเทพมหานคร";
+
+                            var formattedDistrict = item.amphoe;
+                            if (!string.IsNullOrEmpty(formattedDistrict) &&
+                                !formattedDistrict.StartsWith("เขต") && !formattedDistrict.StartsWith("อำเภอ") && !formattedDistrict.StartsWith("กิ่งอำเภอ"))
+                            {
+                                formattedDistrict = (isBkk ? "เขต" : "อำเภอ") + formattedDistrict;
+                            }
+
+                            var formattedSubDistrict = item.district;
+                            if (!string.IsNullOrEmpty(formattedSubDistrict) &&
+                                !formattedSubDistrict.StartsWith("แขวง") && !formattedSubDistrict.StartsWith("ตำบล"))
+                            {
+                                formattedSubDistrict = (isBkk ? "แขวง" : "ตำบล") + formattedSubDistrict;
+                            }
+
+                            thaiAddresses.Add(new ThaiAddress
+                            {
+                                Province = item.province ?? "",
+                                District = formattedDistrict ?? "",
+                                SubDistrict = formattedSubDistrict ?? "",
+                                ZipCode = item.zipcode.ToString()
+                            });
                         }
 
-                        var formattedSubDistrict = item.district;
-                        if (!string.IsNullOrEmpty(formattedSubDistrict) &&
-                            !formattedSubDistrict.StartsWith("แขวง") && !formattedSubDistrict.StartsWith("ตำบล"))
-                        {
-                            formattedSubDistrict = (isBkk ? "แขวง" : "ตำบล") + formattedSubDistrict;
-                        }
-
-                        thaiAddresses.Add(new ThaiAddress
-                        {
-                            Province = item.province ?? "",
-                            District = formattedDistrict ?? "",
-                            SubDistrict = formattedSubDistrict ?? "",
-                            ZipCode = item.zipcode.ToString()
-                        });
+                        context.ThaiAddresses.AddRange(thaiAddresses);
+                        await context.SaveChangesAsync();
                     }
-
-                    context.ThaiAddresses.AddRange(thaiAddresses);
-                    await context.SaveChangesAsync(); // เซฟ 7,000 กว่ารายการลง DB ทีเดียว
+                }
+                else
+                {
+                    // ⭐️ เพิ่ม Log ให้ชัดเจนขึ้น จะได้รู้ว่ามันไปหาไฟล์ที่ไหนแล้วไม่เจอ
+                    var logger = loggerFactory.CreateLogger<StoreContextSeed>();
+                    logger.LogWarning($"[Seed Error] หาไฟล์ JSON ไม่เจอ! ระบบพยายามค้นหาที่ Path: {path}");
                 }
             }
         }

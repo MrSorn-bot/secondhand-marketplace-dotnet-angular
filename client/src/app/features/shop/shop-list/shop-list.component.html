@@ -42,7 +42,7 @@
         <p class="text-gray-500 max-w-md mx-auto">รอพบกับร้านค้าใหม่ๆ เร็วๆ นี้ หรือสมัครเป็นร้านค้าแรกของเราสิ!</p>
       </div>
     } 
-    @else if (filteredShops.length === 0) {
+    @else if (allFilteredShops.length === 0) {
       <div class="bg-white border border-gray-200 rounded-3xl p-16 flex flex-col items-center justify-center text-center shadow-sm mt-8">
         <div class="text-6xl mb-4 opacity-50">🔍</div>
         <h3 class="text-xl font-bold text-gray-800 mb-2">ไม่พบร้านค้าที่คุณค้นหา</h3>
@@ -54,7 +54,7 @@
     }
     @else {
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-6">
-        @for (shop of filteredShops; track shop.id) {
+        @for (shop of paginatedShops; track shop.id) {
           <div class="bg-white rounded-3xl shadow-sm hover:shadow-xl border border-gray-100 transition-all duration-300 flex flex-col h-full group overflow-hidden relative">
             
             <div class="h-16 bg-gradient-to-r from-emerald-50 to-emerald-100/50 w-full absolute top-0 left-0 -z-10"></div>
@@ -96,6 +96,21 @@
             </div>
           </div>
         }
+      </div>
+
+      <div class="flex justify-center md:justify-end mt-8 pb-10">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <mat-paginator 
+            class="bg-transparent" 
+            (page)="handlePageEvent($event)" 
+            [length]="allFilteredShops.length"
+            [pageSize]="pageSize" 
+            [pageSizeOptions]="pageSizeOptions"
+            [showFirstLastButtons]="true" 
+            [pageIndex]="pageIndex" 
+            aria-label="Select page">
+          </mat-paginator>
+        </div>
       </div>
     }
   </div>

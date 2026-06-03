@@ -101,7 +101,7 @@ public class PdfService
                     {
                         // เปลี่ยนตรงกลางจาก scan-shipment เป็น qr-scan
                         // เปลี่ยนเป็น localhost แบบนี้ครับ
-                        var scanUrl = $"https://localhost:5000/api/orders/qr-scan/{order.TrackingNumber ?? "000000"}";
+                        var scanUrl = $"http://10.103.0.17/cs67/angular/s16/SecondHandShop/api/orders/qr-scan/{order.TrackingNumber ?? "000000"}";
 
                         // QR Code ขนาด 150x150 (ใหญ่และสแกนง่ายขึ้นมาก)
                         var qrImage = GenerateBarcodeImage(scanUrl, BarcodeFormat.QR_CODE, 150, 150);
