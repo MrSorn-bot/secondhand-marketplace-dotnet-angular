@@ -1,4 +1,5 @@
 ﻿using Core.Entities.Communication;
+using Core.Entities.Enum;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,7 +18,7 @@ namespace Core.Entities
         public string? Description { get; set; }
 
         public string? Logo { get; set; }
-        public string Status { get; set; }
+        public ShopStatus Status { get; set; } = ShopStatus.Active;
         public string? ShopPhoneNumber { get; set; }
 
         public int? ShopAddressId { get; set; } 

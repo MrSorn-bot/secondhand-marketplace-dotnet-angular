@@ -88,7 +88,8 @@ public class AccountController(SignInManager<AppUser> signInManager, IFileUpload
         await signInManager.SignOutAsync();
         return NoContent();
     }
-
+    // ⭐️ เพิ่มฟังก์ชันนี้ลงใน AccountController
+   
     [HttpGet("user-info")]
     public async Task<ActionResult> GetUserInfo()
     {
@@ -105,8 +106,11 @@ public class AccountController(SignInManager<AppUser> signInManager, IFileUpload
             user.FullName,
             user.Email,
             user.PhoneNumber,
-            user.Status,
-            user.ProfilePictureUrl, // ⭐️ 4. ส่ง URL รูปโปรไฟล์กลับไปให้ Angular ด้วย
+
+            // ⭐️ แก้ตรงนี้: แปลงเป็น String จะได้ส่งคำว่า "Active" หรือ "Suspended" กลับไป
+            Status = user.Status.ToString(),
+
+            user.ProfilePictureUrl,
             Addresses = user.Addresses?.Select(a => a.ToDto()).ToList(),
             Roles = roles
         });

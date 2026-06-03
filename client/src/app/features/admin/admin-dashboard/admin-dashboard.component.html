@@ -1,0 +1,77 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans animate-fade-in">
+  
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-black text-gray-900 tracking-tight">ภาพรวมระบบ (Admin Dashboard)</h1>
+      <p class="text-gray-500 mt-2 font-medium">สรุปข้อมูลสถิติการใช้งานทั้งหมดในระบบ SecondHand Shop</p>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="flex justify-center items-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-4 border-blue-600"></div>
+    </div>
+  } @else if (stats) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      
+      <div class="bg-gradient-to-br from-blue-500 to-blue-700 rounded-3xl p-6 text-white shadow-lg shadow-blue-500/30 relative overflow-hidden transition-transform hover:-translate-y-1">
+        <div class="absolute -right-6 -top-6 w-32 h-32 bg-white opacity-10 rounded-full blur-2xl"></div>
+        <div class="relative z-10">
+          <p class="text-blue-100 font-bold mb-1">ยอดขายรวมทั้งระบบ (บาท)</p>
+          <h3 class="text-4xl font-black tracking-tighter">฿{{ stats.totalSalesVolume | number }}</h3>
+        </div>
+        <div class="mt-4 flex items-center text-sm font-medium text-blue-200">
+          <i class="bi bi-cash-stack mr-2 text-xl"></i> ยอดจากคำสั่งซื้อที่เสร็จสมบูรณ์
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden transition-transform hover:-translate-y-1">
+        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
+          🛒
+        </div>
+        <p class="text-gray-500 font-bold text-sm mb-1">จำนวนคำสั่งซื้อทั้งหมด</p>
+        <h3 class="text-3xl font-black text-gray-900">{{ stats.totalOrders | number }} <span class="text-lg text-gray-400 font-medium">รายการ</span></h3>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden transition-transform hover:-translate-y-1">
+        <div class="w-12 h-12 bg-green-50 text-green-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
+          🤝
+        </div>
+        <p class="text-gray-500 font-bold text-sm mb-1">การแลกเปลี่ยนที่สำเร็จ</p>
+        <h3 class="text-3xl font-black text-gray-900">{{ stats.successfulExchanges | number }} <span class="text-lg text-gray-400 font-medium">ครั้ง</span></h3>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden transition-transform hover:-translate-y-1">
+        <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center text-2xl mb-4">
+          🔄
+        </div>
+        <p class="text-gray-500 font-bold text-sm mb-1">ข้อเสนอแลกเปลี่ยนทั้งหมด</p>
+        <h3 class="text-3xl font-black text-gray-900">{{ stats.totalExchanges | number }} <span class="text-lg text-gray-400 font-medium">รายการ</span></h3>
+      </div>
+
+    </div>
+
+    <h3 class="text-xl font-bold text-gray-900 mt-12 mb-6 border-b border-gray-100 pb-2">จัดการระบบส่วนกลาง</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <a routerLink="/admin/users" class="flex items-center gap-4 bg-white border border-gray-200 p-5 rounded-2xl hover:border-blue-400 hover:shadow-md transition-all group">
+        <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+          👥
+        </div>
+        <div>
+          <h4 class="font-bold text-gray-900 text-lg">จัดการผู้ใช้งาน</h4>
+          <p class="text-sm text-gray-500">ดูรายชื่อผู้ใช้งาน และระงับบัญชี (Ban)</p>
+        </div>
+      </a>
+
+      <a routerLink="/admin/shops" class="flex items-center gap-4 bg-white border border-gray-200 p-5 rounded-2xl hover:border-purple-400 hover:shadow-md transition-all group">
+        <div class="w-14 h-14 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+          🏪
+        </div>
+        <div>
+          <h4 class="font-bold text-gray-900 text-lg">จัดการร้านค้า</h4>
+          <p class="text-sm text-gray-500">ตรวจสอบร้านค้า และระงับการขาย</p>
+        </div>
+      </a>
+    </div>
+  }
+</div>

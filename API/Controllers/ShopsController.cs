@@ -2,6 +2,7 @@
 using API.DTOs.CreateDtos;
 using API.Extensions;
 using Core.Entities;
+using Core.Entities.Enum;
 using Core.Interface;
 using Core.Interface.Specifications;
 using Core.Interfaces;
@@ -53,7 +54,7 @@ public class ShopsController(
         {
             UserId = userId!,
             ShopName = $"คลังสินค้าของ {userName}",
-            Status = "Active"
+            Status = ShopStatus.Active
 
         };
 
@@ -94,7 +95,7 @@ public class ShopsController(
             ShopName = shopDto.ShopName,
             Description = shopDto.Description,
             ShopPhoneNumber = shopDto.ShopPhoneNumber,
-            Status = "Active",
+            Status = ShopStatus.Active,
             CreatedAt = DateTime.Now
         };
 

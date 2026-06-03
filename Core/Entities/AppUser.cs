@@ -1,11 +1,12 @@
+using Core.Entities.Enum;
 using Microsoft.AspNetCore.Identity;
 
 namespace Core.Entities;
 
 public class AppUser : IdentityUser
 {
-    public string FullName { get; set; }    
-    public bool Status { get; set; } = true;
+    public string FullName { get; set; }
+    public UserStatus Status { get; set; } = UserStatus.Active;
 
     public string? ProfilePictureUrl { get; set; }
 
