@@ -18,7 +18,7 @@
     @if (product.conditionGrade) {
       <div class="absolute top-2 left-2 z-10">
         <span class="px-2 py-1 bg-white/90 backdrop-blur-sm text-blue-700 text-[10px] font-black rounded-lg shadow-sm border border-blue-100 flex items-center gap-1">
-          ✨ {{ product.conditionGrade }}
+           {{ product.conditionGrade }}%
         </span>
       </div>
     }
@@ -50,12 +50,12 @@
     <div class="flex flex-wrap gap-1.5 mb-2 mt-auto">
       @if (product.isAccessoriesComplete) {
         <span class="text-[10px] font-semibold text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded flex items-center gap-1">
-          📦 ครบกล่อง
+           ครบกล่อง
         </span>
       }
       @if (product.hasWarranty) {
         <span class="text-[10px] font-semibold text-green-600 bg-green-50 px-1.5 py-0.5 rounded flex items-center gap-1">
-          🛡️ มีประกัน
+           มีประกัน
         </span>
       }
     </div>
