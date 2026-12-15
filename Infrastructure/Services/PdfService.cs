@@ -7,9 +7,13 @@ using ZXing.SkiaSharp;
 using SkiaSharp;
 using System.IO;
 using Core.Entities.OrderAggregate;
+using Microsoft.Extensions.Configuration;
 
-public class PdfService
+public class PdfService(IConfiguration config)
 {
+    // URL สาธารณะของเว็บ (รวม path base) สำหรับ QR Code ตั้งใน appsettings: App:PublicBaseUrl
+    private readonly string _publicBaseUrl = (config["App:PublicBaseUrl"] ?? "http://localhost:5001").TrimEnd('/');
+
     // ⭐️ เพิ่ม parameter width และ height เพื่อให้ควบคุมขนาด Barcode/QR ได้อิสระ
     private byte[] GenerateBarcodeImage(string content, BarcodeFormat format, int width, int height)
     {
@@ -99,9 +103,7 @@ public class PdfService
                     // ==========================================
                     column.Item().Row(row =>
                     {
-                        // เปลี่ยนตรงกลางจาก scan-shipment เป็น qr-scan
-                        // เปลี่ยนเป็น localhost แบบนี้ครับ
-                        var scanUrl = $"http://10.103.0.17/cs67/angular/s16/SecondHandShop/api/orders/qr-scan/{order.TrackingNumber ?? "000000"}";
+                        var scanUrl = $"{_publicBaseUrl}/api/orders/qr-scan/{order.TrackingNumber ?? "000000"}";
 
                         // QR Code ขนาด 150x150 (ใหญ่และสแกนง่ายขึ้นมาก)
                         var qrImage = GenerateBarcodeImage(scanUrl, BarcodeFormat.QR_CODE, 150, 150);

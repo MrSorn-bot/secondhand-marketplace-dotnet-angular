@@ -55,7 +55,10 @@ builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped< PdfService>();
 
 var app = builder.Build();
-app.UsePathBase("/cs67/angular/s16/SecondHandShop");
+// path base และ origin ที่อนุญาต ตั้งใน appsettings.json (App:PathBase, App:AllowedOrigins)
+var pathBase = app.Configuration["App:PathBase"];
+if (!string.IsNullOrWhiteSpace(pathBase)) app.UsePathBase(pathBase);
+var allowedOrigins = app.Configuration.GetSection("App:AllowedOrigins").Get<string[]>() ?? [];
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -69,8 +72,7 @@ app.UseCors(x => x
     .AllowAnyHeader()
     .AllowAnyMethod()
     .AllowCredentials()
-  .WithOrigins("http://localhost:4200", "https://localhost:4200", "http://10.103.0.17"));
-//.WithOrigins("http://localhost:4200", "https://localhost:4200"));
+  .WithOrigins(allowedOrigins));
 
 
 app.UseAuthentication();

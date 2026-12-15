@@ -274,12 +274,11 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}/shipping-label")]
-        public async Task<IActionResult> GetShippingLabel(int id)
+        public async Task<IActionResult> GetShippingLabel(int id, [FromServices] PdfService pdfService)
         {
             var order = await unit.Repository<Order>().GetEntityWithSpec(new OrdersSpecification(id));
             if (order == null) return NotFound();
 
-            var pdfService = new PdfService();
             var pdfBytes = pdfService.GenerateShippingLabel(order);
 
             return File(pdfBytes, "application/pdf", $"ShippingLabel_{id}.pdf");

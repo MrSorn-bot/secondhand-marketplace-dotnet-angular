@@ -2,6 +2,8 @@
 
 เว็บตลาดซื้อขายสินค้ามือสอง ผู้ใช้เปิดร้านของตัวเอง ลงขายสินค้า มีตะกร้าและชำระเงินผ่าน Stripe แชทเรียลไทม์ระหว่างผู้ซื้อและผู้ขาย แลกเปลี่ยนสินค้า และรีวิว
 
+**เว็บที่ใช้งานจริง:** https://csprojects.kru.ac.th/cs67/angular/s16/SecondHandShop/ (ตั้ง path base, URL สาธารณะสำหรับ QR และ CORS ได้ใน `API/appsettings.json` หัวข้อ `App`)
+
 | โฟลเดอร์ | ส่วน | เทคโนโลยี |
 |---|---|---|
 | [`client/`](client) | Frontend | Angular · TypeScript · Tailwind CSS |
