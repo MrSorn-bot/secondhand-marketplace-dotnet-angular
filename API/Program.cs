@@ -105,7 +105,7 @@ try
     var loggerFactory = services.GetRequiredService<ILoggerFactory>();
 
     await context.Database.MigrateAsync();
-    await StoreContextSeed.SeedAsync(context, userManager, loggerFactory);
+    await StoreContextSeed.SeedAsync(context, userManager, loggerFactory, app.Configuration["SeedAdmin:Password"]);
 }
 catch (Exception e)
 {

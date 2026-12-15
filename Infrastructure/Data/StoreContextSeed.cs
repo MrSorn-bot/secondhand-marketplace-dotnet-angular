@@ -10,10 +10,11 @@ namespace Infrastructure.Data;
 
 public class StoreContextSeed
 {
-    public static async Task SeedAsync(StoreContext context, UserManager<AppUser> userManager, ILoggerFactory loggerFactory)
+    public static async Task SeedAsync(StoreContext context, UserManager<AppUser> userManager, ILoggerFactory loggerFactory, string? adminPassword = null)
     {
         // 1. สร้างบัญชี Admin เริ่มต้น (ถ้ายังไม่มีในระบบ)
-        if (!userManager.Users.Any(x => x.UserName == "admin@email.com"))
+        // รหัสผ่าน admin มาจาก SeedAdmin:Password ใน appsettings.Secrets.json
+        if (!string.IsNullOrWhiteSpace(adminPassword) && !userManager.Users.Any(x => x.UserName == "admin@email.com"))
         {
             var user = new AppUser
             {
@@ -22,7 +23,7 @@ public class StoreContextSeed
                 FullName = "Admin SecondHand",
             };
 
-            await userManager.CreateAsync(user, "<admin password>");
+            await userManager.CreateAsync(user, adminPassword);
             await userManager.AddToRoleAsync(user, "Admin");
         }
 
