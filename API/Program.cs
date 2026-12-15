@@ -79,7 +79,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseDefaultFiles();
-app.UseStaticFiles();
+// ให้เสิร์ฟรูป .avif ได้ (ค่าเริ่มต้นของ static files ไม่รู้จักนามสกุลนี้ จึงตอบ 404)
+var contentTypes = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+contentTypes.Mappings[".avif"] = "image/avif";
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(
