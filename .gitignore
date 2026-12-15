@@ -361,3 +361,21 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Local secrets (connection string, Stripe keys) - never commit
+**/appsettings.Secrets.json
+**/appsettings.*.Secrets.json
+
+# Angular build output (npm run build writes into the API)
+API/wwwroot/myshop/
+
+# Files users upload at runtime
+API/wwwroot/images/**
+!API/wwwroot/images/products/.gitkeep
+API/wwwrootimages/
+
+# Local tools and dev certificates
+client/stripe.exe
+client/ssl/
+client/.agents/
+client/skills-lock.json
+.vs/
